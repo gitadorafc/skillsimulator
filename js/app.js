@@ -5326,6 +5326,16 @@ async function adminBulkDeleteCurrentScores() {
 
 async function openAdmin() {
   if (!adminEnabled) return;
+  // The shared admin-new-ui class is used by all signed-in users, so only
+  // styles exclusively scoped to the admin dialog are deferred.
+  try {
+    const { ensureAdminDialogStyles } = await import('./admin-style-loader.js?v=4_37_93');
+    await ensureAdminDialogStyles();
+  } catch (error) {
+    console.error('管理者画面のCSS読み込みに失敗しました:', error);
+    await showSiteDialog('管理者画面の読み込みに失敗しました。通信状態をご確認のうえ、再度お試しください。', 'エラー');
+    return;
+  }
   $('adminModal').style.display = 'flex';
   await switchAdminTab('songs');
 }
