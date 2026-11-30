@@ -50,7 +50,7 @@ async function bootstrap() {
     document.getElementById('introScreen')?.classList.remove('hidden');
   }
 
-  await import('./app.js?v=4_37_93');
+  await import('./app.js?v=4_37_94');
   await loadClassicScript('./js/version-check.js?v=4_37_1');
 }
 

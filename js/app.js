@@ -46,7 +46,27 @@ import {
   formatSkillSyncCountText,
   normalizeSkillSyncRecords
 } from './skill-sync-data.js?v=4_15_6';
-import { csvEscape, parseMasterCsv } from './admin-csv.js?v=4_15_6';
+// Admin CSV processing is loaded only after the authenticated admin entrypoint.
+// Keep helpers behind one lazy boundary; no admin CSV code is fetched by normal users.
+let adminCsvToolsPromise = null;
+function ensureAdminCsvTools() {
+  if (!adminCsvToolsPromise) {
+    adminCsvToolsPromise = import('./admin-csv.js?v=4_37_94').catch(error => {
+      adminCsvToolsPromise = null; // retry if the network request failed
+      throw error;
+    });
+  }
+  return adminCsvToolsPromise;
+}
+function requireAdminCsvTools() {
+  if (!adminEnabled || !adminCsvToolsPromise || !adminCsvTools) {
+    throw new Error('管理者CSVの読み込みが完了していません。');
+  }
+  return adminCsvTools;
+}
+let adminCsvTools = null;
+const csvEscape = value => requireAdminCsvTools().csvEscape(value);
+const parseMasterCsv = (...args) => requireAdminCsvTools().parseMasterCsv(...args);
 import { adminSongCategory } from './admin-song-utils.js?v=4_15_0';
 import {
   renderOptionSummary,
@@ -5331,6 +5351,8 @@ async function openAdmin() {
   try {
     const { ensureAdminDialogStyles } = await import('./admin-style-loader.js?v=4_37_93');
     await ensureAdminDialogStyles();
+    // Do not expose the admin screen until its admin-only CSV module is ready.
+    adminCsvTools = await ensureAdminCsvTools();
   } catch (error) {
     console.error('管理者画面のCSS読み込みに失敗しました:', error);
     await showSiteDialog('管理者画面の読み込みに失敗しました。通信状態をご確認のうえ、再度お試しください。', 'エラー');
