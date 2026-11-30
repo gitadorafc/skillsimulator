@@ -5119,7 +5119,9 @@ async function openMyPage(fromMenu = false) {
 async function changeOwnUsername() {
   const username = $('mypageUsernameInput').value.trim();
   if (!validateUsername(username)) {
-    throw new Error('ユーザー名は1〜32文字で入力してください。日本語も使用できます。');
+    const length = Array.from(username).length;
+    if (length < 1 || length > 32) throw new Error('ユーザー名は1〜32文字で入力してください。');
+    throw new Error('ユーザー名に使用できない文字が含まれています。');
   }
   if (isEmailLikeUsername(username)) {
     throw new Error('メールアドレス形式のユーザー名は登録できません。');
@@ -6937,6 +6939,69 @@ window.addEventListener('message', async event => {
   await importSkillSyncRecords(event.data);
 });
 
+// ユーザー名変更だけで使用するエラー解析。Edge Functionの非2xx応答では
+// FunctionsHttpError.messageに詳細が含まれないため、レスポンス本文も読む。
+async function readUsernameChangeError(error) {
+  const fragments = [String(error?.message || ''), String(error?.code || '')];
+  let status = Number(error?.context?.status || error?.status || 0);
+  const context = error?.context;
+  if (context && typeof context.clone === 'function' && typeof context.text === 'function') {
+    try {
+      const responseText = await context.clone().text();
+      if (responseText) {
+        let payload;
+        try { payload = JSON.parse(responseText); } catch (_) { payload = responseText; }
+        const collect = (value, depth = 0) => {
+          if (depth > 3 || value == null) return;
+          if (typeof value === 'string' || typeof value === 'number') {
+            fragments.push(String(value));
+          } else if (Array.isArray(value)) {
+            value.slice(0, 8).forEach(item => collect(item, depth + 1));
+          } else if (typeof value === 'object') {
+            for (const key of ['error', 'message', 'details', 'hint', 'code', 'error_code', 'reason']) {
+              if (Object.prototype.hasOwnProperty.call(value, key)) collect(value[key], depth + 1);
+            }
+          }
+        };
+        collect(payload);
+      }
+    } catch (_) { /* ネットワーク/解析エラー時は既存のメッセージを使用 */ }
+  }
+  return { message: fragments.join(' | '), status };
+}
+
+function usernameChangeFailureNotice(detail) {
+  const message = String(detail.message || '');
+  const lower = message.toLowerCase();
+  const status = detail.status;
+  if (message.includes('メールアドレス形式') || lower.includes('email-like username') || lower.includes('email format')) {
+    return 'ユーザー名にメールアドレス形式は使用できません。別のユーザー名を入力してください。';
+  }
+  if (/23505|unique_violation|duplicate key|duplicate|already (?:exists|registered|taken|in use)|username_taken|username_exists|name already|user already|\bconflict\b/.test(lower) ||
+      /既に登録|すでに登録|既に使用|すでに使用|使用中|重複|同じユーザー名が存在/.test(message) || status === 409) {
+    return 'そのユーザー名はすでに使用されています。別のユーザー名を入力してください。';
+  }
+  if (/1[〜～~\-]32|too long|too short|invalid.*length|length.*invalid/.test(lower) || /文字数|32文字|1文字以上/.test(message)) {
+    return 'ユーザー名は1〜32文字で入力してください。';
+  }
+  if (/control character|invalid.character|invalid_username|invalid username|invalid.*format/.test(lower) || /制御文字|使用できない文字|無効な文字|不正な文字/.test(message)) {
+    return 'ユーザー名に使用できない文字が含まれています。入力内容を確認してください。';
+  }
+  if (status === 401 || /unauthorized|jwt expired|invalid jwt|session expired|not authenticated/.test(lower)) {
+    return 'ログインの有効期限が切れている可能性があります。再ログインしてから変更してください。';
+  }
+  if (status === 403 || /forbidden|permission denied|not allowed|not authorized/.test(lower)) {
+    return 'このアカウントではユーザー名を変更できません。管理者へお問い合わせください。';
+  }
+  if (status === 429 || /rate limit|too many requests/.test(lower)) {
+    return '変更操作が集中しています。少し時間をおいてからお試しください。';
+  }
+  if (status >= 500 || /failed to fetch|networkerror|network request failed|fetch failed/.test(lower)) {
+    return '通信またはサーバーで問題が発生しました。時間をおいて再度お試しください。';
+  }
+  return 'ユーザー名を変更できませんでした。入力内容を確認し、再度お試しください。';
+}
+
 $('btnDeleteAccount').addEventListener('click', deleteOwnAccount);
 $('btnChangeUsername').addEventListener('click', async () => {
   const button = $('btnChangeUsername');
@@ -6948,29 +7013,10 @@ $('btnChangeUsername').addEventListener('click', async () => {
 
     await changeOwnUsername();
   } catch (e) {
-    const message = e?.message || String(e);
-
-    if (message.includes('メールアドレス形式') || message.includes('email-like username')) {
-      await showSiteDialog(
-        'ユーザー名にメールアドレス形式は使用できません。別のユーザー名を入力してください。',
-        'ユーザー名を変更できません'
-      );
-    } else if (message.includes('ユーザー名は1〜32文字')) {
-      await showSiteDialog(message, 'ユーザー名を変更できません');
-    } else if (
-      message.includes('既に登録されています') ||
-      message.includes('すでに使用されています') ||
-      message.includes('already') ||
-      message.includes('duplicate')
-    ) {
-      await showSiteDialog(
-        'そのユーザー名は既に登録されています。',
-        'ユーザー名を変更できません'
-      );
-    } else {
-      await showSiteDialog('ユーザー名の変更に失敗しました。', 'エラー');
-      console.error('ユーザー名変更エラー:', e);
-    }
+    // 入力エラーとEdge Function内の重複・認証・通信エラーを区別して案内する。
+    const detail = await readUsernameChangeError(e);
+    await showSiteDialog(usernameChangeFailureNotice(detail), 'ユーザー名を変更できません');
+    console.warn('ユーザー名変更エラー:', { status: detail.status, error: e });
   } finally {
     button.disabled = false;
     button.textContent = originalText;
