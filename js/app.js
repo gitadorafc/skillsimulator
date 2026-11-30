@@ -6950,7 +6950,14 @@ $('btnChangeUsername').addEventListener('click', async () => {
   } catch (e) {
     const message = e?.message || String(e);
 
-    if (
+    if (message.includes('メールアドレス形式') || message.includes('email-like username')) {
+      await showSiteDialog(
+        'ユーザー名にメールアドレス形式は使用できません。別のユーザー名を入力してください。',
+        'ユーザー名を変更できません'
+      );
+    } else if (message.includes('ユーザー名は1〜32文字')) {
+      await showSiteDialog(message, 'ユーザー名を変更できません');
+    } else if (
       message.includes('既に登録されています') ||
       message.includes('すでに使用されています') ||
       message.includes('already') ||
