@@ -1,8 +1,8 @@
-/* === APP VERSION 4.12.31: 操作用アクセントカラーを共通化 === */
+/* 共通操作アクセント。旧青色を廃止し、確定済みのサイト配色に統一。 */
 :root{
-  --app-accent:#3b82f6;
-  --app-accent-pressed:#2563eb;
-  --app-accent-soft:#eff6ff;
+  --app-accent:#276F86;
+  --app-accent-pressed:#1b5265;
+  --app-accent-soft:#e4f1f3;
 }
 
 /* 選択タブ・主要アクションは同じ基準色を使う。 */
@@ -31,7 +31,7 @@ body.light-mode button.app-primary-button:not(:disabled):active{
   border-color:var(--app-accent-pressed) !important;
 }
 
-/* ライトモードの編集系は同じ青の文字・枠を使うアウトラインボタンにする。 */
+/* ライトモードの編集系は共通アクセントの文字・枠を使うアウトラインボタンにする。 */
 body.light-mode .btn-e,
 body.light-mode #viewAllManage button[data-edit-index],
 body.light-mode #viewAllManage .btn-edit,

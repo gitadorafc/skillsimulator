@@ -1,5 +1,5 @@
 /* Admin action palette: one source of truth for existing blue primary controls.
-   Public UI keeps its original :root --app-accent values. Semantic GF/DM,
+   Public UI uses the common teal :root --app-accent palette. Semantic GF/DM,
    share/save colors, danger, medals and rainbow skill effects are unchanged. */
 body.admin-new-ui {
  --app-accent:#246b82;
