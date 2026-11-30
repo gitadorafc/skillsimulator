@@ -1,0 +1,70 @@
+/* === APP VERSION 4.27.23: 過去作達成率を1段表示 === */
+.rate-history-rate-wrap{
+  gap:4px;
+  flex:0 0 auto;
+}
+@media(max-width:560px){
+  .rate-history-row{
+    grid-template-columns:minmax(72px,1fr) auto;
+    gap:6px;
+  }
+}
+
+/* === APP VERSION 4.27.24: 過去作履歴整列 / MENU見出し固定 === */
+/* 過去作バッジは曲詳細上部と同じ縦寸法ルールに統一 */
+.rate-history-values :is(.fc-unified-badge,.opt-badge){
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:48px !important;
+  min-width:48px !important;
+  height:auto !important;
+  min-height:0 !important;
+  padding:2px 6px !important;
+  box-sizing:border-box !important;
+  line-height:1.2 !important;
+  font-size:9px !important;
+}
+/* 達成率 → FC → オプション。比較値は達成率の直下 */
+.rate-history-values{
+  display:grid;
+  grid-template-columns:64px 48px 48px;
+  align-items:center;
+  justify-content:end;
+  gap:5px;
+  flex-wrap:unset;
+  white-space:nowrap;
+}
+.rate-history-rate-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  gap:3px;
+  min-width:64px;
+  white-space:nowrap;
+}
+.rate-history-values .comment-history-rate{
+  min-width:0;
+  width:100%;
+  text-align:right;
+}
+.rate-history-diff{
+  min-width:0;
+  width:100%;
+  text-align:right;
+  line-height:1.05;
+}
+.rate-history-row{
+  grid-template-columns:minmax(72px,1fr) auto;
+  gap:7px;
+}
+@media(max-width:560px){
+  .rate-history-values{
+    grid-template-columns:60px 48px 48px;
+    gap:4px;
+  }
+  .rate-history-rate-wrap{min-width:60px;}
+}
+
+/* MENUは見出しを固定し、項目側だけをスクロールさせる */

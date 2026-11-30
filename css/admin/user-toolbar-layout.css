@@ -1,0 +1,24 @@
+/* === APP VERSION 4.27.22: 過去作バッジ統一 / 管理者一括削除UI === */
+
+#adminUserToolbar{
+  grid-template-columns:minmax(150px,1fr) minmax(112px,auto) 74px minmax(132px,auto);
+}
+#btnAdminDeleteSelectedUsers{
+  min-width:132px;
+  white-space:nowrap;
+}
+@media(max-width:620px){
+  #adminUserToolbar{
+    grid-template-columns:minmax(0,1fr) 96px;
+  }
+  #adminUserToolbar input{
+    grid-column:1 / -1;
+  }
+  #btnAdminDeleteSelectedUsers{
+    grid-column:1 / -1;
+    width:100%;
+    min-width:0;
+    white-space:nowrap;
+  }
+}
+
