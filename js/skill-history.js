@@ -1,6 +1,4 @@
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[character]));
+import { escapeHtml } from './utils/dom.js';
 
 export function formatSkillHistoryDate(value) {
   const date = new Date(value);

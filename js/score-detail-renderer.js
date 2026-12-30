@@ -4,10 +4,7 @@ import {
 } from './card-renderer.js?v=4_40_41';
 import { formatRate, formatSkill } from './scores.js?v=3_18_4';
 import { bearMedal } from './admin-register-ui.js?v=4_40_38';
-
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[character]));
+import { escapeHtml } from './utils/dom.js';
 
 function getOptionDisplayName(option, part = '') {
   switch (option) {

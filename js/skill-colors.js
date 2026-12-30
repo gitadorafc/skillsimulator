@@ -43,12 +43,6 @@ export function getSkillColorRowByTotalValue(totalValue) {
     || SKILL_COLOR_TABLE[SKILL_COLOR_TABLE.length - 1];
 }
 
-function skillColorCss(row) {
-  if (!row) return '#ffffff';
-  if (row.type === 'solid') return row.color;
-  return `linear-gradient(${row.direction || '90deg'}, ${row.stops.map(([color,pos]) => `${color} ${pos}%`).join(', ')})`;
-}
-
 function skillColorVerticalCss(row) {
   if (!row) return '#ffffff';
 
@@ -83,8 +77,6 @@ function installSkillColorCss() {
   style.id = 'skill-color-table-style';
 
   style.textContent = SKILL_COLOR_TABLE.map(row => {
-    const paint = row.type === 'solid' ? row.color : skillColorCss(row);
-
     // TOTAL / HOT / OTHER / ユーザーリスト等の文字色
     const textPaint = skillColorVerticalCss(row);
     const textRule = row.type === 'solid'

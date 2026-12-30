@@ -1,6 +1,6 @@
 import { setupAdminCatalogFilters } from './admin-catalog-filters.js?v=4_40_52';
 import { installAdminMenuBackReset, isAdminConfirmedSongPartChange } from './admin-menu-behavior.js?v=4_40_49';
-import { prepareAdminScoreEditor, restorePublicScoreEditor, resolveAdminComparisonScoreId } from './admin-score-editor.js?v=4_40_48';
+import { prepareAdminScoreEditor, resolveAdminComparisonScoreId } from './admin-score-editor.js?v=4_40_48';
 
 import {
   getSkillColorRowByTotalValue
@@ -12,7 +12,6 @@ import {
   renderFavoriteRows,
   renderFeedbackHistoryRows,
   renderUserDetailSkillSections,
-  renderUserListPager,
   renderUserListRow
 } from './user-renderer.js?v=4_37_31';
 import {
@@ -90,38 +89,17 @@ import {
 
 let adminEnabled = false;
 import { supabase } from './supabase.js?v=21_57';
-import { register, login, loginForAccountSwitch, logout, changePassword, getSession, validateUsername, usernameInputError, readUsernameError, usernameFailureNotice } from './auth.js?v=4_37_89';
-import { initAuthCaptcha, prepareAuthCaptcha, getAuthCaptchaToken, resetAuthCaptcha } from './captcha.js?v=4_40_119';
-import { PARTS, partsForInstrument, normalizeSongTitleForMatch, searchSongTitles, getSongByTitleAndPart, requestSongMaster, requestSongLevelCorrection } from './songs.js?v=4_37_0';
+import { register, login, loginForAccountSwitch, logout, changePassword, getSession, usernameInputError, readUsernameError, usernameFailureNotice } from './auth.js?v=4_37_89';
+import { prepareAuthCaptcha, getAuthCaptchaToken, resetAuthCaptcha } from './captcha.js?v=4_40_119';
+import { $, show, hide, escapeHtml, isAppUi, isDesktopWidth } from './utils/dom.js';
+import { fetchJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
+import { renderPagerControls } from './utils/pager.js';
+import { PARTS, partsForInstrument, MASTER_PARTS, INITIAL_GROUPS, GF_OPTIONS } from './utils/song-constants.js';
+import { normalizeSongTitle } from './song-title.js';
+import { searchSongTitles, getSongByTitleAndPart, requestSongMaster, requestSongLevelCorrection } from './songs.js?v=4_37_0';
 import { calcSkill, formatLevel, formatRate, formatSkill, getMyScores, saveScore, deleteScore } from './scores.js?v=4_37_84';
 import { getGameVersions } from './versions.js?v=21_57';
-const {
-  isAdmin,
-  getAdminSongs,
-  getAdminSongMasterPage,
-  saveMasterSong,
-  deleteMasterSong,
-  getAdminUsers,
-  getAdminFeatureSettingUsage,
-  getPendingSongRequests,
-  approveSongRequest,
-  rejectSongRequest,
-  accountAdmin,
-  getAdminSongPickerChoices,
-  saveMasterSongRows,
-  createGameVersion,
-  reorderGameVersions,
-  deleteGameVersion,
-  getAdminSongIdentities,
-  getAdminSongIdentitiesByIds
-} = adminApi;
 
-// 曲マスター表の列順。admin.jsが古くても画面自体は起動できるようローカルにも保持。
-const MASTER_PARTS = adminApi.MASTER_PARTS ?? [
-  'BSC-D','ADV-D','EXT-D','MAS-D',
-  'BSC-G','ADV-G','EXT-G','MAS-G',
-  'BSC-B','ADV-B','EXT-B','MAS-B'
-];
 const MASTER_CSV_HEADERS = [
   '曲ID', '曲名', '頭文字', '並び順', 'HOT', ...MASTER_PARTS
 ];
@@ -136,100 +114,41 @@ function getEamusementSyncEntry() {
 let skillSyncInProgress = false;
 const SKILL_SYNC_CHUNK_SIZE = 25;
 
-let allScoreSyncMode = 'highest';
 let allScoreSyncPopup = null;
 let allScoreSyncId = '';
-let allScoreSyncInProgress = false;
+
 let allScoreSyncTotals = { received: 0, saved: 0, requested: 0, skipped: 0 };
 // 同一同期ID・送信番号は一度だけ保存し、再送には同じ結果を返す。
 let allScoreChunkResults = new Map();
 
-function buildAllScoreSyncBookmarklet() {
-  return "javascript:void(!function(d){var s=d.createElement('script');s.src='https://gitadorafc.github.io/skillsimulator/js/eamusement-all-scores.js?t='+Date.now();d.head.appendChild(s)}(document))";
-}
-
-function setAllScoreSyncStatus(message, state = '') {
-  const el = $('allScoreSyncStatus');
-  if (!el) return;
-  el.textContent = String(message || '');
-  el.className = `skill-sync-status skill-sync-status-top ${state}`.trim();
-}
-
-function getAllScoreSyncEntry(mode = allScoreSyncMode) {
-  const slug = getEamusementSlug();
-  const payload = encodeURIComponent(JSON.stringify({
-    mode: mode === 'all' ? 'all' : 'highest',
-    syncId: allScoreSyncId,
-    slug
-  }));
-  return `https://p.eagate.573.jp/game/gfdm/${slug}/p/playdata/music.html#gitadora-all-score-sync=${payload}`;
-}
-
-function openAllScoreSyncDialog(mode) {
-  if (!adminEnabled) return;
-  allScoreSyncMode = mode === 'all' ? 'all' : 'highest';
-  closeMenu();
-  $('allScoreSyncTitle').textContent = allScoreSyncMode === 'all'
-    ? '全曲同期（全難易度）'
-    : '全曲同期（最高難易度）';
-  $('allScoreSyncModeNote').textContent = allScoreSyncMode === 'all'
-    ? '達成率があるGF/DMの全譜面を登録・更新します。'
-    : '各曲について、達成率がある譜面のうちGFとDMそれぞれ難易度レベルが最も高い1譜面だけを登録・更新します。';
-  setAllScoreSyncStatus('待機中');
-  $('allScoreSyncMask').style.display = 'flex';
-  const dialog = $('allScoreSyncMask').querySelector('.skill-sync-dialog');
-  if (dialog) dialog.scrollTop = 0;
-}
-
-function closeAllScoreSyncDialog(returnToMenu = false) {
-  if (allScoreSyncInProgress) return;
-  $('allScoreSyncMask').style.display = 'none';
-  if (returnToMenu) openMenu();
-}
-
-async function copyAllScoreSyncCode() {
-  try {
-    await navigator.clipboard.writeText(buildAllScoreSyncBookmarklet());
-    setAllScoreSyncStatus('全曲同期用コードをコピーしました。ブックマークのURL欄へ貼り付けてください。', 'success');
-  } catch (error) {
-    setAllScoreSyncStatus('コードのコピーに失敗しました。ブラウザのクリップボード権限を確認してください。', 'error');
-  }
-}
-
-function openEamusementForAllScoreSync() {
-  if (!adminEnabled) return;
-  allScoreSyncId = crypto.randomUUID();
-  allScoreSyncTotals = { received: 0, saved: 0, requested: 0, skipped: 0 };
-  const popup = window.open(getAllScoreSyncEntry(), '_blank');
-  if (!popup) {
-    setAllScoreSyncStatus('ポップアップがブロックされました。ブラウザのポップアップ許可を確認してください。', 'error');
-    return;
-  }
-  allScoreSyncPopup = popup;
-  setAllScoreSyncStatus('公式サイトを開きました。開いた曲別成績ページで全曲同期用ブックマークを実行してください。', 'running');
-}
-
-async function saveAllScoreSyncChunk(records) {
-  const rows = normalizeSkillSyncRecords(records, PARTS, normalizeSongTitleForMatch);
-  if (!rows.length) return { saved: 0, requested: 0, skipped: records.length || 0 };
-
-  let saved = 0;
-  let requested = 0;
-  let skipped = 0;
+// 同期データをSKILL_SYNC_CHUNK_SIZE件ずつ保存し、件数を合計して返す。
+// 100件前後を1回のRPCで処理すると、ユーザーの過去データ量によっては
+// DBの制限時間を超えるため、小分けにして順番に保存する。
+// 同じデータを再同期しても既存行は更新されるため、途中失敗後の再実行も安全。
+async function saveSyncRows(rows, { onProgress = null, describeError = null } = {}) {
+  const totalCounts = { saved: 0, requested: 0, skipped: 0 };
   for (let offset = 0; offset < rows.length; offset += SKILL_SYNC_CHUNK_SIZE) {
     const chunk = rows.slice(offset, offset + SKILL_SYNC_CHUNK_SIZE);
+    const end = offset + chunk.length;
+    onProgress?.(offset + 1, end);
     const { data, error } = await supabase.rpc('sync_skill_records', {
       p_records: chunk,
       p_version_id: activeVersionId,
       p_default_gf_option: getGfDefaultOption()
     });
-    if (error) throw error;
+    if (error) throw describeError ? describeError(error, offset + 1, end) : error;
     const result = Array.isArray(data) ? data[0] : data;
-    saved += Number(result?.saved_count) || 0;
-    requested += Number(result?.requested_count) || 0;
-    skipped += Number(result?.skipped_count) || 0;
+    totalCounts.saved += Number(result?.saved_count) || 0;
+    totalCounts.requested += Number(result?.requested_count) || 0;
+    totalCounts.skipped += Number(result?.skipped_count) || 0;
   }
-  return { saved, requested, skipped };
+  return totalCounts;
+}
+
+async function saveAllScoreSyncChunk(records) {
+  const rows = normalizeSkillSyncRecords(records, PARTS, normalizeSongTitle);
+  if (!rows.length) return { saved: 0, requested: 0, skipped: records.length || 0 };
+  return saveSyncRows(rows);
 }
 
 function normalizeOfficialSyncInstruments(value) {
@@ -266,7 +185,6 @@ async function handleOfficialSyncRequest(event) {
     if (!validateOfficialSyncRanges(data, instruments)) throw new Error('難易度幅の指定が正しくありません。');
 
     allScoreSyncId = syncId;
-    allScoreSyncMode = data.mode;
     allScoreSyncPopup = event.source;
     allScoreSyncTotals = { received: 0, saved: 0, requested: 0, skipped: 0 };
     allScoreChunkResults = new Map();
@@ -297,7 +215,6 @@ async function handleAllScoreSyncMessage(event) {
   }
 
   if (data.type === 'GITADORA_ALL_SCORE_SYNC_START') {
-    allScoreSyncInProgress = true;
     skillSyncInProgress = true;
     setSkillSyncStatus('公式サイトから全曲の達成率を取得しています…', 'running');
     return;
@@ -325,7 +242,6 @@ async function handleAllScoreSyncMessage(event) {
         } catch (error) {
           const message = error?.message || String(error);
           setSkillSyncStatus(`同期に失敗しました: ${message}`, 'error');
-          allScoreSyncInProgress = false;
           skillSyncInProgress = false;
           return { error: message };
         }
@@ -352,7 +268,6 @@ async function handleAllScoreSyncMessage(event) {
       setSkillSyncStatus(summary, 'success');
       await showSiteDialog(summary, '全曲同期完了');
     } finally {
-      allScoreSyncInProgress = false;
       skillSyncInProgress = false;
       allScoreSyncPopup = null;
     }
@@ -413,7 +328,6 @@ async function processOfficialSyncBridgeRequest() {
       throw new Error('選択中のGITADORAバージョンと公式サイトのバージョンが一致しません。');
     }
     allScoreSyncId = payload.syncId;
-    allScoreSyncMode = payload.mode;
     allScoreSyncPopup = window.opener;
     allScoreSyncTotals = { received: 0, saved: 0, requested: 0, skipped: 0 };
     window.opener.postMessage({
@@ -519,7 +433,7 @@ async function importSkillSyncRecords(payload) {
   const rows = normalizeSkillSyncRecords(
     records,
     PARTS,
-    normalizeSongTitleForMatch
+    normalizeSongTitle
   );
   if (!rows.length) {
     setSkillSyncStatus('有効な同期データがありませんでした。', 'error');
@@ -531,35 +445,13 @@ async function importSkillSyncRecords(payload) {
   let completionMessage = '';
 
   try {
-    let saved = 0;
-    let requested = 0;
-    let skipped = 0;
-
-    // 100件前後を1回のRPCで処理すると、ユーザーの過去データ量によっては
-    // DBの制限時間を超えるため、小分けにして順番に保存する。
-    // 同じデータを再同期しても既存行は更新されるため、途中失敗後の再実行も安全。
-    for (let offset = 0; offset < rows.length; offset += SKILL_SYNC_CHUNK_SIZE) {
-      const chunk = rows.slice(offset, offset + SKILL_SYNC_CHUNK_SIZE);
-      const end = offset + chunk.length;
-      setSkillSyncStatus(`同期中… ${offset + 1}〜${end} / ${rows.length}件`, 'running');
-
-      const { data, error } = await supabase.rpc('sync_skill_records', {
-        p_records: chunk,
-        p_version_id: activeVersionId,
-        p_default_gf_option: getGfDefaultOption()
-      });
-
-      if (error) {
-        const chunkError = new Error(`${offset + 1}〜${end}件目の保存に失敗しました：${error.message || error}`);
-        chunkError.cause = error;
-        throw chunkError;
-      }
-
-      const result = Array.isArray(data) ? data[0] : data;
-      saved += Number(result?.saved_count) || 0;
-      requested += Number(result?.requested_count) || 0;
-      skipped += Number(result?.skipped_count) || 0;
-    }
+    const { saved, requested, skipped } = await saveSyncRows(rows, {
+      onProgress: (start, end) =>
+        setSkillSyncStatus(`同期中… ${start}〜${end} / ${rows.length}件`, 'running'),
+      describeError: (error, start, end) => new Error(
+        `${start}〜${end}件目の保存に失敗しました：${error.message || error}`, { cause: error }
+      )
+    });
 
     await recordMyActivity('SYNC');
     await loadScores();
@@ -602,25 +494,7 @@ async function processPendingSkillSync() {
   }
 }
 
-// v14.3: 曲マスターの横一括編集はapp.js側にも実装。
-// admin.jsのキャッシュや差し替え漏れがあっても保存できるようにする。
-async function saveMasterSongRow({
-  originalTitle = '',
-  title,
-  initialGroup = '',
-  officialOrder = null,
-  isHot = false,
-  levels = {}
-}) {
-  return saveMasterSongRows([{
-    originalTitle,
-    title,
-    initialGroup,
-    officialOrder,
-    isHot,
-    levels
-  }], activeVersionId);
-}
+const saveMasterSongRow = row => saveMasterSongRows([row], activeVersionId);
 
 function collectMasterSongRow(tr) {
   const levels = {};
@@ -919,20 +793,7 @@ async function importAdminMasterCsv() {
   await showSiteDialog(`${saved}曲を追加・更新しました。`, 'CSV取込完了');
 }
 
-async function deleteMasterSongTitle(title) {
-  const cleanTitle = String(title || '').trim();
-  if (!cleanTitle) return;
-
-  const { error } = await supabase
-    .from('songs')
-    .delete()
-    .eq('title', cleanTitle)
-    .eq('version_id', activeVersionId);
-
-  if (error) throw error;
-}
-
-import * as adminApi from './admin.js?v=4_37_81';
+import { isAdmin, getAdminSongMasterPage, getAdminUsers, getAdminFeatureSettingUsage, getPendingSongRequests, approveSongRequest, rejectSongRequest, accountAdmin, getAdminSongPickerChoices, saveMasterSongRows, createGameVersion, reorderGameVersions, deleteGameVersion, getAdminSongIdentities, getAdminSongIdentitiesByIds, deleteMasterSongTitle } from './admin.js?v=4_37_81';
 import * as adminBoard from './admin-board.js?v=4_36_3';
 import { listUserSummaries, getUserSkillTargets, getSongRateComparison, getSongPersonalBestHistory, getSongOptionDistribution, getMyFavorites, removeFavorite } from './users.js?v=4_37_0';
 
@@ -958,10 +819,9 @@ let editingTagRows = [];
 let scoreTagChoiceRequestSeq = 0;
 let scoreTagsLoading = false;
 
-let adminAccessChecked = false;
 let primaryAdminEnabled = false;
 let adminTab = 'songs';
-let adminSongs = [];
+
 let adminUsers = [];
 let adminSelectedUserIds = new Set();
 let adminUserSort = { key: 'created_at', dir: 'desc' };
@@ -969,7 +829,7 @@ let adminSongPage = 0;
 const ADMIN_SONG_PAGE_SIZE = 100;
 let adminRequests = [];
 let adminFeedback = [];
-let adminEditingSongId = null;
+
 let adminNewSongRowVisible = false;
 let adminMasterRows = [];
 let adminMasterMobileIndex = null;
@@ -995,8 +855,7 @@ let ownRegisteredViewKey = '';
 let viewedUserRegisteredBatch = 1;
 let adminPasswordUserId = null;
 let adminBoardMode = 'blocked';
-let adminBoardThreads = [];
-let adminBoardThreadPage = 1;
+
 let mainBoardThreads = [];
 let mainBoardThreadPage = 1;
 let mainBoardThreadsLoadedAt = 0;
@@ -1015,7 +874,6 @@ let adminBoardImageViewerIndex = 0;
 let adminBoardImageViewerTouchX = null;
 let adminBoardReportTarget = null;
 
-const $ = id => document.getElementById(id);
 const siteDialog = createSiteDialogController($);
 const commentHistory = createCommentHistory($('rateCommentHistory'), $('rateScoreHistory'));
 const showSiteDialog = siteDialog.showDialog;
@@ -1101,8 +959,6 @@ const GLOBAL_SCROLL_LOCK_OVERLAYS = [
   '#rivalManageMask',
   '#mypageModal',
   '#skillSyncMask',
-  '#allScoreSyncMask',
-  '#skillShareMask',
   '#skillHistoryMask',
   '#officialSkillRankingMask',
   '#songCatalogMask',
@@ -1110,7 +966,6 @@ const GLOBAL_SCROLL_LOCK_OVERLAYS = [
   '#rateCompareMask',
   '#siteDialogMask',
   '#adminModal',
-  '#adminSongFormMask',
   '#adminPasswordMask'
 ];
 
@@ -1198,6 +1053,17 @@ function applyAppScrollLayout(enabled) {
   });
 }
 
+// 背景のページを現在位置に固定する（iOS Safariで背面が動くのを防ぐ）。
+function pinBodyAt(scrollY) {
+  Object.assign(document.body.style, {
+    position: 'fixed', top: `-${scrollY}px`, left: '0', right: '0', width: '100%'
+  });
+}
+
+function unpinBody() {
+  Object.assign(document.body.style, { position: '', top: '', left: '', right: '', width: '' });
+}
+
 function lockMainPageScroll() {
   // スコア登録モーダルは既存のiOS Safari専用ロック処理を使用する。
   if (document.body.classList.contains('score-modal-open')) return;
@@ -1211,11 +1077,7 @@ function lockMainPageScroll() {
   document.body.classList.add('global-modal-scroll-lock');
   if (globalModalUsedAppScroller) return;
 
-  document.body.style.position = 'fixed';
-  document.body.style.top = `-${globalModalScrollY}px`;
-  document.body.style.left = '0';
-  document.body.style.right = '0';
-  document.body.style.width = '100%';
+  pinBodyAt(globalModalScrollY);
 }
 
 function unlockMainPageScroll() {
@@ -1230,11 +1092,7 @@ function unlockMainPageScroll() {
   // スコア登録モーダルが開いている場合は、そちらの固定を壊さない。
   if (document.body.classList.contains('score-modal-open')) return;
 
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.left = '';
-  document.body.style.right = '';
-  document.body.style.width = '';
+  unpinBody();
 
   if (usedAppScroller && getAppScroller()) {
     getAppScroller().scrollTo({ top:globalModalScrollY, left:0, behavior:'auto' });
@@ -1288,12 +1146,7 @@ function scrollUserListPageToTop() {
 }
 
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
 
-function show(id) { $(id).classList.remove('hidden'); }
-function hide(id) { $(id).classList.add('hidden'); }
 function setAppLoading(status = '') {
   if (status) $('appLoadingStatus').textContent = status;
   show('appLoadingScreen');
@@ -1340,7 +1193,6 @@ function clearPendingLightMode() {
   if (key) localStorage.removeItem(key);
 }
 
-const GF_DEFAULT_OPTIONS = Object.freeze(['NORMAL','RAN','SRA','RAN+','SRA+']);
 const GF_DEFAULT_OPTION_STORAGE_PREFIX = 'gitadora_gf_default_option:';
 
 function getGfDefaultOptionStorageKey() {
@@ -1349,11 +1201,11 @@ function getGfDefaultOptionStorageKey() {
 
 function getGfDefaultOption() {
   const value = localStorage.getItem(getGfDefaultOptionStorageKey()) || 'NORMAL';
-  return GF_DEFAULT_OPTIONS.includes(value) ? value : 'NORMAL';
+  return GF_OPTIONS.includes(value) ? value : 'NORMAL';
 }
 
 function setGfDefaultOption(value) {
-  const normalized = GF_DEFAULT_OPTIONS.includes(value) ? value : 'NORMAL';
+  const normalized = GF_OPTIONS.includes(value) ? value : 'NORMAL';
   localStorage.setItem(getGfDefaultOptionStorageKey(), normalized);
   return normalized;
 }
@@ -1394,7 +1246,7 @@ async function saveMyDisplaySettingsToSupabase(settings) {
   const normalized = {
     lightMode: Boolean(settings?.lightMode),
     skillTargetColumns: Boolean(settings?.skillTargetColumns),
-    gfDefaultOption: GF_DEFAULT_OPTIONS.includes(settings?.gfDefaultOption)
+    gfDefaultOption: GF_OPTIONS.includes(settings?.gfDefaultOption)
       ? settings.gfDefaultOption
       : 'NORMAL'
   };
@@ -1598,7 +1450,7 @@ let adminFeatureSettingsRequest = 0;
 async function openFeatureSettings() {
   const request = ++adminFeatureSettingsRequest;
   closeMenu();
-  if (document.body.classList.contains('admin-new-ui')) $('featureSettingsMask').style.display = 'flex';
+  $('featureSettingsMask').style.display = 'flex';
   $('featureSettingsStatus').textContent = '';
   delete $('featureSettingsStatus').dataset.state;
 
@@ -1628,7 +1480,6 @@ async function openFeatureSettings() {
     $('settingRecordsPublic').checked = Boolean(settings.registration_public);
     if (request !== adminFeatureSettingsRequest) return;
     $('settingXPublic').checked = Boolean(settings.x_public);
-    $('featureSettingsMask').style.display = 'flex';
   } catch (e) {
     if (request !== adminFeatureSettingsRequest) return;
     $('featureSettingsMask').style.display = 'none';
@@ -1642,9 +1493,8 @@ function closeFeatureSettings(returnToMenu = false) {
   if (returnToMenu) openMenu();
 }
 
-// Admin menu saves report success in the currently open screen.
-// Public UI retains its existing confirmation dialogs and navigation behavior.
-function showAdminMenuSaveStatus(elementId, message) {
+// 保存の成功は、開いている設定画面の中に表示する。
+function showMenuSaveStatus(elementId, message) {
   const status = $(elementId);
   if (!status) return;
   status.textContent = message;
@@ -1662,8 +1512,6 @@ async function saveFeatureSettings() {
     $('featureSettingsStatus').textContent = '';
     delete $('featureSettingsStatus').dataset.state;
 
-    // Capture the UI variant before render(), which can re-evaluate display state.
-    const keepUnifiedMenuOpen = document.body.classList.contains('admin-new-ui');
     const light = $('settingLightMode').checked;
     const skillTargetColumns = Boolean($('settingSkillTargetColumns')?.checked);
     const displaySettings = writeLocalDisplaySettings({
@@ -1682,13 +1530,7 @@ async function saveFeatureSettings() {
     });
     if (error) throw error;
 
-    if (keepUnifiedMenuOpen) {
-      $('featureSettingsMask').style.display = 'flex';
-      showAdminMenuSaveStatus('featureSettingsStatus', '機能設定を保存しました。');
-    } else {
-      closeFeatureSettings();
-      await showSiteDialog('機能設定を保存しました。', '保存完了');
-    }
+    showMenuSaveStatus('featureSettingsStatus', '機能設定を保存しました。');
   } catch (e) {
     $('featureSettingsStatus').textContent = '保存に失敗しました。';
     delete $('featureSettingsStatus').dataset.state;
@@ -1714,11 +1556,7 @@ async function saveMyXId() {
     if (error) throw error;
 
     $('mypageXIdInput').value = xId;
-    if (document.body.classList.contains('admin-new-ui')) {
-      showAdminMenuSaveStatus('mypageSaveStatus', xId ? 'X IDを保存しました。' : 'X IDを削除しました。');
-    } else {
-      await showSiteDialog(xId ? 'X IDを保存しました。' : 'X IDを削除しました。', '保存完了');
-    }
+    showMenuSaveStatus('mypageSaveStatus', xId ? 'X IDを保存しました。' : 'X IDを削除しました。');
   } catch (e) {
     await showSiteDialog(e?.message || 'X IDの保存に失敗しました。', 'エラー');
   } finally {
@@ -1789,8 +1627,8 @@ async function showApp(session) {
   }
 
   $('headerUsername').textContent = username;
-  document.body.classList.remove('admin-responsive-preview', 'admin-new-ui');
-      updateAdminUiVersion();
+  document.body.classList.remove('admin-new-ui');
+  updateAdminUiVersion();
   setAppLoading('表示設定を読み込み中...');
   await syncMyDisplaySettings();
   setAppLoading('バージョン情報を取得中...');
@@ -1802,16 +1640,14 @@ async function showApp(session) {
   finishAppLoading();
   // 初期画面の構築とセッション確立が終わってからOPENを記録する。
   void recordMyActivity('OPEN');
-  if (document.body.classList.contains('admin-new-ui')) {
-    const versionForWarmup = activeVersionId;
-    const warmup = () => {
-      if (currentUserId && activeVersionId === versionForWarmup)
-        void getAdminSongCatalogCached(versionForWarmup).catch(error =>
-          console.warn('[admin catalog] preload failed:', error));
-    };
-    if ('requestIdleCallback' in window) requestIdleCallback(warmup, { timeout: 4000 });
-    else setTimeout(warmup, 1600);
-  }
+  const versionForWarmup = activeVersionId;
+  const warmup = () => {
+    if (currentUserId && activeVersionId === versionForWarmup)
+      void getAdminSongCatalogCached(versionForWarmup).catch(error =>
+        console.warn('[admin catalog] preload failed:', error));
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(warmup, { timeout: 4000 });
+  else setTimeout(warmup, 1600);
   requestAnimationFrame(() => {
     void tutorialController?.start();
     // 新規登録ユーザーはDB上で対象外。チュートリアル中の重複表示も防止する。
@@ -1839,7 +1675,7 @@ async function loadGameVersionOptions() {
   localStorage.setItem('gitadora_version_id', activeVersionId);
 
   $('versionSelect').innerHTML = gameVersions
-    .map(v => `<option value="${v.id}">${esc(v.name)}</option>`)
+    .map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`)
     .join('');
   $('versionSelect').value = activeVersionId;
   updateActiveVersionLabel();
@@ -1896,7 +1732,6 @@ function updateDmBassMirrorFieldVisibility() {
 function applyInstrumentUI() {
   document.querySelectorAll('[data-instrument]').forEach(b => b.classList.toggle('active', b.dataset.instrument === activeInstrument));
   $('partSelect').innerHTML = instrumentPartOptionsHtml();
-  if ($('instrumentLabel')) $('instrumentLabel').textContent = activeInstrument;
   syncUserListSortControls();
 
   document.body.classList.toggle('dm-mode', activeInstrument === 'DM');
@@ -1970,9 +1805,7 @@ async function init() {
       registrationNoticeDisplayedFor = null;
       finishAppLoading();
       adminEnabled = false;
-      adminAccessChecked = false;
-      restoreAdminUnifiedMenuScreens();
-      document.body.classList.remove('admin-responsive-preview', 'admin-new-ui');
+          document.body.classList.remove('admin-new-ui');
       updateAdminUiVersion();
       applyAppScrollLayout(false);
       updateDmBassMirrorFieldVisibility();
@@ -1994,7 +1827,7 @@ async function init() {
 
 
 let myPageOpenedFromMenu = false;
-let skillShareSelection = 'GF';
+
 const SKILL_HISTORY_PAGE_SIZE = 50;
 let skillHistoryRows = [];
 let skillHistoryOffset = 0;
@@ -2153,47 +1986,10 @@ async function addAdminSwitchAccount() {
 function openMenu() {
   // On desktop admin, the permanent sidebar is the menu. Never reopen the legacy menu modal
   // when a child dialog's Back button requests return-to-menu. Preserve its expanded group.
-  if ((document.body.classList.contains('admin-new-ui')) && window.matchMedia('(min-width:1100px)').matches) return;
+  if (isAppUi() && isDesktopWidth()) return;
   $('menuOfuseSupport')?.classList.remove('hidden');
   $('menuMask').style.display = 'flex';
   loadSongFavorites().catch(error => console.warn('お気に入り名を取得できませんでした:', error));
-}
-
-function updateSkillShareSelection(selection) {
-  skillShareSelection = ['GF', 'DM', 'BOTH'].includes(selection) ? selection : activeInstrument;
-  document.querySelectorAll('[data-skill-share-selection]').forEach(button => {
-    const selected = button.dataset.skillShareSelection === skillShareSelection;
-    button.classList.toggle('active', selected);
-    button.setAttribute('aria-pressed', String(selected));
-  });
-}
-
-function openSkillShareDialog() {
-  closeMenu();
-  updateSkillShareSelection(activeInstrument);
-  $('skillShareMask').style.display = 'flex';
-}
-
-function closeSkillShareDialog(returnToMenu = false) {
-  $('skillShareMask').style.display = 'none';
-  if (returnToMenu) openMenu();
-}
-
-async function executeSkillShare() {
-  const button = $('btnExecuteSkillShare');
-  const originalText = button.textContent;
-  button.disabled = true;
-  button.textContent = skillShareSelection === 'BOTH' ? '2枚を生成中...' : '画像を生成中...';
-
-  try {
-    await shareSkillImage(skillShareSelection);
-    closeSkillShareDialog();
-  } catch (error) {
-    await showSiteDialog('共有に失敗しました: ' + error.message, 'エラー');
-  } finally {
-    button.disabled = false;
-    button.textContent = originalText;
-  }
 }
 
 function releaseSkillHistoryPreview() {
@@ -2264,8 +2060,6 @@ async function openSkillHistory() {
   closeMenu();
   showSkillHistoryListView();
   updateSkillHistoryInstrument(activeInstrument, false);
-  $('skillHistoryLegacyControls')?.classList.add('hidden');
-  $('skillHistoryUnifiedControls')?.classList.remove('hidden');
   updateUnifiedSkillSelection(activeInstrument, false);
   $('skillHistoryStatus').textContent = '';
   $('skillHistoryMask').style.display = 'flex';
@@ -2282,11 +2076,6 @@ function closeSkillHistory(returnToMenu = false) {
 
 function updateSkillHistoryInstrument(instrument, reload = true) {
   skillHistoryInstrument = instrument === 'DM' ? 'DM' : 'GF';
-  document.querySelectorAll('[data-skill-history-instrument]').forEach(button => {
-    const active = button.dataset.skillHistoryInstrument === skillHistoryInstrument;
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', String(active));
-  });
   if ($('skillHistoryListTitle')) {
     $('skillHistoryListTitle').textContent = `保存履歴（${skillHistoryInstrument}）`;
   }
@@ -2328,31 +2117,6 @@ async function saveSkillHistoryForInstrument(instrument) {
     p_snapshot_data: snapshotData
   });
   if (error) throw error;
-}
-
-async function saveCurrentSkillHistory() {
-  const button = $('btnSaveSkillHistory');
-  const originalText = button.textContent;
-  const instrument = skillHistoryInstrument;
-  const target = totals(instrument);
-  if (target.hotRows.length + target.otherRows.length === 0) {
-    await showSiteDialog(`${instrument}に保存できるスキル対象がありません。`, 'スキル対象履歴');
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = '保存中...';
-  try {
-    await saveSkillHistoryForInstrument(instrument);
-    await loadSkillHistory(true);
-    $('skillHistoryStatus').textContent = `${instrument}の現在のスキル対象を保存しました。`;
-  } catch (error) {
-    console.error('skill history save failed:', error);
-    await showSiteDialog(`履歴を保存できませんでした：${error?.message || '不明なエラー'}`, 'エラー');
-  } finally {
-    button.disabled = false;
-    button.textContent = originalText;
-  }
 }
 
 async function executeUnifiedSkillAction(action) {
@@ -2648,8 +2412,6 @@ const contextualHelpTargets = {
   btnCloseAccountSwitch: 'howto-accounts',
   btnCloseTagSettings: 'howto-tags',
   btnCloseSkillSync: 'howto-sync',
-  btnCloseAllScoreSync: 'howto-sync',
-  btnCloseSkillShare: 'howto-share',
   btnCloseSkillHistory: 'howto-share',
   btnCloseSkillRanking: 'howto-ranking',
   btnCloseOfficialSkillRanking: 'howto-official',
@@ -2672,16 +2434,13 @@ for (const [backId, section] of Object.entries(contextualHelpTargets)) {
   actions.append(help, back);
 }
 
-// One admin menu screen header component for all destinations. Keep the existing
-// content and close handlers; only transplant the title/context and controls.
-// The public UI retains its original markup, styling, and interaction.
+// メニューから開く全画面の見出しを、共通の1種類（題名＋使い方＋戻る）へ組み替える。
+// ボタンの要素自体は移すだけなので、登録済みのイベントはそのまま動く。
 const ADMIN_UNIFIED_MENU_SCREENS = [
   ['mypageModal', 'mypage-title-row', 'btnCloseMypage'],
   ['featureSettingsMask', 'app-menu-head', 'btnCloseFeatureSettings'],
   ['tagSettingsMask', 'tag-settings-head', 'btnCloseTagSettings'],
   ['skillSyncMask', 'skill-sync-head', 'btnCloseSkillSync'],
-  ['allScoreSyncMask', 'skill-sync-head', 'btnCloseAllScoreSync'],
-  ['skillShareMask', 'skill-share-head', 'btnCloseSkillShare'],
   ['skillHistoryMask', 'skill-history-head', 'btnCloseSkillHistory'],
   ['skillRankingMask', 'skill-ranking-head-row', 'btnCloseSkillRanking'],
   ['officialSkillRankingMask', 'official-ranking-head', 'btnCloseOfficialSkillRanking'],
@@ -2692,10 +2451,8 @@ const ADMIN_UNIFIED_MENU_SCREENS = [
   ['supportMask', 'app-menu-head', 'btnCloseSupport'],
   ['accountSwitchMask', 'app-menu-head', 'btnCloseAccountSwitch']
 ];
-const adminUnifiedMenuMounts = [];
+
 function initAdminUnifiedMenuScreens() {
-  // Both UIs use one presentation header; permission checks remain in menu actions.
-  if (!document.body.classList.contains('admin-new-ui')) return;
   for (const [maskId, oldHeaderClass, backId] of ADMIN_UNIFIED_MENU_SCREENS) {
     const mask = $(maskId);
     const oldHeader = mask?.querySelector(`.${oldHeaderClass}`);
@@ -2703,75 +2460,40 @@ function initAdminUnifiedMenuScreens() {
     if (!oldHeader || !back || mask.querySelector('.admin-workspace-header')) continue;
     let heading = oldHeader.querySelector('h3, h2, h1, strong');
     if (!heading) continue;
-    let convertedHeading = null;
     if (heading.tagName !== 'STRONG') {
       const unifiedTitle = document.createElement('strong');
       unifiedTitle.id = heading.id;
       unifiedTitle.className = heading.className;
       while (heading.firstChild) unifiedTitle.appendChild(heading.firstChild);
       heading.replaceWith(unifiedTitle);
-      convertedHeading = { original: heading, current: unifiedTitle };
       heading = unifiedTitle;
     }
 
-    // Keep placeholders for each source node. This also lets sign-out restore
-    // the original public UI without replacing event-bound buttons with clones.
-    const movedNodes = [];
-    const relocate = (node, destination) => {
-      const marker = document.createComment('admin-menu-node');
-      node.before(marker);
-      movedNodes.push({ marker, node });
-      destination.appendChild(node);
-    };
     const title = document.createElement('div');
     title.className = 'admin-workspace-title';
-    relocate(heading, title);
+    title.appendChild(heading);
     const context = oldHeader.querySelector(
       '.song-catalog-version, .skill-history-context, .skill-ranking-context, ' +
       '.official-ranking-context, .skill-sync-kicker'
     );
-    if (context) relocate(context, title);
+    if (context) title.appendChild(context);
 
-    const originalBackClass = back.className;
-    const originalBackText = back.textContent;
     back.className = 'admin-workspace-back';
     back.textContent = '戻る';
     const actions = document.createElement('div');
     actions.className = 'admin-workspace-actions';
     const existingActions = back.closest('.menu-context-actions');
-    if (existingActions) {
-      for (const child of [...existingActions.children]) relocate(child, actions);
-    } else relocate(back, actions);
+    actions.append(...(existingActions ? existingActions.children : [back]));
 
     const header = document.createElement('header');
     header.className = 'admin-workspace-header';
     header.append(title, actions);
-    const position = document.createComment('admin-menu-header');
-    oldHeader.before(position);
     if (maskId === 'skillRankingMask') {
       // Ranking controls remain in their dedicated strip, below the shared header.
       oldHeader.parentElement.before(header);
       oldHeader.remove();
     } else oldHeader.replaceWith(header);
     mask.querySelector('.menu-screen-dialog')?.classList.add('admin-workspace-panel');
-    adminUnifiedMenuMounts.push({ mask, oldHeader, header, position, movedNodes,
-      back, originalBackClass, originalBackText, convertedHeading });
-  }
-}
-function restoreAdminUnifiedMenuScreens() {
-  while (adminUnifiedMenuMounts.length) {
-    const mount = adminUnifiedMenuMounts.pop();
-    for (const { marker, node } of mount.movedNodes) marker.replaceWith(node);
-    if (mount.convertedHeading) {
-      const { original, current } = mount.convertedHeading;
-      while (current.firstChild) original.appendChild(current.firstChild);
-      current.replaceWith(original);
-    }
-    mount.back.className = mount.originalBackClass;
-    mount.back.textContent = mount.originalBackText;
-    mount.position.replaceWith(mount.oldHeader);
-    mount.header.remove();
-    mount.mask.querySelector('.menu-screen-dialog')?.classList.remove('admin-workspace-panel');
   }
 }
 
@@ -2783,8 +2505,8 @@ $('howToMask').querySelector('.howto-index').addEventListener('click', event => 
   if (!section) return;
   const mask = $('howToMask');
   const body = mask.querySelector('.howto-body');
-  const scroller = (document.body.classList.contains('admin-new-ui'))
-    && window.matchMedia('(min-width: 1100px)').matches ? mask : body;
+  const scroller = isAppUi()
+    && isDesktopWidth() ? mask : body;
   scroller.scrollTo({
     top: scroller.scrollTop + section.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8,
     behavior: 'smooth'
@@ -3001,7 +2723,7 @@ function renderOfficialSkillRanking() {
     list.prepend(loading);
   }
   pager.innerHTML = totalPages > 1
-    ? `<div class="user-pager-main">${renderUserListPager({ totalPages, currentPage: officialRankingState.page })}</div><div class="user-list-page-summary">${offset + 1}～${Math.min(offset + OFFICIAL_RANKING_PAGE_SIZE, total)}位 / ${total}件</div>`
+    ? `<div class="user-pager-main">${renderPagerControls({ totalPages, currentPage: officialRankingState.page })}</div><div class="user-list-page-summary">${offset + 1}～${Math.min(offset + OFFICIAL_RANKING_PAGE_SIZE, total)}位 / ${total}件</div>`
     : `<div class="user-list-page-summary">${total}件</div>`;
 }
 
@@ -3252,7 +2974,7 @@ function renderSongCatalog() {
   }
   list.append(fragment);
   pager.innerHTML = `${totalPages > 1
-    ? `<div class="user-pager-main">${renderUserListPager({ totalPages, currentPage: songCatalogState.page })}</div>` : ''}
+    ? `<div class="user-pager-main">${renderPagerControls({ totalPages, currentPage: songCatalogState.page })}</div>` : ''}
     <div class="user-list-page-summary">${offset + 1}～${Math.min(offset + SONG_CATALOG_PAGE_SIZE, total)}件 / ${total}件</div>`;
 }
 
@@ -3319,9 +3041,8 @@ async function showSongCatalog() {
 
 async function openSongCatalog(favoriteSlot = 0) {
   closeMenu();
-  const isAdminCatalog = document.body.classList.contains('admin-new-ui');
   const previousSlot = songCatalogState.renderedSlot;
-  const canReuseRows = isAdminCatalog && previousSlot === favoriteSlot &&
+  const canReuseRows = previousSlot === favoriteSlot &&
     songCatalogState.versionId === activeVersionId && songCatalogState.rows.length > 0;
   songCatalogState.favoriteSlot = favoriteSlot;
   const openingRequestId = ++songCatalogState.requestId;
@@ -3332,10 +3053,6 @@ async function openSongCatalog(favoriteSlot = 0) {
   if (!canReuseRows) {
     songCatalogState.rows = [];
     songCatalogState.page = 0;
-  }
-  if (!isAdminCatalog) {
-    songCatalogState.songs = null;
-    songCatalogState.versionId = null;
   }
   if (!canReuseRows) {
     $('songCatalogMode').value = 'title';
@@ -3354,7 +3071,7 @@ async function openSongCatalog(favoriteSlot = 0) {
   setupAdminCatalogFilters(!!favoriteSlot);
   if (!canReuseRows || !$('songCatalogList').children.length) renderSongCatalog();
   $('songCatalogMask').style.display = 'flex';
-  if (isAdminCatalog && !adminCatalogArtworkInitialized) {
+  if (!adminCatalogArtworkInitialized) {
     void loadAdminRegisteredJackets(supabase).then(() => {
       adminCatalogArtworkInitialized = true;
       // Update already-rendered catalog rows even when the user has closed the
@@ -3371,7 +3088,7 @@ async function openSongCatalog(favoriteSlot = 0) {
       $('songCatalogTitle').textContent = favoriteListName(favoriteSlot);
       $('songCatalogFavoriteNameInput').value = favoriteListName(favoriteSlot);
       if (!canReuseRows) await showSongCatalog();
-    } else if (isAdminCatalog && !favoriteSlot && !canReuseRows) {
+    } else if (!favoriteSlot && !canReuseRows) {
       await showSongCatalog();
     }
   } catch (error) {
@@ -3566,7 +3283,6 @@ async function applyPreviousScoreSettings(title, part) {
     if (!row) return;
 
     const option = String(row.play_option || 'NORMAL');
-    const allowedOptions = ['NORMAL','RAN','SRA','RAN+','SRA+'];
     if (activeInstrument === 'DM') {
       if ($('formDmOption').value === initialDmOption) {
         $('formDmOption').value = option === 'BASS_MIRROR'
@@ -3574,7 +3290,7 @@ async function applyPreviousScoreSettings(title, part) {
           : 'NORMAL';
       }
     } else if ($('formOption').value === initialOption) {
-      $('formOption').value = allowedOptions.includes(option) ? option : 'NORMAL';
+      $('formOption').value = GF_OPTIONS.includes(option) ? option : 'NORMAL';
     }
 
     if ($('formPrivateComment').value === initialComment) {
@@ -3630,7 +3346,7 @@ function renderTagFilterOptions() {
   if (!select) return;
   const current = select.value;
   select.innerHTML = '<option value="">すべて</option>' + myTags
-    .map(tag => `<option value="${esc(tag.id)}">${esc(tag.name)}</option>`)
+    .map(tag => `<option value="${escapeHtml(tag.id)}">${escapeHtml(tag.name)}</option>`)
     .join('');
   select.value = myTags.some(tag => tag.id === current) ? current : '';
 }
@@ -3642,8 +3358,8 @@ function renderScoreTagChoices(scoreId = null) {
   target.innerHTML = myTags.length
     ? myTags.map(tag => `
         <label class="score-tag-choice">
-          <input type="checkbox" value="${esc(tag.id)}" ${selected.has(tag.id) ? 'checked' : ''}>
-          <span>${esc(tag.name)}</span>
+          <input type="checkbox" value="${escapeHtml(tag.id)}" ${selected.has(tag.id) ? 'checked' : ''}>
+          <span>${escapeHtml(tag.name)}</span>
         </label>`).join('')
     : '<div class="score-tag-empty">タグ設定からタグを追加できます。</div>';
 }
@@ -3683,8 +3399,8 @@ function renderTagSettingsRows() {
   target.innerHTML = editingTagRows.length
     ? editingTagRows.map((tag, index) => `
         <div class="tag-settings-row">
-          <input type="text" maxlength="20" value="${esc(tag.name)}" data-tag-name="${index}" aria-label="タグ名 ${index + 1}">
-          <button type="button" data-delete-tag="${index}" aria-label="${esc(tag.name || `タグ${index + 1}`)}を削除">削除</button>
+          <input type="text" maxlength="20" value="${escapeHtml(tag.name)}" data-tag-name="${index}" aria-label="タグ名 ${index + 1}">
+          <button type="button" data-delete-tag="${index}" aria-label="${escapeHtml(tag.name || `タグ${index + 1}`)}を削除">削除</button>
         </div>`).join('')
     : '<div class="tag-settings-empty">タグはまだありません。</div>';
   $('btnAddTagSetting').disabled = editingTagRows.length >= 10;
@@ -3724,12 +3440,7 @@ async function saveTagSettings() {
     button.textContent = '保存中';
     await replaceMyTags(editingTagRows);
     await loadTagData();
-    if (document.body.classList.contains('admin-new-ui')) {
-      showAdminMenuSaveStatus('tagSettingsStatus', 'タグ設定を保存しました。');
-    } else {
-      closeTagSettings();
-      await showSiteDialog('タグ設定を保存しました。', '保存完了');
-    }
+    showMenuSaveStatus('tagSettingsStatus', 'タグ設定を保存しました。');
   } finally {
     button.disabled = false;
     button.textContent = original;
@@ -3794,7 +3505,7 @@ function tintHeaderValues(hot, other, total) {
 function syncAdminTwoColumnViewport() {
   const screen = $('appScreen');
   if (!screen) return;
-  const adminNewUi = document.body.classList.contains('admin-new-ui');
+  const adminNewUi = isAppUi();
   const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
   const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
   const logicalWidth = 400;
@@ -3804,11 +3515,11 @@ function syncAdminTwoColumnViewport() {
   // siblings of appScreen, so scaling appScreen alone does not scale them.
   const adminOverlayIds = [
     'menuMask', 'mypageModal', 'featureSettingsMask', 'tagSettingsMask',
-    'skillSyncMask', 'allScoreSyncMask', 'skillShareMask', 'skillHistoryMask',
+    'skillSyncMask',   'skillHistoryMask',
     'skillRankingMask', 'officialSkillRankingMask', 'rivalManageMask',
     'songCatalogMask', 'howToMask', 'feedbackMask', 'supportMask',
     'accountSwitchMask', 'rateCompareMask', 'domModal', 'siteDialogMask',
-    'adminModal', 'adminSongFormMask', 'adminPasswordMask',
+    'adminModal', 'adminPasswordMask',
     'userDetailPage'
   ];
   const surfaces = [screen, ...adminOverlayIds.map(id => $(id)).filter(Boolean)];
@@ -3827,7 +3538,7 @@ function syncAdminTwoColumnViewport() {
 // CSS line-clamp combined with an inline HOT badge stretches the badge in
 // iOS WebKit. Keep normal inline flow and truncate measured text to two lines.
 function clampAdminTwoColumnTitles() {
-  if (!(document.body.classList.contains('admin-new-ui')) ||
+  if (!isAppUi() ||
       !document.body.classList.contains('skill-target-columns')) return;
   for (const title of document.querySelectorAll(
       '#viewSkill .ar-title, #viewAllManage .ar-title, ' +
@@ -4004,7 +3715,7 @@ function getAdminPulseRoots() {
   return [ownHeader, viewedHeader, ...ids.map(id => $(id))].filter(visible);
 }
 function syncAdminPublicPulsePhase() {
-  if (!document.body.classList.contains('admin-new-ui') ||
+  if (!isAppUi() ||
       document.body.classList.contains('app-scrolling')) return;
   const ownHeader = document.querySelector('#appScreen > .p-header');
   const master = [...(ownHeader?.querySelectorAll('.score-val.score-rank-sparkle-rainbow') || [])]
@@ -4027,7 +3738,7 @@ function syncAdminPublicPulsePhase() {
 // scrollable content. Resolve their actual horizontal bounds, not guessed
 // paddings; this also handles Safari zoom and scrollbar width.
 function alignAdminBoardHeaderToThreads() {
-  if (!document.body.classList.contains('admin-new-ui')) return;
+  if (!isAppUi()) return;
   const header = document.getElementById('boardMainFixed');
   const thread = document.querySelector('#boardMainBody .admin-board-thread-card');
   if (!header || header.classList.contains('hidden')) return;
@@ -4048,11 +3759,11 @@ function alignAdminBoardHeaderToThreads() {
   header.style.setProperty('--admin-board-notice-right', `${right}px`);
 }
 function scheduleAdminBoardHeaderAlignment() {
-  if (!document.body.classList.contains('admin-new-ui')) return;
+  if (!isAppUi()) return;
   requestAnimationFrame(alignAdminBoardHeaderToThreads);
 }
 function scheduleAdminPublicPulsePhase() {
-  if (!document.body.classList.contains('admin-new-ui') || adminPulseFramePending) return;
+  if (!isAppUi() || adminPulseFramePending) return;
   adminPulseFramePending = true;
   // Match the fixed own-header clock after the new CSS animations exist.
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -4198,11 +3909,7 @@ function openScoreModal(score = null, skipInitialFocus = false) {
   scoreModalScrollY = getMainPageScrollTop();
   document.body.classList.add('score-modal-open');
   if (!getAppScroller()) {
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scoreModalScrollY}px`;
-    document.body.style.left = '0';
-    document.body.style.right = '0';
-    document.body.style.width = '100%';
+    pinBodyAt(scoreModalScrollY);
   }
 
   prepareAdminScoreEditor(score);
@@ -4229,11 +3936,7 @@ function closeModal() {
   $('domModal').style.display = 'none';
   document.body.classList.remove('score-modal-open');
 
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.left = '';
-  document.body.style.right = '';
-  document.body.style.width = '';
+  unpinBody();
 
   const returnToCatalog = catalogScoreReturn;
   catalogScoreReturn = null;
@@ -4621,7 +4324,7 @@ async function loadUsers({ resetPage = false, forceRefresh = false } = {}) {
     renderUsers();
   } catch (e) {
     if (requestSeq !== userListLoadSeq) return;
-    $('userList').innerHTML = `<div class="empty-state">ユーザーリストの取得に失敗しました: ${esc(e.message)}</div>`;
+    $('userList').innerHTML = `<div class="empty-state">ユーザーリストの取得に失敗しました: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -4700,7 +4403,7 @@ function renderUsers() {
         : '';
     } else {
       pager.innerHTML = `
-        <div class="user-pager-main">${renderUserListPager({ totalPages, currentPage: userListPage })}</div>
+        <div class="user-pager-main">${renderPagerControls({ totalPages, currentPage: userListPage })}</div>
         <div class="user-list-page-summary">${users.length}件</div>
       `;
     }
@@ -4762,7 +4465,7 @@ async function loadViewedUserRegisteredScores() {
     renderViewedUserRegisteredScores();
   } catch (e) {
     $('userDetailRecords').innerHTML =
-      `<div class="empty-state">登録曲の取得に失敗しました: ${esc(e.message)}</div>`;
+      `<div class="empty-state">登録曲の取得に失敗しました: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -4813,7 +4516,7 @@ async function openUserDetail(userId, username, returnTarget = null) {
     }
   } catch (e) {
     $('userDetailSkill').innerHTML =
-      `<div class="empty-state">取得に失敗しました: ${esc(e.message)}</div>`;
+      `<div class="empty-state">取得に失敗しました: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -5098,7 +4801,7 @@ async function openRateComparison(songId, title, part, editScoreId = null) {
   } catch (e) {
     if (requestSeq !== rateComparisonRequestSeq) return;
     $('rateOptionSummary').innerHTML = '';
-    $('rateCompareBody').innerHTML = `<div class="empty-state">比較データの取得に失敗しました: ${esc(e.message)}</div>`;
+    $('rateCompareBody').innerHTML = `<div class="empty-state">比較データの取得に失敗しました: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -5115,7 +4818,7 @@ let adminMyPageRequest = 0;
 async function openMyPage(fromMenu = false) {
   const request = ++adminMyPageRequest;
   myPageOpenedFromMenu = Boolean(fromMenu);
-  if (document.body.classList.contains('admin-new-ui')) $('mypageModal').style.display = 'flex';
+  $('mypageModal').style.display = 'flex';
   const { data } = await supabase.auth.getUser();
   if (request !== adminMyPageRequest) return;
   $('mypageUsernameInput').value = data.user?.user_metadata?.username || $('headerUsername').textContent || '';
@@ -5125,7 +4828,6 @@ async function openMyPage(fromMenu = false) {
     $('mypageSaveStatus').textContent = '';
     delete $('mypageSaveStatus').dataset.state;
   }
-  $('mypageModal').style.display = 'flex';
 
   try {
     const settings = await getMyFeatureSettings();
@@ -5145,11 +4847,7 @@ async function changeOwnUsername() {
   $('mypageUsernameInput').value = data.username;
   $('headerUsername').textContent = data.username;
   $('authUsername').value = data.username;
-  if (document.body.classList.contains('admin-new-ui')) {
-    showAdminMenuSaveStatus('mypageSaveStatus', 'ユーザー名を変更しました。次回から新しいユーザー名でログインしてください。');
-  } else {
-    await showSiteDialog('ユーザー名を変更しました。\n次回から新しいユーザー名でログインしてください。', '変更完了');
-  }
+  showMenuSaveStatus('mypageSaveStatus', 'ユーザー名を変更しました。次回から新しいユーザー名でログインしてください。');
 }
 
 function closeMyPage(returnToPrevious = false) {
@@ -5212,15 +4910,12 @@ async function checkAdminAccess() {
     adminEnabled = false;
   }
 
-  adminAccessChecked = true;
   // Display is shared for every authenticated user. Permission is adminEnabled,
   // which controls admin tools independently from the visual class.
-  document.body.classList.remove('admin-responsive-preview');
   document.body.classList.add('admin-new-ui');
   const { installAdminColorTheme } = await import('./admin-color-theme.js?v=4_40_110');
   installAdminColorTheme();
   updateAdminUiVersion();
-  restoreAdminUnifiedMenuScreens();
   initAdminUnifiedMenuScreens();
   // The caching and jacket catalog use public read APIs, not administrator rights.
   void fetchAdminUserListCached('', activeInstrument, activeVersionId)
@@ -5243,8 +4938,6 @@ async function checkAdminAccess() {
   $('mypageUserSwitchBlock')?.classList.remove('hidden');
   $('btnMenuSkillRanking')?.classList.remove('hidden');
   $('btnMenuSkillShareHistory')?.classList.remove('hidden');
-  $('btnMenuSkillHistory')?.classList.add('hidden');
-  $('btnMenuShareSkill')?.classList.add('hidden');
   $('menuOfuseSupport')?.classList.remove('hidden');
   $('scorePrivateCommentGroup')?.classList.remove('hidden');
   $('adminSongPicker')?.classList.remove('hidden');
@@ -5365,7 +5058,6 @@ async function openAdmin() {
 function closeAdmin() {
   $('adminModal').style.display = 'none';
   closeAdminMasterMobile();
-  $('adminSongFormMask').style.display = 'none';
   $('adminPasswordMask').style.display = 'none';
   $('adminCsvMask').style.display = 'none';
 }
@@ -5455,15 +5147,9 @@ async function loadAdminSongs() {
       $('adminBody').scrollTo({ top:0, left:0, behavior:'auto' });
     });
   } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${esc(e.message)}</div>`;
+    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
   }
 }
-
-
-const ADMIN_MASTER_INITIAL_GROUPS = [
-  '記号・数字', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  'あ行','か行','さ行','た行','な行','は行','ま行','や行','ら行','わ行'
-];
 
 function isMobileAdminMaster() {
   return window.matchMedia('(max-width: 768px)').matches;
@@ -5476,18 +5162,12 @@ let jacketPreviewIndex = 0;
 let jacketManifestPromise = null;
 let jacketModalSequence = 0;
 
-function normalizeJacketTitle(title) {
-  return String(title || '').normalize('NFKC').replace(/\u301c/g, '\uff5e')
-    .replace(/[\s\u3000]+/g, ' ').trim();
-}
 function getJacketManifest() {
-  if (!jacketManifestPromise) {
-    jacketManifestPromise = fetch('./assets/jackets/manifest.json', {cache:'no-cache'})
-      .then(response => {
-        if (!response.ok) throw new Error(`manifest HTTP ${response.status}`);
-        return response.json();
-      }).catch(error => { jacketManifestPromise = null; console.warn('[admin jackets] manifest:', error); return null; });
-  }
+  jacketManifestPromise ??= fetchJacketManifest().catch(error => {
+    jacketManifestPromise = null;
+    console.warn('[admin jackets] manifest:', error);
+    return null;
+  });
   return jacketManifestPromise;
 }
 function disposeJacketPreviewObjectUrl() {
@@ -5524,12 +5204,7 @@ async function openAdminJacket(row) {
   $('adminJacketMask').style.display = 'flex';
   const manifest = await getJacketManifest();
   if (sequence !== jacketModalSequence || editingJacketTitle !== row.title || $('adminJacketFile').files?.length) return;
-  const normalizedTitle = normalizeJacketTitle(row.title);
-  const filename = manifest?.titles && Object.entries(manifest.titles).find(
-    ([title]) => normalizeJacketTitle(title) === normalizedTitle
-  )?.[1];
-  const pagesUrl = typeof filename === 'string' && /^[a-f0-9]{24}\.webp$/.test(filename)
-    ? new URL(`./assets/jackets/${filename}`, document.baseURI).href : '';
+  const pagesUrl = manifest?.get(normalizeJacketTitle(row.title)) || '';
   setJacketPreviewCandidates([storageUrl, pagesUrl, legacyUrl]);
 }
 function closeAdminJacket() {
@@ -5624,7 +5299,7 @@ function openAdminMasterMobile(row = null, index = null) {
   $('adminMasterMobileTitle').value = row?.title || '';
   $('adminMasterMobileInitial').innerHTML = [
     '<option value="">選択</option>',
-    ...ADMIN_MASTER_INITIAL_GROUPS.map(value => `<option value="${esc(value)}">${esc(value)}</option>`)
+    ...INITIAL_GROUPS.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`)
   ].join('');
   $('adminMasterMobileInitial').value = row?.initial_group || '';
   $('adminMasterMobileOrder').value = row?.official_order == null ? '' : row.official_order;
@@ -5632,10 +5307,10 @@ function openAdminMasterMobile(row = null, index = null) {
   let jacketBtn = $('adminMasterMobileJacketButton');
   if (!jacketBtn) { jacketBtn = document.createElement('button'); jacketBtn.id = 'adminMasterMobileJacketButton'; jacketBtn.type = 'button'; jacketBtn.textContent = 'ジャケット画像を編集'; jacketBtn.addEventListener('click', () => openAdminJacket(adminMasterRows[adminMasterMobileIndex])); $('adminMasterMobileLevels').before(jacketBtn); }
   jacketBtn.style.display = row ? '' : 'none';
-  const levelValue = part => row?.levels?.[part] != null ? esc(formatLevel(row.levels[part])) : '';
+  const levelValue = part => row?.levels?.[part] != null ? escapeHtml(formatLevel(row.levels[part])) : '';
   const levelInput = part => `
     <input type="text" inputmode="decimal" autocomplete="off"
-      aria-label="${esc(part)}" data-mobile-master-level="${esc(part)}"
+      aria-label="${escapeHtml(part)}" data-mobile-master-level="${escapeHtml(part)}"
       value="${levelValue(part)}" placeholder="-">`;
   $('adminMasterMobileLevels').innerHTML = `
     <div class="admin-master-level-corner"></div>
@@ -5712,7 +5387,7 @@ async function deleteAdminMasterMobile() {
   const button = $('btnAdminMasterMobileDelete');
   try {
     button.disabled = true;
-    await deleteMasterSongTitle(row.title);
+    await deleteMasterSongTitle(row.title, activeVersionId);
     closeAdminMasterMobile();
     await loadAdminSongs();
   } catch (e) {
@@ -5743,7 +5418,7 @@ async function loadAdminRequests() {
       formatLevel
     });
   } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${esc(e.message)}</div>`;
+    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -5779,6 +5454,46 @@ async function approveEditedNewSongRequest(requestId, req, title, part, level, i
         .eq('status', 'pending');
     }
     throw error;
+  }
+}
+
+// 「修正して承認」と「HOTで承認」の共通処理。
+async function approveAdminRequest(requestId, isHot) {
+  try {
+    const req = adminRequests.find(r => r.id === requestId);
+    const isLevelCorrection = req?.request_type === 'level_correction';
+    const level = $(`requestLevel_${requestId}`).value;
+    const title = isLevelCorrection
+      ? req.title
+      : ($(`requestTitle_${requestId}`)?.value || '').trim();
+    const part = isLevelCorrection
+      ? req.part
+      : ($(`requestPart_${requestId}`)?.value || '');
+
+    const numericLevel = Number(level);
+    if (!title) throw new Error('承認する曲名を入力してください。');
+    if (!PARTS.includes(part)) throw new Error('承認するパートを選択してください。');
+    if (!Number.isFinite(numericLevel) || numericLevel <= 0 || numericLevel > 9.99) {
+      throw new Error('難易度は0.01～9.99の範囲で入力してください。');
+    }
+
+    const changes = [];
+    if (req && title !== req.title) changes.push(`曲名を「${req.title}」から「${title}」へ`);
+    if (req && part !== req.part) changes.push(`パートを「${req.part}」から「${part}」へ`);
+    const category = isHot ? 'HOT曲' : 'OTHER';
+    const confirmText = changes.length
+      ? `${changes.join('、')}修正して、${category}として承認しますか？`
+      : `この登録依頼を${category}として承認しますか？`;
+    if (!await showSiteConfirm(confirmText, isHot ? 'HOT承認' : '登録依頼の承認', '承認する')) return;
+
+    if (isLevelCorrection) {
+      await approveSongRequest(requestId, level, isHot);
+    } else {
+      await approveEditedNewSongRequest(requestId, req, title, part, numericLevel, isHot);
+    }
+    await loadAdminRequests();
+  } catch (e) {
+    await showSiteDialog(`${isHot ? 'HOT承認' : '承認'}に失敗しました: ` + e.message, 'エラー');
   }
 }
 
@@ -5841,7 +5556,7 @@ async function loadAdminUsers({ preserveScroll = false, showLoading = true } = {
       $('adminBody').scrollTop = Math.min(previousScrollTop, Math.max(0, $('adminBody').scrollHeight - $('adminBody').clientHeight));
     });
   } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${esc(e.message)}</div>`;
+    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -5865,7 +5580,7 @@ async function loadAdminSettingUsage() {
 
     $('btnRefreshAdminSettingUsage')?.addEventListener('click', loadAdminSettingUsage);
   } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${esc(e.message)}</div>`;
+    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -5882,7 +5597,7 @@ async function loadAdminVersionManager() {
     renderAdminVersionList(gameVersions);
   } catch (e) {
     const container = $('adminVersionManager');
-    if (container) container.innerHTML = `<div class="empty-state">取得失敗: ${esc(e.message)}</div>`;
+    if (container) container.innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -5984,7 +5699,7 @@ async function loadAdminFeedback() {
       formatDate: value => new Date(value).toLocaleString('ja-JP')
     });
   } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${esc(e.message)}</div>`;
+    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -6040,34 +5755,6 @@ async function deleteAdminFeedback(id) {
 
   if (error) throw error;
   await loadAdminFeedback();
-}
-
-function openAdminSongForm(song = null) {
-  adminEditingSongId = song?.id || null;
-  $('adminSongFormTitle').textContent = song ? '曲マスター編集' : '曲マスター追加';
-  $('adminFormTitle').value = song?.title || '';
-  $('adminFormPart').value = song?.part || 'MAS-G';
-  $('adminFormLevel').value = song ? formatLevel(song.level) : '';
-  $('adminFormHot').checked = Boolean(song?.is_hot);
-  $('adminSongFormMask').style.display = 'flex';
-}
-
-function closeAdminSongForm() {
-  $('adminSongFormMask').style.display = 'none';
-  adminEditingSongId = null;
-}
-
-async function submitAdminSong() {
-  await saveMasterSong({
-    id: adminEditingSongId,
-    isHot: $('adminFormHot').checked,
-    title: $('adminFormTitle').value,
-    part: $('adminFormPart').value,
-    level: $('adminFormLevel').value,
-    versionId: activeVersionId
-  });
-  closeAdminSongForm();
-  await loadAdminSongs();
 }
 
 function openAdminPassword(userId) {
@@ -6173,7 +5860,7 @@ async function loadMainBoard({ showLoading = true, force = false } = {}) {
     mainBoardThreadsLoadedAt = Date.now();
     renderMainBoardThreadPage();
   } catch (error) {
-    body.innerHTML = `<div class="empty-state">取得失敗: ${esc(error?.message || error)}</div>`;
+    body.innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(error?.message || error)}</div>`;
   }
 }
 
@@ -6185,17 +5872,6 @@ function invalidateMainBoardCache(threadId = null) {
 function updateAdminBoardToolbar() {
   $('btnAdminBoardBlockedUsers')?.classList.toggle('active', adminBoardMode === 'blocked');
   $('btnAdminBoardReports')?.classList.toggle('active', adminBoardMode === 'reports');
-}
-
-function renderAdminBoardThreadPage() {
-  const totalPages = Math.max(1, Math.ceil(adminBoardThreads.length / adminBoard.BOARD_THREAD_PAGE_SIZE));
-  adminBoardThreadPage = Math.min(Math.max(1, adminBoardThreadPage), totalPages);
-  const start = (adminBoardThreadPage - 1) * adminBoard.BOARD_THREAD_PAGE_SIZE;
-  const rows = adminBoardThreads.slice(start, start + adminBoard.BOARD_THREAD_PAGE_SIZE);
-  $('adminBody').innerHTML = adminBoard.renderAdminBoardThreadList(rows, {
-    page: adminBoardThreadPage,
-    totalPages
-  });
 }
 
 function formatBoardStorageBytes(bytes) {
@@ -6238,7 +5914,7 @@ async function loadAdminBoard() {
       $('adminBody').innerHTML = adminBoard.renderAdminBoardBlockedUsers(users);
     }
   } catch (error) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${esc(error?.message || error)}</div>`;
+    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(error?.message || error)}</div>`;
   }
 }
 
@@ -6293,7 +5969,7 @@ async function openAdminBoardThread(threadId, { preserveReplyPage = false, force
     }
     renderCurrentAdminBoardThread();
   } catch (error) {
-    $('adminBoardThreadBody').innerHTML = `<div class="empty-state">取得失敗: ${esc(error?.message || error)}</div>`;
+    $('adminBoardThreadBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(error?.message || error)}</div>`;
   }
 }
 
@@ -6315,7 +5991,7 @@ function renderBoardExistingImages(images) {
   }
   container.innerHTML = `<div class="admin-board-existing-title">現在の画像</div><div class="admin-board-existing-grid">${images.map(image => `
     <label class="admin-board-existing-item">
-      <img src="${esc(image.signed_url || '')}" alt="現在の投稿画像">
+      <img src="${escapeHtml(image.signed_url || '')}" alt="現在の投稿画像">
       <span><input type="checkbox" data-board-remove-image="${image.id}"> 削除</span>
     </label>`).join('')}</div>`;
 }
@@ -6504,14 +6180,6 @@ function updateAdminBoardImageViewer() {
     jump.dataset.boardImageJumpPost = String(item.postNumber || 1);
     jump.textContent = `${item.postNumber || 1}.の投稿へ`;
   }
-}
-
-function openAdminBoardImageViewer(index = 0) {
-  adminBoardImageViewerItems = adminBoard.getThreadImageItems(adminBoardCurrentData);
-  if (!adminBoardImageViewerItems.length) return;
-  adminBoardImageViewerIndex = Math.min(Math.max(0, Number(index) || 0), adminBoardImageViewerItems.length - 1);
-  updateAdminBoardImageViewer();
-  $('adminBoardImageViewerMask').style.display = 'flex';
 }
 
 function openAdminBoardImageViewerById(imageId) {
@@ -6855,14 +6523,13 @@ function renderSkillSyncBrowserGuide() {
   if (!guide || !legacyGuide || !visualGuide) return;
 
   // ブラウザ別の図解を全ユーザーへ表示する。PC版Chromeは従来表示を使用。
-  const detectedBrowser = detectSkillSyncGuideBrowser();
-  const browser = detectedBrowser;
+  const browser = detectSkillSyncGuideBrowser();
   const useVisualGuide = browser === 'safari' || browser === 'chrome';
   legacyGuide.classList.toggle('hidden', useVisualGuide);
   visualGuide.classList.toggle('hidden', !useVisualGuide);
   $('skillSyncLegacyChromeNote')?.classList.toggle(
     'hidden',
-    detectedBrowser === 'other'
+    browser === 'other'
   );
 
   if (useVisualGuide) {
@@ -7015,7 +6682,7 @@ $('btnChangePassword').addEventListener('click', async () => {
     await changePassword(password);
     $('newPassword').value = '';
 
-    showAdminMenuSaveStatus('mypageSaveStatus', 'パスワードを変更しました。');
+    showMenuSaveStatus('mypageSaveStatus', 'パスワードを変更しました。');
   } catch (e) {
     await showSiteDialog(e.message || 'パスワード変更に失敗しました。', 'エラー');
   } finally {
@@ -7168,15 +6835,6 @@ $('adminBody')?.addEventListener('click', async event => {
     return;
   }
 
-  const threadPrev = event.target.closest('[data-board-page-prev="threads"]');
-  const threadNext = event.target.closest('[data-board-page-next="threads"]');
-  if (threadPrev || threadNext) {
-    adminBoardThreadPage += threadNext ? 1 : -1;
-    renderAdminBoardThreadPage();
-    $('adminBody').scrollTop = 0;
-    return;
-  }
-
   const boardAuthor = event.target.closest('[data-board-open-user]');
   if (boardAuthor) {
     event.preventDefault();
@@ -7296,7 +6954,7 @@ $('adminSongSearch').addEventListener('input', () => {
 });
 const adminMasterInitialFilter = $('adminMasterInitialFilter');
 if (adminMasterInitialFilter) {
-  for (const group of ADMIN_MASTER_INITIAL_GROUPS) {
+  for (const group of INITIAL_GROUPS) {
     adminMasterInitialFilter.add(new Option(group, group));
   }
   adminMasterInitialFilter.addEventListener('change', () => {
@@ -7458,17 +7116,6 @@ $('adminSongCandidate')?.addEventListener('change', async event => {
   if (!title) return;
   await selectSongTitle(title);
 });
-$('btnAdminCancelSong').addEventListener('click', closeAdminSongForm);
-$('btnAdminSaveSong').addEventListener('click', async () => {
-  try {
-    $('btnAdminSaveSong').disabled = true;
-    await submitAdminSong();
-  } catch (e) {
-    await showSiteDialog('保存に失敗しました: ' + e.message, 'エラー');
-  } finally {
-    $('btnAdminSaveSong').disabled = false;
-  }
-});
 
 $('btnAdminPasswordCancel').addEventListener('click', closeAdminPassword);
 $('btnAdminPasswordSave').addEventListener('click', async () => {
@@ -7595,8 +7242,12 @@ $('rateCompareMask').addEventListener('click', e => {
   if (e.target === $('rateCompareMask')) closeRateComparison();
 });
 
-document.addEventListener('click', async e => {
+// 要望・不具合一覧の「返信」「削除」「対応状況」ボタン。
+async function handleAdminFeedbackClick(e) {
   const adminFeedbackReply = e.target.closest('[data-admin-feedback-reply]');
+  const adminFeedbackDelete = e.target.closest('[data-admin-feedback-delete]');
+  const adminFeedbackStatus = e.target.closest('[data-admin-feedback-status]');
+
   if (adminFeedbackReply) {
     const id = adminFeedbackReply.dataset.adminFeedbackReply;
     const input = document.querySelector(`[data-admin-feedback-reply-input="${id}"]`);
@@ -7625,7 +7276,6 @@ document.addEventListener('click', async e => {
     return;
   }
 
-  const adminFeedbackDelete = e.target.closest('[data-admin-feedback-delete]');
   if (adminFeedbackDelete) {
     try {
       adminFeedbackDelete.disabled = true;
@@ -7642,7 +7292,6 @@ document.addEventListener('click', async e => {
     return;
   }
 
-  const adminFeedbackStatus = e.target.closest('[data-admin-feedback-status]');
   if (adminFeedbackStatus) {
     try {
       adminFeedbackStatus.disabled = true;
@@ -7656,29 +7305,18 @@ document.addEventListener('click', async e => {
     }
     return;
   }
+}
+document.addEventListener('click', handleAdminFeedbackClick);
 
-  const suggestion = e.target.closest('.suggestion');
-  const instrumentButton = e.target.closest('[data-instrument]');
-  const edit = e.target.closest('[data-edit]');
-  const del = e.target.closest('[data-delete]');
-  const adminEditSong = e.target.closest('[data-admin-edit-song]');
-  const adminDeleteSong = e.target.closest('[data-admin-delete-song]');
-  const adminDeleteUser = e.target.closest('[data-admin-delete-user]');
-  const adminResetUser = e.target.closest('[data-admin-reset-user]');
-  const adminApproveRequest = e.target.closest('[data-admin-approve-request]');
-  const adminHotRequest = e.target.closest('[data-admin-hot-request]');
-  const adminRejectRequest = e.target.closest('[data-admin-reject-request]');
-  const userOpen = e.target.closest('[data-user-open]');
-  const favoriteToggle = e.target.closest('[data-favorite-user]');
-  const favoriteOpen = e.target.closest('[data-favorite-open]');
-  const favoriteRemove = e.target.closest('[data-favorite-remove]');
-  const compareCard = e.target.closest('[data-compare-song]');
+// 曲マスター表の各行のボタン。
+async function handleMasterTableClick(e) {
+  const adminJacketOpen = e.target.closest('[data-admin-jacket-open]');
+  const adminMasterMobileOpen = e.target.closest('[data-admin-master-mobile-open]');
   const adminRegisterMasterRow = e.target.closest('[data-admin-register-master-row]');
   const adminCancelMasterRow = e.target.closest('[data-admin-cancel-master-row]');
   const adminSaveMasterRow = e.target.closest('[data-admin-save-master-row]');
   const adminDeleteMasterRow = e.target.closest('[data-admin-delete-master-row]');
-  const adminMasterMobileOpen = e.target.closest('[data-admin-master-mobile-open]');
-  const adminJacketOpen = e.target.closest('[data-admin-jacket-open]');
+
   if (adminJacketOpen) { openAdminJacket(adminMasterRows[Number(adminJacketOpen.dataset.adminJacketOpen)]); return; }
 
   if (adminMasterMobileOpen) {
@@ -7686,78 +7324,6 @@ document.addEventListener('click', async e => {
     const row = adminMasterRows[index];
     if (row) openAdminMasterMobile(row, index);
     return;
-  }
-
-  if (instrumentButton) { await switchInstrument(instrumentButton.dataset.instrument); return; }
-
-  if (favoriteToggle) {
-    e.preventDefault();
-    e.stopPropagation();
-    await toggleFavorite(favoriteToggle.dataset.favoriteUser, favoriteToggle.dataset.favoriteInstrument || activeInstrument);
-    return;
-  }
-
-  if (userOpen && !favoriteToggle) {
-    await openUserDetail(userOpen.dataset.userOpen, userOpen.dataset.userName);
-    return;
-  }
-  if (favoriteOpen) {
-    await openFavoriteUserDetail(
-      favoriteOpen.dataset.favoriteOpen,
-      favoriteOpen.dataset.favoriteName,
-      favoriteOpen.dataset.favoriteViewInstrument || activeInstrument
-    );
-    return;
-  }
-
-  if (favoriteRemove) {
-    await removeFavoriteFromManage(
-      favoriteRemove.dataset.favoriteRemove,
-      favoriteRemove.dataset.favoriteInstrument || 'GF'
-    );
-    return;
-  }
-
-  if (suggestion) {
-    if (suggestion.dataset.requestTitle) {
-      $('formTitle').value = suggestion.dataset.requestTitle;
-      $('songSuggestions').innerHTML = '';
-      await refreshSelectedPart();
-    } else {
-      await selectSongTitle(suggestion.dataset.title);
-    }
-  }
-
-  if (compareCard && !edit && !del) {
-    await openRateComparison(
-      compareCard.dataset.compareSong,
-      compareCard.dataset.compareTitle,
-      compareCard.dataset.comparePart,
-      compareCard.dataset.compareEditScore || null
-    );
-    return;
-  }
-
-  if (edit) {
-    const score = scores.find(s => s.score_id === edit.dataset.edit);
-    if (score) openScoreModal(score);
-  }
-
-  if (del) {
-    const ok = await showSiteConfirm(
-      'この登録データを削除しますか？\nこの操作は元に戻せません。',
-      '登録データの削除',
-      '削除する'
-    );
-    if (!ok) return;
-
-    try {
-      await deleteScore(del.dataset.delete);
-      await recordMyActivity('EDIT');
-      await loadScores();
-    } catch (e) {
-      await showSiteDialog('削除に失敗しました: ' + e.message, 'エラー');
-    }
   }
 
   if (adminRegisterMasterRow) {
@@ -7816,108 +7382,116 @@ document.addEventListener('click', async e => {
     )) return;
 
     try {
-      await deleteMasterSongTitle(title);
+      await deleteMasterSongTitle(title, activeVersionId);
       await loadAdminSongs();
     } catch (e) {
       await showSiteDialog('曲マスター削除に失敗しました: ' + e.message, 'エラー');
     }
   }
+}
+document.addEventListener('click', handleMasterTableClick);
 
-  if (adminEditSong) {
-    const song = adminSongs.find(s => s.id === adminEditSong.dataset.adminEditSong);
-    if (song) openAdminSongForm(song);
+// GF / DM の切替ボタン（メイン画面とユーザー詳細の両方にある）。
+async function handleInstrumentClick(e) {
+  const instrumentButton = e.target.closest('[data-instrument]');
+
+  if (instrumentButton) { await switchInstrument(instrumentButton.dataset.instrument); return; }
+}
+document.addEventListener('click', handleInstrumentClick);
+
+// ユーザー一覧の行と、行の中の☆ボタン。
+async function handleUserListClick(e) {
+  const favoriteToggle = e.target.closest('[data-favorite-user]');
+  const userOpen = e.target.closest('[data-user-open]');
+
+  if (favoriteToggle) {
+    e.preventDefault();
+    e.stopPropagation();
+    await toggleFavorite(favoriteToggle.dataset.favoriteUser, favoriteToggle.dataset.favoriteInstrument || activeInstrument);
+    return;
   }
 
-  if (adminDeleteSong) {
-    const song = adminSongs.find(s => s.id === adminDeleteSong.dataset.adminDeleteSong);
-    if (!song) return;
-    if (!await showSiteConfirm(
-      `「${song.title} / ${song.part}」を曲マスターから削除しますか？\nこの譜面を登録しているユーザーの記録も削除されます。`,
-      '曲マスター削除',
-      '削除する'
-    )) return;
-    try {
-      await deleteMasterSong(song.id);
-      await loadAdminSongs();
-    } catch (e) {
-      await showSiteDialog('削除に失敗しました: ' + e.message, 'エラー');
+  if (userOpen && !favoriteToggle) {
+    await openUserDetail(userOpen.dataset.userOpen, userOpen.dataset.userName);
+    return;
+  }
+}
+document.addEventListener('click', handleUserListClick);
+
+// ライバル管理の「詳細を開く」「削除」。
+async function handleRivalListClick(e) {
+  const favoriteOpen = e.target.closest('[data-favorite-open]');
+  const favoriteRemove = e.target.closest('[data-favorite-remove]');
+
+  if (favoriteOpen) {
+    await openFavoriteUserDetail(
+      favoriteOpen.dataset.favoriteOpen,
+      favoriteOpen.dataset.favoriteName,
+      favoriteOpen.dataset.favoriteViewInstrument || activeInstrument
+    );
+    return;
+  }
+
+  if (favoriteRemove) {
+    await removeFavoriteFromManage(
+      favoriteRemove.dataset.favoriteRemove,
+      favoriteRemove.dataset.favoriteInstrument || 'GF'
+    );
+    return;
+  }
+}
+document.addEventListener('click', handleRivalListClick);
+
+// 曲名候補の選択。
+async function handleSuggestionClick(e) {
+  const suggestion = e.target.closest('.suggestion');
+
+  if (suggestion) {
+    if (suggestion.dataset.requestTitle) {
+      $('formTitle').value = suggestion.dataset.requestTitle;
+      $('songSuggestions').innerHTML = '';
+      await refreshSelectedPart();
+    } else {
+      await selectSongTitle(suggestion.dataset.title);
     }
   }
+}
+document.addEventListener('click', handleSuggestionClick);
+
+// 登録曲カード（詳細を開く）と、カードの中の編集ボタン。
+async function handleRecordClick(e) {
+  const compareCard = e.target.closest('[data-compare-song]');
+  const edit = e.target.closest('[data-edit]');
+
+  if (compareCard && !edit) {
+    await openRateComparison(
+      compareCard.dataset.compareSong,
+      compareCard.dataset.compareTitle,
+      compareCard.dataset.comparePart,
+      compareCard.dataset.compareEditScore || null
+    );
+    return;
+  }
+
+  if (edit) {
+    const score = scores.find(s => s.score_id === edit.dataset.edit);
+    if (score) openScoreModal(score);
+  }
+}
+document.addEventListener('click', handleRecordClick);
+
+// 登録依頼の「承認」「HOTで承認」「却下」。
+async function handleRequestClick(e) {
+  const adminApproveRequest = e.target.closest('[data-admin-approve-request]');
+  const adminHotRequest = e.target.closest('[data-admin-hot-request]');
+  const adminRejectRequest = e.target.closest('[data-admin-reject-request]');
 
   if (adminApproveRequest) {
-    try {
-      const requestId = adminApproveRequest.dataset.adminApproveRequest;
-      const req = adminRequests.find(r => r.id === requestId);
-      const level = $(`requestLevel_${requestId}`).value;
-      const title = req?.request_type === 'level_correction'
-        ? req.title
-        : ($(`requestTitle_${requestId}`)?.value || '').trim();
-      const part = req?.request_type === 'level_correction'
-        ? req.part
-        : ($(`requestPart_${requestId}`)?.value || '');
-
-      const numericLevel = Number(level);
-      if (!title) throw new Error('承認する曲名を入力してください。');
-      if (!PARTS.includes(part)) throw new Error('承認するパートを選択してください。');
-      if (!Number.isFinite(numericLevel) || numericLevel <= 0 || numericLevel > 9.99) {
-        throw new Error('難易度は0.01～9.99の範囲で入力してください。');
-      }
-
-      const changes = [];
-      if (req && title !== req.title) changes.push(`曲名を「${req.title}」から「${title}」へ`);
-      if (req && part !== req.part) changes.push(`パートを「${req.part}」から「${part}」へ`);
-      const confirmText = changes.length
-        ? `${changes.join('、')}修正して、OTHERとして承認しますか？`
-        : 'この登録依頼をOTHERとして承認しますか？';
-      if (!await showSiteConfirm(confirmText, '登録依頼の承認', '承認する')) return;
-
-      if (req?.request_type === 'level_correction') {
-        await approveSongRequest(requestId, level, false);
-      } else {
-        await approveEditedNewSongRequest(requestId, req, title, part, numericLevel, false);
-      }
-      await loadAdminRequests();
-    } catch (e) {
-      await showSiteDialog('承認に失敗しました: ' + e.message, 'エラー');
-    }
+    await approveAdminRequest(adminApproveRequest.dataset.adminApproveRequest, false);
   }
 
   if (adminHotRequest) {
-    try {
-      const requestId = adminHotRequest.dataset.adminHotRequest;
-      const req = adminRequests.find(r => r.id === requestId);
-      const level = $(`requestLevel_${requestId}`).value;
-      const title = req?.request_type === 'level_correction'
-        ? req.title
-        : ($(`requestTitle_${requestId}`)?.value || '').trim();
-      const part = req?.request_type === 'level_correction'
-        ? req.part
-        : ($(`requestPart_${requestId}`)?.value || '');
-
-      const numericLevel = Number(level);
-      if (!title) throw new Error('承認する曲名を入力してください。');
-      if (!PARTS.includes(part)) throw new Error('承認するパートを選択してください。');
-      if (!Number.isFinite(numericLevel) || numericLevel <= 0 || numericLevel > 9.99) {
-        throw new Error('難易度は0.01～9.99の範囲で入力してください。');
-      }
-
-      const changes = [];
-      if (req && title !== req.title) changes.push(`曲名を「${req.title}」から「${title}」へ`);
-      if (req && part !== req.part) changes.push(`パートを「${req.part}」から「${part}」へ`);
-      const confirmText = changes.length
-        ? `${changes.join('、')}修正して、HOT曲として承認しますか？`
-        : 'この登録依頼をHOT曲として承認しますか？';
-      if (!await showSiteConfirm(confirmText, 'HOT承認', '承認する')) return;
-
-      if (req?.request_type === 'level_correction') {
-        await approveSongRequest(requestId, level, true);
-      } else {
-        await approveEditedNewSongRequest(requestId, req, title, part, numericLevel, true);
-      }
-      await loadAdminRequests();
-    } catch (e) {
-      await showSiteDialog('HOT承認に失敗しました: ' + e.message, 'エラー');
-    }
+    await approveAdminRequest(adminHotRequest.dataset.adminHotRequest, true);
   }
 
   if (adminRejectRequest) {
@@ -7929,6 +7503,13 @@ document.addEventListener('click', async e => {
       await showSiteDialog('却下に失敗しました: ' + e.message, 'エラー');
     }
   }
+}
+document.addEventListener('click', handleRequestClick);
+
+// ユーザー管理の「削除」「PW変更」。
+async function handleAdminUserClick(e) {
+  const adminDeleteUser = e.target.closest('[data-admin-delete-user]');
+  const adminResetUser = e.target.closest('[data-admin-reset-user]');
 
   if (adminDeleteUser) {
     const user = adminUsers.find(u => u.id === adminDeleteUser.dataset.adminDeleteUser);
@@ -7952,9 +7533,8 @@ document.addEventListener('click', async e => {
   if (adminResetUser) {
     openAdminPassword(adminResetUser.dataset.adminResetUser);
   }
-});
-
-
+}
+document.addEventListener('click', handleAdminUserClick);
 
 $('btnIntroLogin').addEventListener('click', () => { showAuth('login').catch(console.error); });
 $('btnIntroRegister').addEventListener('click', () => { showAuth('register').catch(console.error); });
@@ -7981,7 +7561,7 @@ installAdminMenuBackReset(() => {
    are cleaned up. The in-progress synchronization dialogs cannot be dismissed. */
 const ADMIN_DESKTOP_WORKSPACE_MASK_IDS = [
   'mypageModal','featureSettingsMask','tagSettingsMask',
-  'skillSyncMask','allScoreSyncMask','skillShareMask','skillHistoryMask',
+  'skillSyncMask','skillHistoryMask',
   'skillRankingMask','officialSkillRankingMask','rivalManageMask',
   'songCatalogMask','howToMask','feedbackMask','supportMask',
   'accountSwitchMask'
@@ -7991,16 +7571,13 @@ const ADMIN_DESKTOP_WORKSPACE_CLOSE = {
   featureSettingsMask: () => closeFeatureSettings(false),
   tagSettingsMask: () => closeTagSettings(false),
   skillSyncMask: () => closeSkillSyncDialog(false),
-  allScoreSyncMask: () => closeAllScoreSyncDialog(false),
-  skillShareMask: () => closeSkillShareDialog(false),
   skillHistoryMask: () => closeSkillHistory(false)
 };
 function closeAdminDesktopWorkspace() {
-  if (!(document.body.classList.contains('admin-new-ui')) ||
-      !window.matchMedia('(min-width:1100px)').matches) return true;
+  if (!isAppUi() ||
+      !isDesktopWidth()) return true;
   // Do not replace a running synchronization view with another menu view.
-  if (($('skillSyncMask')?.style.display !== 'none' && skillSyncInProgress) ||
-      ($('allScoreSyncMask')?.style.display !== 'none' && allScoreSyncInProgress)) return false;
+  if ($('skillSyncMask')?.style.display !== 'none' && skillSyncInProgress) return false;
   const detail = $('userDetailPage');
   if (detail?.classList.contains('user-detail-open')) closeUserDetail(false);
   for (const id of ADMIN_DESKTOP_WORKSPACE_MASK_IDS) {
@@ -8135,7 +7712,7 @@ function toggleAdminDesktopMenu() {
 }
 // On PC the sidebar is navigation, not an additional modal layer.
 function ensureDesktopMenuTree() {
-  if (!desktopMenuTree || !(document.body.classList.contains('admin-new-ui')) || !window.matchMedia('(min-width:1100px)').matches) return;
+  if (!desktopMenuTree || !isAppUi() || !isDesktopWidth()) return;
   if (!desktopMenuTree.querySelector(".admin-menu-group") || (!desktopMenuTree.querySelector(".admin-menu-tree-item") && $("menuMask")?.querySelector(".app-menu-item"))) toggleAdminDesktopMenu();
   desktopMenuTree.hidden = false;
   desktopMenuTree.setAttribute('aria-label', 'サイドメニュー');
@@ -8143,12 +7720,12 @@ function ensureDesktopMenuTree() {
   desktopMenuTrigger.setAttribute('aria-expanded', 'true');
 }
 desktopMenuTrigger.addEventListener('click', () => {
-  if ((document.body.classList.contains('admin-new-ui')) && window.matchMedia('(min-width:1100px)').matches) {
+  if (isAppUi() && isDesktopWidth()) {
     ensureDesktopMenuTree();
   } else openMenu();
 });
 window.addEventListener('resize', () => {
-  if (!window.matchMedia('(min-width:1100px)').matches) collapseAdminDesktopMenu();
+  if (!isDesktopWidth()) collapseAdminDesktopMenu();
   else ensureDesktopMenuTree();
 });
 $('btnRefreshApp').addEventListener('click', () => window.location.reload());
@@ -8246,23 +7823,9 @@ $('accountSwitchList')?.addEventListener('click', async event => {
 });
 
 $('btnMenuSkillSync').addEventListener('click', openSkillSyncDialog);
-$('btnCopyAllScoreSync')?.addEventListener('click', copyAllScoreSyncCode);
-$('btnOpenAllScoreSyncEamusement')?.addEventListener('click', openEamusementForAllScoreSync);
-$('btnCloseAllScoreSync')?.addEventListener('click', () => closeAllScoreSyncDialog(true));
-$('allScoreSyncMask')?.addEventListener('click', event => {
-  if (event.target === $('allScoreSyncMask') && !allScoreSyncInProgress) closeAllScoreSyncDialog();
-});
-$('btnMenuShareSkill').addEventListener('click', openSkillShareDialog);
+
 $('btnMenuSkillShareHistory').addEventListener('click', openSkillHistory);
-$('btnCloseSkillShare').addEventListener('click', () => closeSkillShareDialog(true));
-$('skillShareMask').addEventListener('click', event => {
-  if (event.target === $('skillShareMask')) closeSkillShareDialog();
-});
-document.querySelectorAll('[data-skill-share-selection]').forEach(button => {
-  button.addEventListener('click', () => updateSkillShareSelection(button.dataset.skillShareSelection));
-});
-$('btnExecuteSkillShare').addEventListener('click', executeSkillShare);
-$('btnMenuSkillHistory').addEventListener('click', openSkillHistory);
+
 $('btnCloseSkillHistory').addEventListener('click', () => {
   if (!$('skillHistoryPreviewView').classList.contains('hidden')) {
     showSkillHistoryListView();
@@ -8274,17 +7837,13 @@ $('btnCloseSkillHistory').addEventListener('click', () => {
 $('skillHistoryMask').addEventListener('click', event => {
   if (event.target === $('skillHistoryMask')) closeSkillHistory();
 });
-document.querySelectorAll('[data-skill-history-instrument]').forEach(button => {
-  button.addEventListener('click', () => {
-    updateSkillHistoryInstrument(button.dataset.skillHistoryInstrument, true);
-  });
-});
+
 document.querySelectorAll('[data-skill-unified-selection]').forEach(button => {
   button.addEventListener('click', () => {
     updateUnifiedSkillSelection(button.dataset.skillUnifiedSelection, true);
   });
 });
-$('btnSaveSkillHistory').addEventListener('click', () => saveCurrentSkillHistory().catch(console.error));
+
 $('btnUnifiedSkillShare').addEventListener('click', () => executeUnifiedSkillAction('share'));
 $('btnUnifiedSkillSave').addEventListener('click', () => executeUnifiedSkillAction('save'));
 $('btnUnifiedSkillSaveShare').addEventListener('click', () => executeUnifiedSkillAction('save-share'));
@@ -8377,7 +7936,6 @@ for (const id of ['songCatalogMinLevel', 'songCatalogMaxLevel']) {
   });
 }
 $('songCatalogList').addEventListener('toggle', event => {
-  if (!document.body.classList.contains('admin-new-ui')) return;
   const row = event.target;
   if (!row.matches?.('.song-catalog-row') || !row.open) return;
   const detail = row.querySelector('.song-catalog-detail');
@@ -8531,7 +8089,7 @@ GLOBAL_SCROLL_LOCK_OVERLAYS.forEach(selector => {
 requestAnimationFrame(syncGlobalModalScrollLock);
 
 const refreshAdminViewport = () => {
-  if (document.body.classList.contains('admin-new-ui')) {
+  if (isAppUi()) {
     syncAdminTwoColumnViewport();
     clampAdminTwoColumnTitles();
     scheduleAdminBoardHeaderAlignment();

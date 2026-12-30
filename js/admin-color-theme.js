@@ -1,10 +1,8 @@
-// Admin-exclusive color mapping for rendered part badges.
-// Public renderers and public CSS deliberately remain untouched.
+// パートのバッジ（MAS-G など）へ、色分け用の data-admin-part を付ける。
 const PARTS = new Set(['MAS-G','MAS-B','EXT-G','EXT-B','ADV-G','ADV-B','BSC-G','BSC-B']);
 let observer = null;
 
 function decorate(root) {
-  if (!document.body.classList.contains('admin-new-ui')) return;
   const badges = [];
   if (root.nodeType === 1 && root.matches?.('.p-badge')) badges.push(root);
   root.querySelectorAll?.('.p-badge').forEach(badge => badges.push(badge));
@@ -16,14 +14,12 @@ function decorate(root) {
 }
 
 export function installAdminColorTheme() {
-  if (!document.body.classList.contains('admin-new-ui')) return;
   if (observer) return;
   const root = document.getElementById('appRoot');
   if (!root) return;
   decorate(root);
   observer = new MutationObserver(changes => {
-    if (!document.body.classList.contains('admin-new-ui')) return;
-    for (const change of changes) {
+      for (const change of changes) {
       if (change.type === 'characterData') {
         const badge = change.target.parentElement?.closest('.p-badge');
         if (badge) decorate(badge);

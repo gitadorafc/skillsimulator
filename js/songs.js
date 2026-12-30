@@ -1,66 +1,38 @@
 import { supabase } from './supabase.js';
-import { normalizeSongTitle, normalizeSongTitleForMatch } from './song-title.js?v=4_37_0';
+import { normalizeSongTitle } from './song-title.js';
+import { PARTS, partsForInstrument } from './utils/song-constants.js';
 
-// 上から選びやすい順
-export const GF_PARTS = ['MAS-G','EXT-G','ADV-G','BSC-G','MAS-B','EXT-B','ADV-B','BSC-B'];
-export const DM_PARTS = ['MAS-D','EXT-D','ADV-D','BSC-D'];
-export const PARTS = [...GF_PARTS, ...DM_PARTS];
-export const partsForInstrument = instrument => instrument === 'DM' ? DM_PARTS : GF_PARTS;
+// 曲マスターから、表記ゆれ（空白・波ダッシュ）を吸収して曲名が一致する最初の行を探す。
+// 保存済みの正式曲名は変更しない。大文字小文字・全角英数字は区別する。
+// Supabaseの標準取得上限は1,000件。曲マスターがそれを超えても
+// 後半の曲を新規曲と誤判定しないよう、全ページ照合する。
+async function findSongRow(title, versionId, { part = null, columns }) {
+  const normalized = normalizeSongTitle(title);
+  if (!normalized || !versionId) return null;
 
-// 曲マスター照合専用。
-// 保存済みの正式曲名は変更せず、空白の幅・連続・前後だけを補正する。
-// 大文字小文字・全角英数字は区別するが、波ダッシュ2種のみ同一視する。
-// ユーザー名など他の文字列には使用しない。
-export { normalizeSongTitleForMatch };
-
-async function findNormalizedSong(title, part, versionId = null) {
-  const normalized = normalizeSongTitleForMatch(title);
-  if (!normalized || !part || !versionId) return null;
-
-  // Supabaseの標準取得上限は1,000件。曲マスターがそれを超えても
-  // 後半の曲を新規曲と誤判定しないよう、対象パートを全ページ照合する。
   const pageSize = 1000;
   for (let from = 0; ; from += pageSize) {
-    const { data, error } = await supabase
-      .from('songs')
-      .select('id,is_hot,title,part,level,version_id')
-      .eq('part', part)
+    let query = supabase.from('songs').select(columns);
+    if (part) query = query.eq('part', part);
+    const { data, error } = await query
       .eq('version_id', versionId)
       .order('id', { ascending: true })
       .range(from, from + pageSize - 1);
 
     if (error) throw error;
 
-    const match = (data ?? []).find(
-      row => normalizeSongTitleForMatch(row.title) === normalized
-    );
+    const match = (data ?? []).find(row => normalizeSongTitle(row.title) === normalized);
     if (match) return match;
     if (!data || data.length < pageSize) return null;
   }
 }
 
-async function findCanonicalSongTitle(title, versionId = null) {
-  const normalized = normalizeSongTitleForMatch(title);
-  if (!normalized || !versionId) return null;
+const findNormalizedSong = async (title, part, versionId = null) => part
+  ? findSongRow(title, versionId, { part, columns: 'id,is_hot,title,part,level,version_id' })
+  : null;
 
-  const pageSize = 1000;
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await supabase
-      .from('songs')
-      .select('id,title')
-      .eq('version_id', versionId)
-      .order('id', { ascending: true })
-      .range(from, from + pageSize - 1);
-
-    if (error) throw error;
-
-    const match = (data ?? []).find(
-      row => normalizeSongTitleForMatch(row.title) === normalized
-    );
-    if (match) return match.title;
-    if (!data || data.length < pageSize) return null;
-  }
-}
+const findCanonicalSongTitle = async (title, versionId = null) =>
+  (await findSongRow(title, versionId, { columns: 'id,title' }))?.title ?? null;
 
 export async function searchSongTitles(keyword = '', instrument = 'GF', versionId = null) {
   const clean = String(keyword || '').trim();

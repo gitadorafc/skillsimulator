@@ -1,16 +1,6 @@
-// 曲マスターを表示するための整形処理。
-export const CATALOG_PARTS = [
-  'BSC-D', 'ADV-D', 'EXT-D', 'MAS-D',
-  'BSC-G', 'ADV-G', 'EXT-G', 'MAS-G',
-  'BSC-B', 'ADV-B', 'EXT-B', 'MAS-B'
-];
-
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-}[c]));
-
-const INITIAL_GROUPS = ['記号・数字', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  'あ行', 'か行', 'さ行', 'た行', 'な行', 'は行', 'ま行', 'や行', 'ら行', 'わ行'];
+import { escapeHtml } from './utils/dom.js';
+import { INITIAL_GROUPS, MASTER_PARTS } from './utils/song-constants.js';
+import { getPartColorClass } from './card-renderer.js';
 
 // 公開可能なsongsの譜面行を曲単位にまとめ、管理者画面と同じ公式順に並べる。
 export function groupSongCatalogRows(rows) {
@@ -45,8 +35,8 @@ export function buildSongCatalogEntries(songs, mode, direction) {
     .map(song => ({ song, title: song.title, part: '', level: null }));
 
   const parts = mode === 'dm'
-    ? CATALOG_PARTS.filter(part => part.endsWith('-D'))
-    : CATALOG_PARTS.filter(part => !part.endsWith('-D'));
+    ? MASTER_PARTS.filter(part => part.endsWith('-D'))
+    : MASTER_PARTS.filter(part => !part.endsWith('-D'));
   return songs.flatMap((song, songOrder) => parts.flatMap(part => {
     const level = song.levels?.[part];
     return level == null || level === '' || !Number.isFinite(Number(level))
@@ -63,18 +53,16 @@ export function filterSongCatalogEntries(entries, minLevel = null, maxLevel = nu
     && (max == null || Math.round(entry.level * 100) <= max));
 }
 
-const partColorClass = part => ({ BSC: 'p-bsc', ADV: 'p-adv', EXT: 'p-ext', MAS: 'p-mas' })[part.slice(0, 3)] || '';
-
 export function renderSongCatalogDetails(song) {
   const sections = [
-    ['DM', CATALOG_PARTS.slice(0, 4)],
-    ['GF Guitar', CATALOG_PARTS.slice(4, 8)],
-    ['GF Bass', CATALOG_PARTS.slice(8, 12)]
+    ['DM', MASTER_PARTS.slice(0, 4)],
+    ['GF Guitar', MASTER_PARTS.slice(4, 8)],
+    ['GF Bass', MASTER_PARTS.slice(8, 12)]
   ];
   return `<table class="song-catalog-detail-table" aria-label="${escapeHtml(song.title)}の難易度">
     <thead><tr><th scope="col"><div class="song-catalog-favorite-buttons" aria-label="お気に入りリストに追加・削除">${[1, 2, 3].map(slot =>
       `<button type="button" data-favorite-slot="${slot}" aria-label="お気に入り${slot}に追加" title="お気に入り${slot}">${slot}</button>`).join('')}</div></th>${['BSC', 'ADV', 'EXT', 'MAS'].map(part =>
-      `<th scope="col"><span class="p-badge ${partColorClass(part)}">${part}</span></th>`).join('')}</tr></thead>
+      `<th scope="col"><span class="p-badge ${getPartColorClass(part)}">${part}</span></th>`).join('')}</tr></thead>
     <tbody>${sections.map(([name, parts]) => `
       <tr><th scope="row" class="${name === 'DM' ? 'song-catalog-dm' : 'song-catalog-gf'}">${name}</th>${parts.map(part => {
         const level = song.levels?.[part];

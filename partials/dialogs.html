@@ -17,26 +17,6 @@
   </div>
 </div>
 
-
-<div id="skillShareMask" class="site-dialog-mask">
-  <div class="skill-share-dialog menu-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="skillShareTitle">
-    <div class="skill-share-head">
-      <strong id="skillShareTitle">スキル対象の画像共有</strong>
-      <button id="btnCloseSkillShare" type="button" class="menu-back-btn">戻る</button>
-    </div>
-    <div class="skill-share-body menu-screen-body">
-      <p class="skill-share-note">共有するスキル対象を選択してください。「両方」はGF・DMの2枚をまとめて出力します。</p>
-      <div class="skill-share-options" role="group" aria-label="共有する機種">
-        <button type="button" class="skill-share-option" data-skill-share-selection="GF" aria-pressed="false">GFのみ</button>
-        <button type="button" class="skill-share-option" data-skill-share-selection="DM" aria-pressed="false">DMのみ</button>
-        <button type="button" class="skill-share-option" data-skill-share-selection="BOTH" aria-pressed="false">両方</button>
-      </div>
-      <button id="btnExecuteSkillShare" type="button" class="skill-share-execute">共有画像を作成する</button>
-    </div>
-  </div>
-</div>
-
-
 <div id="skillHistoryMask" class="site-dialog-mask">
   <div class="skill-history-dialog menu-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="skillHistoryTitle">
     <div class="skill-history-head">
@@ -48,14 +28,6 @@
     </div>
     <div class="skill-history-body menu-screen-body">
       <div id="skillHistoryListView">
-        <div id="skillHistoryLegacyControls" class="hidden">
-          <div class="skill-history-save-title">現在のスキル対象を保存</div>
-          <div class="skill-history-save-options" role="group" aria-label="保存する機種">
-            <button type="button" class="skill-history-save-option" data-skill-history-instrument="GF" aria-pressed="false">GF</button>
-            <button type="button" class="skill-history-save-option" data-skill-history-instrument="DM" aria-pressed="false">DM</button>
-            <button id="btnSaveSkillHistory" type="button" class="skill-history-save-option skill-history-save-submit">保存する</button>
-          </div>
-        </div>
         <div id="skillHistoryUnifiedControls">
           <div class="skill-history-control-row">
             <span class="skill-history-control-label" id="skillHistoryInstrumentLabel">対象機種</span>
@@ -587,53 +559,6 @@
     </div>
     </div>
 
-  </div>
-</div>
-
-<div id="allScoreSyncMask" class="site-dialog-mask">
-  <div class="skill-sync-dialog menu-screen-dialog">
-    <div class="skill-sync-head">
-      <div>
-        <div class="skill-sync-kicker">e-amusement連携</div>
-        <h3 id="allScoreSyncTitle">全曲同期</h3>
-      </div>
-      <button id="btnCloseAllScoreSync" type="button" class="skill-sync-close menu-back-btn">戻る</button>
-    </div>
-
-    <div class="skill-sync-note">
-      <strong>e-amusement連携</strong><br>
-      GITADORA公式サイトの曲別成績から、達成率がある譜面を取得して登録します。
-    </div>
-
-    <div id="allScoreSyncStatus" class="skill-sync-status skill-sync-status-top">待機中</div>
-
-    <div class="skill-sync-step">
-      <span class="skill-sync-step-no">1</span>
-      <div>
-        <strong>全曲同期用ブックマークを作成</strong>
-        <div class="section-note">一度作成すれば「最高難易度」「全難易度」の両方で同じブックマークを使えます。</div>
-        <div class="skill-sync-actions">
-          <button id="btnCopyAllScoreSync" type="button">コードをコピー</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="skill-sync-step">
-      <span class="skill-sync-step-no">2</span>
-      <div>
-        <strong>GITADORA公式サイトを開く</strong>
-        <div class="section-note">このボタンから開いた曲別成績ページで、全曲同期用ブックマークを実行してください。</div>
-        <button id="btnOpenAllScoreSyncEamusement" type="button" class="btn-open-eamusement">GITADORA公式サイトを開く</button>
-      </div>
-    </div>
-
-    <div class="skill-sync-step">
-      <span class="skill-sync-step-no">3</span>
-      <div>
-        <strong>取得・登録</strong>
-        <div id="allScoreSyncModeNote" class="section-note"></div>
-      </div>
-    </div>
   </div>
 </div>
 

@@ -1,11 +1,10 @@
 import { TURNSTILE_SITE_KEY } from './config.js';
+import { $ } from './utils/dom.js';
 
 let widgetId = null;
 let captchaToken = '';
 let renderPromise = null;
 let tokenWaiters = [];
-
-const $ = id => document.getElementById(id);
 
 function setStatus(message = '', isError = false) {
   const el = $('authCaptchaStatus');

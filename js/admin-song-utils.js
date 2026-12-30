@@ -1,17 +1,9 @@
-const INITIAL_FILTER_VALUES = new Map([
-  ['記号・数字', 'symbol'],
-  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(value => [value, value]),
-  ['あ行', 'あ'],
-  ['か行', 'か'],
-  ['さ行', 'さ'],
-  ['た行', 'た'],
-  ['な行', 'な'],
-  ['は行', 'は'],
-  ['ま行', 'ま'],
-  ['や行', 'や'],
-  ['ら行', 'ら'],
-  ['わ行', 'わ']
-]);
+import { INITIAL_GROUPS } from './utils/song-constants.js';
+
+// 頭文字グループ名を、曲選択の絞り込み欄の値へ変換する（例：「あ行」→「あ」）。
+const INITIAL_FILTER_VALUES = new Map(INITIAL_GROUPS.map(group => [
+  group, group === '記号・数字' ? 'symbol' : group.slice(0, 1)
+]));
 
 export function adminSongCategory(row) {
   const initialGroup = String(

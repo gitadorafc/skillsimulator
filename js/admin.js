@@ -1,4 +1,3 @@
-// GD Pocket Board admin.js v14_2
 import { supabase } from './supabase.js';
 import { normalizeSongTitle } from './song-title.js?v=4_15_6';
 import { listBoardUserStates } from './admin-board.js?v=4_31_2';
@@ -7,22 +6,6 @@ export async function isAdmin() {
   const { data, error } = await supabase.rpc('is_admin');
   if (error) throw error;
   return data === true;
-}
-
-export async function getAdminSongs(keyword = '') {
-  const all = [];
-  const pageSize = 1000;
-  for (let from = 0; ; from += pageSize) {
-    let query = supabase.from('songs').select('id,is_hot,title,part,level')
-      .order('title', { ascending: true }).order('part', { ascending: true })
-      .range(from, from + pageSize - 1);
-    if (keyword.trim()) query = query.ilike('title', `%${keyword.trim()}%`);
-    const { data, error } = await query;
-    if (error) throw error;
-    all.push(...(data ?? []));
-    if (!data || data.length < pageSize) break;
-  }
-  return all;
 }
 
 export async function getAdminSongMasterPage(
@@ -230,30 +213,6 @@ export async function saveMasterSongRows(rows, versionId) {
   return Number(data) || 0;
 }
 
-export async function saveMasterSong({ id = null, isHot = false, title, part, level, versionId = null }) {
-  const cleanTitle = normalizeSongTitle(title);
-  const numericLevel = Number(level);
-
-  if (!cleanTitle) throw new Error('曲名を入力してください。');
-  if (!part) throw new Error('Partを選択してください。');
-  if (!Number.isFinite(numericLevel)) throw new Error('難易度を入力してください。');
-
-  const { error } = await supabase.rpc('admin_save_song_master_atomic', {
-    p_id: id || null,
-    p_is_hot: Boolean(isHot),
-    p_title: cleanTitle,
-    p_part: part,
-    p_level: Math.round((numericLevel + Number.EPSILON) * 100) / 100,
-    p_version_id: versionId
-  });
-  if (error) throw error;
-}
-
-export async function deleteMasterSong(id) {
-  const { error } = await supabase.from('songs').delete().eq('id', id);
-  if (error) throw error;
-}
-
 export async function getAdminUsers(keyword = '', versionId = null) {
   const search = String(keyword || '').trim();
   const [{ data: users, error: usersError }, { data: summaries, error: summariesError }, boardStates] = await Promise.all([
@@ -354,93 +313,15 @@ export async function accountAdmin(action, payload = {}) {
   return data;
 }
 
-
-export const MASTER_PARTS = [
-  'BSC-D','ADV-D','EXT-D','MAS-D',
-  'BSC-G','ADV-G','EXT-G','MAS-G',
-  'BSC-B','ADV-B','EXT-B','MAS-B'
-];
-
-export async function saveMasterSongRow({
-  originalTitle = '',
-  title,
-  isHot = false,
-  levels = {}
-}) {
-  const cleanTitle = normalizeSongTitle(title);
-  const oldTitle = normalizeSongTitle(originalTitle);
-
-  if (!cleanTitle) throw new Error('曲名を入力してください。');
-
-  const filledParts = MASTER_PARTS.filter(part => String(levels[part] ?? '').trim() !== '');
-  if (!filledParts.length) throw new Error('少なくとも1つの難易度を入力してください。');
-
-  // 曲名変更
-  if (oldTitle && oldTitle !== cleanTitle) {
-    const { error: renameError } = await supabase
-      .from('songs')
-      .update({ title: cleanTitle })
-      .eq('title', oldTitle);
-
-    if (renameError) throw renameError;
-  }
-
-  const targetTitle = cleanTitle;
-
-  const { data: existing, error: existingError } = await supabase
-    .from('songs')
-    .select('id,part')
-    .eq('title', targetTitle);
-
-  if (existingError) throw existingError;
-
-  const existingByPart = new Map((existing ?? []).map(row => [row.part, row]));
-
-  for (const part of MASTER_PARTS) {
-    const raw = String(levels[part] ?? '').trim();
-    const current = existingByPart.get(part);
-
-    if (!raw) {
-      if (current) {
-        const { error } = await supabase.from('songs').delete().eq('id', current.id);
-        if (error) throw error;
-      }
-      continue;
-    }
-
-    const level = Number(raw);
-    if (!Number.isFinite(level) || level <= 0 || level > 99.99) {
-      throw new Error(`${part} の難易度が不正です。`);
-    }
-
-    const { error } = await supabase
-      .from('songs')
-      .upsert({
-        is_hot: Boolean(isHot),
-        title: targetTitle,
-        part,
-        level: Math.round((level + Number.EPSILON) * 100) / 100
-      }, { onConflict: 'title,part' });
-
-    if (error) throw error;
-  }
-
-  const { error: hotError } = await supabase
-    .from('songs')
-    .update({ is_hot: Boolean(isHot) })
-    .eq('title', targetTitle);
-
-  if (hotError) throw hotError;
-}
-
-export async function deleteMasterSongTitle(title) {
-  const cleanTitle = normalizeSongTitle(title);
+export async function deleteMasterSongTitle(title, versionId) {
+  const cleanTitle = String(title || '').trim();
   if (!cleanTitle) return;
 
   const { error } = await supabase
     .from('songs')
     .delete()
-    .eq('title', cleanTitle);
+    .eq('title', cleanTitle)
+    .eq('version_id', versionId);
 
   if (error) throw error;
 }

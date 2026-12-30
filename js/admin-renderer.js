@@ -1,13 +1,6 @@
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[character]));
-
-const INITIAL_GROUPS = [
-  '記号・数字',
-  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  'あ行','か行','さ行','た行','な行',
-  'は行','ま行','や行','ら行','わ行'
-];
+import { escapeHtml } from './utils/dom.js';
+import { INITIAL_GROUPS } from './utils/song-constants.js';
+import { renderPagerControls } from './utils/pager.js';
 
 function renderInitialOptions(selected = '') {
   return [
@@ -31,28 +24,6 @@ export function renderAdminSongPickerOptions(rows) {
   return `
     <option value="">選択してください（${rows.length}曲）</option>
     ${rows.map(row => `<option value="${escapeHtml(row.title)}">${escapeHtml(row.title)}</option>`).join('')}`;
-}
-
-export function renderAdminMasterPager({ totalPages, currentPage }) {
-  if (totalPages <= 1) return '';
-
-  const pageOptions = Array.from({ length: totalPages }, (_, index) => `
-    <option value="${index}" ${index === currentPage ? 'selected' : ''}>
-      ${index + 1} / ${totalPages}
-    </option>`).join('');
-
-  return `
-    <button type="button" class="admin-master-arrow"
-      data-admin-master-page="prev"
-      ${currentPage <= 0 ? 'disabled' : ''}
-      aria-label="前のページ">◀</button>
-    <label class="admin-master-jump" aria-label="ページを選択">
-      <select data-admin-master-page-select>${pageOptions}</select>
-    </label>
-    <button type="button" class="admin-master-arrow"
-      data-admin-master-page="next"
-      ${currentPage + 1 >= totalPages ? 'disabled' : ''}
-      aria-label="次のページ">▶</button>`;
 }
 
 export function renderAdminMasterTable({
@@ -164,7 +135,10 @@ export function renderAdminMasterTable({
       </table>
     </div>
     <div class="admin-master-pager">
-      ${renderAdminMasterPager({ totalPages, currentPage })}
+      ${renderPagerControls({
+        totalPages, currentPage, pageAttribute: 'data-admin-master-page',
+        arrowClass: 'admin-master-arrow', jumpClass: 'admin-master-jump'
+      })}
     </div>`;
 }
 

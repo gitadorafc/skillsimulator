@@ -1,18 +1,15 @@
-// admin only: isolated presentation of the registered records. No score mutations here.
 import { formatLevel, formatRate, formatSkill } from './scores.js?v=4_19_1';
 import { getSongSkillRank, getPartColorClass, getOptionBadgeMarkup } from './card-renderer.js?v=4_14_34';
 import { getSkillColorRowByTotalValue } from './skill-colors.js?v=4_14_33';
-const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+import { escapeHtml } from './utils/dom.js';
+import { fetchJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
 const jacketByTitle = new Map();
 const staticJacketTitles = new Set();
 
 let jacketsLoaded = false;
 let jacketsPending = null;
 const missingJacketTitles = new Set();
-// Keep case distinct (Fireball and FIREBALL are different songs); align wave-dash/spacing only.
-const normalizeTitle = value => String(value || '')
-  .normalize('NFKC').replace(/\u301c/g, '\uff5e')
-  .replace(/[\s\u3000]+/g, ' ').trim();
+
 const isWebUrl = url => /^https?:\/\//i.test(String(url || ''));
 
 function jacketCandidates(supabase, row) {
@@ -33,17 +30,9 @@ export async function loadAdminRegisteredJackets(supabase) {
       // The Pages manifest is read first; DB records are a fallback during migration.
       // A missing manifest is normal before any migration batch is published.
       try {
-        const manifestResponse = await fetch('./assets/jackets/manifest.json', {cache:'no-cache'});
-        if (manifestResponse.ok) {
-          const manifest = await manifestResponse.json();
-          if (manifest?.schema === 1 && manifest.titles && typeof manifest.titles === 'object') {
-            for (const [title, file] of Object.entries(manifest.titles)) {
-              if (!/^[a-f0-9]{24}\.webp$/.test(file)) continue;
-              const key = normalizeTitle(title);
-              jacketByTitle.set(key, [new URL(`./assets/jackets/${file}`, document.baseURI).href]);
-              staticJacketTitles.add(key);
-            }
-          }
+        for (const [key, url] of await fetchJacketManifest()) {
+          jacketByTitle.set(key, [url]);
+          staticJacketTitles.add(key);
         }
       } catch (error) { console.warn('[admin jackets] Pages manifest unavailable:', error); }
       const staged = new Map();
@@ -54,7 +43,7 @@ export async function loadAdminRegisteredJackets(supabase) {
           .range(offset, offset + 499);
         if (error) throw error;
         for (const row of data || []) {
-          const key = normalizeTitle(row.title);
+          const key = normalizeJacketTitle(row.title);
           if (!key) continue;
           const urls = jacketCandidates(supabase, row);
           if (!urls.length) continue;
@@ -140,12 +129,12 @@ function fcIcon(record) {
   return bearMedal(type);
 }
 function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
-  const title = esc(record.title);
+  const title = escapeHtml(record.title);
   const compareAttributes = record.song_id
-    ? ` data-compare-song="${esc(record.song_id)}" data-compare-title="${title}" data-compare-part="${esc(record.part)}"`
+    ? ` data-compare-song="${escapeHtml(record.song_id)}" data-compare-title="${title}" data-compare-part="${escapeHtml(record.part)}"`
     : '';
   const pendingBadge = record.pending_master ? '<span class="ar-pending">申請中</span>' : '';
-  const normalized = normalizeTitle(record.title);
+  const normalized = normalizeJacketTitle(record.title);
   const urls = jacketByTitle.get(normalized) || [];
   // Useful diagnostics without exposing private score data or credentials.
   if (!urls.length && jacketsLoaded && !missingJacketTitles.has(normalized)) {
@@ -153,7 +142,7 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
     if (missingJacketTitles.size <= 8) console.warn('[admin jackets] no matching jacket title:', normalized);
   }
   const artwork = urls.length
-    ? `<img loading="lazy" alt="" src="${esc(urls[0])}"${urls[1] ? ` data-jacket-fallback="${esc(urls[1])}"` : ''}>`
+    ? `<img loading="lazy" alt="" src="${escapeHtml(urls[0])}"${urls[1] ? ` data-jacket-fallback="${escapeHtml(urls[1])}"` : ''}>`
     : '<span class="ar-jacket-missing" aria-hidden="true">♫</span>';
   const skillRank = getSongSkillRank(Number(record.skill));
   // Use the canonical total-equivalent color, including the existing 170deg border
@@ -168,26 +157,26 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
   const option = record.play_option === 'BASS_MIRROR'
     ? originalOption.replace(/>[^<>]*</, '>B-MIR<')
     : originalOption;
-  return `<article class="ar-record${readOnly ? ' ar-readonly' : ''} skill-row-${skillRank}" style="--song-skill-border:${esc(borderPaint)};--admin-song-border-image:${esc(colorRow.type === 'solid' ? `linear-gradient(${colorRow.color}, ${colorRow.color})` : borderPaint)}" data-score-id="${esc(record.score_id)}"${compareAttributes}>
+  return `<article class="ar-record${readOnly ? ' ar-readonly' : ''} skill-row-${skillRank}" style="--song-skill-border:${escapeHtml(borderPaint)};--admin-song-border-image:${escapeHtml(colorRow.type === 'solid' ? `linear-gradient(${colorRow.color}, ${colorRow.color})` : borderPaint)}" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}>
     <div class="ar-no">${String(index + 1).padStart(3,'0')}</div>
     <div class="ar-art">${artwork}</div>
     <div class="ar-title">${record.is_hot ? '<span class="hot-tag ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span>${pendingBadge}</div>
     <div class="ar-metrics">
-      <div class="ar-part"><span class="p-badge ${getPartColorClass(record.part)}">${esc(record.part)}</span></div>
+      <div class="ar-part"><span class="p-badge ${getPartColorClass(record.part)}">${escapeHtml(record.part)}</span></div>
       <div class="ar-level"><span class="ar-mini-label">Lv</span><strong>${formatLevel(record.level)}</strong></div>
       <div class="ar-rate"><span class="ar-mini-label">達成率</span><strong>${formatRate(record.achievement_rate)}%</strong></div>
       <div class="ar-fc-cell">${fcIcon(record)}</div>
       <div class="ar-option">${option}</div>
     </div>
     <div class="ar-skill skill-box-${skillRank}"><span class="dc-skill-value">${formatSkill(record.skill)}</span></div>
-    ${readOnly ? '' : `<div class="ar-edit"><button type="button" data-edit="${esc(record.score_id)}" aria-label="${title} を編集" title="編集">✎</button></div>`}
+    ${readOnly ? '' : `<div class="ar-edit"><button type="button" data-edit="${escapeHtml(record.score_id)}" aria-label="${title} を編集" title="編集">✎</button></div>`}
   </article>`;
 }
 
 // Reuse the identical title normalization, manifest and storage image URLs in
 // the admin catalog. No duplicate API requests or separately managed image map.
 export function getAdminJacketUrls(title) {
-  return jacketByTitle.get(normalizeTitle(title)) || [];
+  return jacketByTitle.get(normalizeJacketTitle(title)) || [];
 }
 
 export function renderAdminRegisteredRecords(rows, mode = 'RECORDS', readOnly = false) {

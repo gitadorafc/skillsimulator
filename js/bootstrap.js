@@ -5,7 +5,6 @@ const PARTIAL_URLS = [
   '../partials/admin.html?v=4_37_82',
   '../partials/board.html?v=4_37_1',
   '../partials/tutorial.html?v=4_37_1',
-  '../partials/admin-app.html?v=4_38_3',
   '../partials/admin-score-editor.html?v=4_40_48'
 ];
 

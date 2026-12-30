@@ -1,15 +1,13 @@
 import {
   getSkillColorRowByTotalValue,
-  skillColorCanvasVerticalPaint,
   skillColorCanvasShareTextPaint,
   drawSkillColorCanvasSparkle,
   drawShareTotalSparkles
 } from './skill-colors.js?v=4_14_33';
 import { formatSkillHistoryDate } from './skill-history.js?v=4_14_45';
-import { normalizeSongTitleForMatch } from './songs.js?v=4_15_6';
+import { normalizeSongTitle } from './song-title.js';
 
-/* Admin-only image format. The public image renderer above is deliberately
-   unchanged. Layout is shared by normal and comparison exports. */
+/* スキル対象の共有画像。通常の共有と、過去の履歴との比較画像で共用する。 */
 export async function renderAdminJacketSkillShareFile({
   instrument, snapshot = null, comparisonBaseline = null, currentTotals,
   currentVersionName = '', username = '', getJacketUrls = () => [], getMedalSvg = () => ''
@@ -19,7 +17,7 @@ export async function renderAdminJacketSkillShareFile({
   const isComparison = Boolean(comparisonBaseline);
   // Match exact charts first, then match a replaced part within the same
   // song. Consume baseline rows at most once; HOT/OTHER moves are not NEW.
-  const songKey = row => normalizeSongTitleForMatch(String(row?.title || ''));
+  const songKey = row => normalizeSongTitle(String(row?.title || ''));
   const chartKey = row => `${songKey(row)}\u0000${String(row?.part || '').toUpperCase()}`;
   const oldRows = [...(comparisonBaseline?.hotRows || []), ...(comparisonBaseline?.otherRows || [])];
   const currentRows = [
