@@ -22,8 +22,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
-  font-weight: 900;
+  font-size: 16px;
+  font-weight: 800;
   line-height: 1.4;
 }
 
@@ -310,9 +310,9 @@ body.light-mode .admin-board-editor-sheet label {
   gap: 6px 9px;
   min-width: 0;
   margin-top: 7px;
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 800;
+  color: #b6c2d2;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1115,9 +1115,38 @@ body.light-mode .admin-board-report-card .admin-board-report-details.is-empty {
   border-radius: 8px;
   background: #451a03;
   color: #fed7aa;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
-  font-weight: 800;
+  font-weight: 600;
+}
+
+.board-main-rule-note summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.board-main-rule-note summary::-webkit-details-marker {
+  display: none;
+}
+
+.board-main-rule-note summary::after {
+  content: "詳しく ▾";
+  flex: none;
+}
+
+.board-main-rule-note[open] summary::after {
+  content: "閉じる ▴";
+}
+
+.board-main-rule-note > p {
+  margin: 6px 0 0;
+}
+
+.admin-board-editor-body > .board-main-rule-note {
+  margin: 0 0 12px;
 }
 
 .admin-board-editor-actions .btn-submit {
@@ -1297,10 +1326,10 @@ body.light-mode .admin-board-unblock {
   overflow-x: auto !important;
   overflow-y: hidden !important;
   scrollbar-width: none !important;
-  color: #94a3b8 !important;
-  font-size: 9px !important;
-  font-weight: 800 !important;
-  line-height: 1.2 !important;
+  color: #b6c2d2 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
 }
 
 .admin-board-thread-summary::-webkit-scrollbar {
@@ -1311,15 +1340,12 @@ body.light-mode .admin-board-unblock {
   flex: 0 0 auto !important;
 }
 
-body.light-mode .admin-board-thread-summary {
-  color: #64748b !important;
+body.light-mode :is(.admin-board-thread-author, .admin-board-author) {
+  color: #1d4ed8;
 }
 
-@media (max-width: 560px) {
-  .admin-board-thread-summary {
-    gap: 6px !important;
-    font-size: 8px !important;
-  }
+body.light-mode .admin-board-thread-summary {
+  color: #475569 !important;
 }
 
 body.admin-new-ui.light-mode :is(#domSearch, #userSearch, #boardThreadSearch)::placeholder {

@@ -9,29 +9,48 @@ export function renderUserListRow({
   dmClass,
   totalClass,
   rowRank,
+  position,
   instrument,
   formatSkill
 }) {
+  // 未登録の0.00は数字に見せず「－」にする。
+  const skillValue = (value, rankClass) => Number(value) > 0
+    ? `<span class="user-list-skill-value ${rankClass}">${formatSkill(value)}</span>`
+    : '<span class="user-list-skill-value is-empty">－</span>';
   const rivalLabel = `${instrument}ライバル`;
 
   return `
-    <div class="user-list-row user-list-row-${rowRank}" data-user-open="${user.user_id}" data-user-name="${escapeHtml(user.username)}">
-      <div class="user-list-name">${escapeHtml(user.username)}${user.is_self ? '（自分）' : ''}</div>
-      <div class="user-list-skill user-list-gf"><div class="user-list-skill-value ${gfClass}">${formatSkill(gfSkill)}</div></div>
-      <div class="user-list-skill user-list-dm"><div class="user-list-skill-value ${dmClass}">${formatSkill(dmSkill)}</div></div>
-      <div class="user-list-skill user-list-total"><span class="user-list-skill-value ${totalClass}">${formatSkill(totalSkill)}</span></div>
+    <div class="user-list-row user-list-row-${rowRank}${user.is_self ? ' is-self' : ''}" data-user-open="${user.user_id}" data-user-name="${escapeHtml(user.username)}">
+      <div class="user-list-position">${position ?? ''}</div>
+      <div class="user-list-name">${escapeHtml(user.username)}${user.is_self ? '<span class="user-list-self">（自分）</span>' : ''}</div>
+      <div class="user-list-skill user-list-gf">${skillValue(gfSkill, gfClass)}</div>
+      <div class="user-list-skill user-list-dm">${skillValue(dmSkill, dmClass)}</div>
+      <div class="user-list-skill user-list-total">${skillValue(totalSkill, totalClass)}</div>
       ${user.is_self
         ? '<div></div>'
         : `<button class="favorite-toggle${user.is_favorite ? ' active' : ''}${user.favorite_pending ? ' pending' : ''}"
             data-favorite-user="${user.user_id}"
             data-favorite-instrument="${instrument}"
             ${user.favorite_pending ? 'disabled aria-busy="true"' : ''}
+            aria-label="${escapeHtml(user.username)}を${user.is_favorite ? `${rivalLabel}から外す` : `${rivalLabel}に登録`}"
             title="${rivalLabel}">${user.is_favorite ? '★' : '☆'}</button>`}
     </div>`;
 }
 
-export function renderUserDetailSkillSections({ hotCards, otherCards, emptyMessage = '記録がありません' }) {
+export function renderUserListHead({ key, dir }) {
+  const columns = [['name', 'ユーザー名'], ['gf', 'GF'], ['dm', 'DM'], ['total', '合計']];
+  return `<span></span>${columns.map(([column, label]) => {
+    const active = column === key;
+    return `<button type="button" data-user-sort="${column}" class="${active ? 'active' : ''}" aria-pressed="${active}">${label}${active ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</button>`;
+  }).join('')}<span></span>`;
+}
+
+export function renderUserDetailSkillSections({ hotCards, otherCards, hotCount, otherCount, emptyMessage = '記録がありません' }) {
   return `
+    <div class="skill-jump" role="group" aria-label="表示する枠">
+      <button type="button" class="active" data-skill-jump="hot">HOT <small>${hotCount}曲</small></button>
+      <button type="button" data-skill-jump="other">OTHER <small>${otherCount}曲</small></button>
+    </div>
     <div class="sk-section skill-hot-section"><h2>HOT Top25</h2><div class="list-container">
       ${hotCards || `<div class="empty-state">${emptyMessage}</div>`}
     </div></div>

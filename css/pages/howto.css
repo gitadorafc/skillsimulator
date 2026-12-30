@@ -181,16 +181,17 @@ body.light-mode .howto-body section ul {
   color: #334155;
 }
 
-body.admin-new-ui .admin-workspace-actions > :is(button, .menu-context-help) {
+/* 各画面の右上のボタン。「戻る」はどの画面でも同じ位置・大きさ・言葉にする。 */
+body.admin-new-ui :is(.admin-workspace-actions > button, .screen-close.screen-close) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex: none !important;
   width: auto !important;
-  min-width: 52px !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
+  min-width: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   margin: 0 !important;
   padding: 0 11px !important;
   border: 1px solid #64748b !important;
@@ -199,8 +200,8 @@ body.admin-new-ui .admin-workspace-actions > :is(button, .menu-context-help) {
   color: #e2e8f0 !important;
   -webkit-text-fill-color: #e2e8f0 !important;
   font-family: inherit !important;
-  font-size: 12px !important;
-  font-weight: 900 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   white-space: nowrap !important;
   box-shadow: none !important;
@@ -208,7 +209,7 @@ body.admin-new-ui .admin-workspace-actions > :is(button, .menu-context-help) {
   cursor: pointer;
 }
 
-body.admin-new-ui.light-mode .admin-workspace-actions > :is(button, .menu-context-help) {
+body.admin-new-ui.light-mode :is(.admin-workspace-actions > button, .screen-close.screen-close) {
   background: #f8fafc !important;
   color: #1e293b !important;
   -webkit-text-fill-color: #1e293b !important;

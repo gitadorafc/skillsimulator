@@ -3,8 +3,8 @@
     <div class="admin-board-sheet-head">
       <strong>スレッド詳細</strong>
       <div class="admin-board-sheet-head-actions">
-        <button id="btnAdminBoardThreadBottom" type="button">下へ</button>
-        <button id="btnAdminBoardThreadClose" type="button">閉じる</button>
+        <button id="btnAdminBoardThreadBottom" type="button" class="screen-close">下へ</button>
+        <button id="btnAdminBoardThreadClose" type="button" class="screen-close">戻る</button>
       </div>
     </div>
     <div id="adminBoardThreadBody" class="admin-board-thread-body"></div>
@@ -15,9 +15,10 @@
   <div class="admin-form-sheet admin-board-editor-sheet" role="dialog" aria-modal="true" aria-labelledby="adminBoardEditorTitle">
     <div class="admin-board-sheet-head">
       <strong id="adminBoardEditorTitle">新規スレッド</strong>
-      <button id="btnAdminBoardEditorClose" type="button">閉じる</button>
+      <button id="btnAdminBoardEditorClose" type="button" class="screen-close">戻る</button>
     </div>
     <div class="admin-board-editor-body">
+      <p class="board-main-rule-note">メールアドレス・電話番号・本名などの個人情報、誹謗中傷、公序良俗に反する内容、別サイト・サービスなど全ての勧誘行為は禁止です。管理者判断で削除・投稿禁止の対象になります。</p>
       <label for="adminBoardTitle">タイトル</label>
       <input id="adminBoardTitle" type="text" maxlength="30" placeholder="タイトル（30文字まで）">
       <label for="adminBoardBody">本文</label>
@@ -44,7 +45,7 @@
         <button id="btnAdminBoardImagePrev" class="admin-board-image-nav prev" type="button" aria-label="前の画像">‹</button>
         <button id="btnAdminBoardImageNext" class="admin-board-image-nav next" type="button" aria-label="次の画像">›</button>
         <button id="btnAdminBoardImageJump" type="button">1.の投稿へ</button>
-        <button id="btnAdminBoardImageViewerClose" type="button">閉じる</button>
+        <button id="btnAdminBoardImageViewerClose" type="button" class="screen-close">戻る</button>
       </div>
     </div>
     <div id="adminBoardImageViewerStage" class="admin-board-image-viewer-stage">
@@ -57,7 +58,7 @@
   <div class="admin-form-sheet admin-board-report-sheet" role="dialog" aria-modal="true" aria-label="投稿を通報">
     <div class="admin-board-sheet-head">
       <strong>投稿を通報</strong>
-      <button id="btnAdminBoardReportClose" type="button">閉じる</button>
+      <button id="btnAdminBoardReportClose" type="button" class="screen-close">戻る</button>
     </div>
     <div class="admin-board-report-body">
       <label for="adminBoardReportReason">理由</label>

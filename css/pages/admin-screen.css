@@ -1,11 +1,5 @@
 /* 管理画面（最初から読み込む分）。 */
 
-.form-grid-two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
 .admin-modal {
   position: fixed;
   inset: 0;
@@ -372,10 +366,6 @@
   color: #111827;
   font-size: 13px;
   font-weight: 800;
-}
-
-.mdl-sheet .form-grid-two {
-  gap: 10px !important;
 }
 
 #adminMasterTable {

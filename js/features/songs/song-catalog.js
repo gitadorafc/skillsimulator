@@ -42,9 +42,15 @@ function favoriteListName(slot) {
   return songFavoriteState.names[slot] || `お気に入りリスト${slot}`;
 }
 
-function refreshFavoriteMenuNames() {
-  document.querySelectorAll('[data-menu-favorite-slot]').forEach(button => {
-    button.firstChild.textContent = `${favoriteListName(Number(button.dataset.menuFavoriteSlot))} `;
+// お気に入りは1つの画面にまとめ、上の3つのボタンでリストを切り替える。
+let lastFavoriteSlot = 1;
+
+function renderFavoriteTabs() {
+  document.querySelectorAll('[data-favorite-tab]').forEach(button => {
+    const slot = Number(button.dataset.favoriteTab);
+    button.textContent = favoriteListName(slot).replace(/^お気に入り(?=リスト\d$)/, '');
+    button.classList.toggle('active', slot === songCatalogState.favoriteSlot);
+    button.setAttribute('aria-pressed', String(slot === songCatalogState.favoriteSlot));
   });
 }
 
@@ -74,7 +80,7 @@ export async function loadSongFavorites(versionId = activeVersionId) {
   songFavoriteState.names = Object.fromEntries((lists.data || []).map(row => [row.slot, row.name]));
   songFavoriteState.titles = [null, new Set(), new Set(), new Set()];
   for (const row of songs.data || []) songFavoriteState.titles[row.slot]?.add(row.song_title);
-  refreshFavoriteMenuNames();
+  renderFavoriteTabs();
 }
 
 function refreshFavoriteButtons(row) {
@@ -271,7 +277,10 @@ async function openSongCatalog(favoriteSlot = 0) {
     $('songCatalogMaxLevel').value = '';
     $('songCatalogRange').classList.add('hidden');
   }
-  $('songCatalogTitle').textContent = favoriteSlot ? favoriteListName(favoriteSlot) : '曲データ一覧';
+  if (favoriteSlot) lastFavoriteSlot = favoriteSlot;
+  $('songCatalogTitle').textContent = favoriteSlot ? 'お気に入り' : '曲データ一覧';
+  $('songCatalogFavoriteTabs').classList.toggle('hidden', !favoriteSlot);
+  renderFavoriteTabs();
   $('songCatalogFavoriteName').classList.toggle('hidden', !favoriteSlot);
   $('btnShowSongCatalog').classList.toggle('hidden', !!favoriteSlot);
   $('songCatalogFavoriteNameInput').value = favoriteSlot ? favoriteListName(favoriteSlot) : '';
@@ -294,7 +303,6 @@ async function openSongCatalog(favoriteSlot = 0) {
         $('songCatalogMask').style.display !== 'flex') return;
     if (songCatalogState.rows.length) document.querySelectorAll('.song-catalog-row').forEach(refreshFavoriteButtons);
     if (favoriteSlot && songCatalogState.favoriteSlot === favoriteSlot && $('songCatalogMask').style.display === 'flex') {
-      $('songCatalogTitle').textContent = favoriteListName(favoriteSlot);
       $('songCatalogFavoriteNameInput').value = favoriteListName(favoriteSlot);
       if (!canReuseRows) await showSongCatalog();
     } else if (!favoriteSlot && !canReuseRows) {
@@ -372,9 +380,8 @@ async function saveCatalogFavoriteName() {
     if (error) throw error;
     if (userId !== currentUserId || versionId !== activeVersionId || slot !== songCatalogState.favoriteSlot) return;
     songFavoriteState.names[slot] = name;
-    $('songCatalogTitle').textContent = name;
     $('songCatalogStatus').textContent = 'リスト名を保存しました。';
-    refreshFavoriteMenuNames();
+    renderFavoriteTabs();
     document.querySelectorAll('.song-catalog-row').forEach(refreshFavoriteButtons);
   } catch (error) {
     $('songCatalogStatus').textContent = `リスト名を保存できませんでした：${error?.message || '不明なエラー'}`;
@@ -399,8 +406,10 @@ async function openCatalogScore(title, part) {
 
 export function bindSongCatalogEvents() {
   $('btnMenuSongCatalog').addEventListener('click', () => openSongCatalog());
-  document.querySelectorAll('[data-menu-favorite-slot]').forEach(button => {
-    button.addEventListener('click', () => openSongCatalog(Number(button.dataset.menuFavoriteSlot)));
+  $('btnMenuSongFavorites').addEventListener('click', () => openSongCatalog(lastFavoriteSlot));
+  $('songCatalogFavoriteTabs').addEventListener('click', event => {
+    const slot = Number(event.target.closest('[data-favorite-tab]')?.dataset.favoriteTab);
+    if (slot && slot !== songCatalogState.favoriteSlot) openSongCatalog(slot);
   });
   $('btnSaveSongCatalogFavoriteName').addEventListener('click', saveCatalogFavoriteName);
   $('songCatalogList').addEventListener('click', event => {

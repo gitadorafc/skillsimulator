@@ -113,6 +113,11 @@
       <div><strong id="songCatalogTitle">曲データ一覧</strong><div id="songCatalogVersion" class="song-catalog-version"></div></div>
       <button id="btnCloseSongCatalog" type="button">戻る</button>
     </div>
+    <div id="songCatalogFavoriteTabs" class="song-catalog-favorite-tabs hidden" role="group" aria-label="お気に入りリストの切り替え">
+      <button type="button" data-favorite-tab="1">リスト1</button>
+      <button type="button" data-favorite-tab="2">リスト2</button>
+      <button type="button" data-favorite-tab="3">リスト3</button>
+    </div>
     <div id="songCatalogFavoriteName" class="song-catalog-favorite-name hidden">
       <input id="songCatalogFavoriteNameInput" type="text" maxlength="24" aria-label="お気に入りリストの名前" placeholder="リスト名（24文字まで）">
       <button id="btnSaveSongCatalogFavoriteName" type="button">名前を保存</button>
@@ -250,8 +255,7 @@
         <input id="settingXPublic" type="checkbox">
       </label>
 
-      <div id="featureSettingsStatus" class="feature-settings-status"></div>
-      <button id="btnSaveFeatureSettings" type="button" class="btn-submit feature-settings-save">保存する</button>
+      <div id="featureSettingsStatus" class="feature-settings-status" role="status" aria-live="polite"></div>
     </div>
   </div>
 </div>
@@ -341,21 +345,22 @@
       <section id="howto-instrument">
         <b>GF / DMを切り替える</b>
         <p>画面上部のGF / DMボタンで表示するスキルを切り替えます。</p>
+        <p>スマホの「戻る」操作では、開いている画面が1つずつ閉じます。</p>
       </section>
       <section id="howto-sync">
         <b>スキル対象を同期する</b>
-        <p>MENU →「公式サイト同期」の手順に従い、公式ページで同期用ブックマークを実行します。GF / DMの同期対象を選び、スキル対象のみ・全曲（最高難易度のみ）・全曲（全パート）・GF / DM別の難易度幅指定から同期方法を選択できます。</p>
+        <p>メニュー →「公式サイト同期」の手順に従い、公式ページで同期用ブックマークを実行します。GF / DMの同期対象を選び、スキル対象のみ・全曲（最高難易度のみ）・全曲（全パート）・GF / DM別の難易度幅指定から同期方法を選択できます。</p>
         <p>FCマークやオプションは手動で登録します。</p>
       </section>
       <section id="howto-scores">
         <b>スコアを登録する</b>
-        <p>スキル対象外の曲は「登録」タブの「＋登録」から登録できます。曲名は直接入力するほか、「頭文字」と「曲名」のプルダウンから選択できます。</p>
+        <p>スキル対象外の曲は「登録」タブの「＋」から登録できます。曲名の一部を入力して候補から選ぶほか、「頭文字の一覧から選ぶ」でも選択できます。</p>
         <p>同期がうまくいかない場合も、手動で登録できます。登録曲をタップすると内容を編集できます。</p>
       </section>
       <section id="howto-rivals">
         <b>ライバルを登録する</b>
-        <p>ユーザーリストからGF / DMそれぞれ最大10人まで登録と解除ができます。</p>
-        <p>「ライバル管理」では登録しているライバルが一覧で確認できます。</p>
+        <p>「ユーザー」タブの☆を押すと、GF / DMそれぞれ最大10人まで登録と解除ができます。</p>
+        <p>メニューの「ライバル」では登録しているライバルが一覧で確認できます。</p>
       </section>
       <section id="howto-score-detail">
         <b>登録曲詳細を見る</b>
@@ -364,11 +369,11 @@
       </section>
       <section id="howto-ranking">
         <b>スキル対象ランキングを見る</b>
-        <p>MENU →「スキル対象ランキング」から、指定したスキルの幅でスキル対象に入っている割合、平均スキル値、自分のスキルとの比較が確認できます。</p>
+        <p>メニュー →「スキル対象ランキング」から、指定したスキルの幅でスキル対象に入っている割合、平均スキル値、自分のスキルとの比較が確認できます。</p>
       </section>
       <section id="howto-share">
         <b>現在のスキル対象を共有・保存する</b>
-        <p>MENU →「現在のスキル対象を共有・保存」からGF / DM / 両方を選び、画像の共有、履歴への保存、保存して共有ができます。</p>
+        <p>メニュー →「共有・保存」からGF / DM / 両方を選び、画像の共有、履歴への保存、保存して共有ができます。</p>
       </section>
       <section id="howto-history">
         <b>保存履歴と比較する</b>
@@ -376,24 +381,24 @@
       </section>
       <section id="howto-tags">
         <b>タグで登録曲を整理する</b>
-        <p>MENU →「タグ設定」で自分用のタグを最大10個作成できます。登録曲の編集画面で曲ごとに複数のタグを付けられます。</p>
+        <p>メニュー →「タグ設定」で自分用のタグを最大10個作成できます。登録曲の編集画面で曲ごとに複数のタグを付けられます。</p>
         <p>「登録」タブのタグフィルタで絞り込めます。</p>
       </section>
       <section id="howto-catalog">
         <b>曲データ一覧を見る</b>
-        <p>MENU →「曲データ一覧」で曲名順、GF難易度順、DM難易度順を選び、フィルタで「すべて／HOT／OTHER」を指定して「一覧を表示」を押します。</p>
+        <p>メニュー →「曲データ一覧」で曲名順、GF難易度順、DM難易度順を選び、フィルタで「すべて／HOT／OTHER」を指定して「一覧を表示」を押します。</p>
         <p>難易度順では下限・上限も指定できます。曲をタップすると全パートの難易度が見られ、難易度の数値をタップするとその曲・パートのスコアを登録・編集できます。</p>
       </section>
       <section id="howto-favorites">
         <b>お気に入りリストを使う</b>
         <p>「曲データ一覧」で曲を開き、難易度表の左上にある1・2・3をタップすると、対応するお気に入りリストに追加できます。</p>
-        <p>選択済みのボタンをもう一度タップすると解除できます。曲は複数のリストに入れられます。MENU →「お気に入りリスト1～3」から各リストを開けます。</p>
+        <p>選択済みのボタンをもう一度タップすると解除できます。曲は複数のリストに入れられます。メニュー →「お気に入り」を開き、上の3つのボタンでリストを切り替えます。</p>
         <p>リスト名は上部の入力欄で変更して「名前を保存」を押します。曲名順は昇順、難易度順は降順が初期設定です。</p>
         <p>並び順・難易度の下限と上限を変えると自動で絞り込まれ、難易度をタップすれば登録・編集できます。</p>
       </section>
       <section id="howto-official">
         <b>公式スキルランキングを見る</b>
-        <p>MENU →「公式スキルランキング」で、表示中のバージョンのGF / DMランキングを確認できます。100位ごとにページを切り替えられます。</p>
+        <p>メニュー →「公式ランキング」で、表示中のバージョンのGF / DMランキングを確認できます。100位ごとにページを切り替えられます。</p>
         <p>「最終更新」にデータの更新日時が表示されます。</p>
       </section>
       <section id="howto-board">
@@ -410,7 +415,7 @@
       </section>
       <section id="howto-settings">
         <b>機能設定を変更する</b>
-        <p>MENU →「機能設定」でライトモード、曲一覧の横並び表示、文字サイズ、GFのデフォルトオプション、登録曲やX IDの公開設定を変更して「保存する」を押します。</p>
+        <p>メニュー →「機能設定」でライトモード、曲一覧の横並び表示、GFのデフォルトオプション、登録曲やX IDの公開設定を変更できます。変更はすぐに保存されます。</p>
       </section>
       <section id="howto-accounts">
         <b>ユーザーを切り替える</b>
@@ -418,16 +423,16 @@
       </section>
       <section id="howto-feedback">
         <b>要望・不具合を報告する</b>
-        <p>MENU →「要望・不具合報告」で種類を選び、内容を入力して送信できます。過去の報告もこの画面で確認できます。</p>
+        <p>メニュー →「要望・不具合」で種類を選び、内容を入力して送信できます。過去の報告もこの画面で確認できます。</p>
       </section>
       <section id="howto-tutorial">
         <b>チュートリアルを見る</b>
-        <p>新規登録後の初回ログイン時に、GF / DM切り替え、スキル対象、登録、ユーザーリスト、公式サイト同期に加えて、機能設定・マイページ・ゲームバージョン切り替えなどの基本操作を順番に案内します。</p>
-        <p>途中でスキップしても、MENU →「チュートリアルをもう一度見る」から何度でも再表示できます。</p>
+        <p>新規登録後の初回ログイン時に、GF / DM切り替え、スキル対象、登録、ユーザー、公式サイト同期に加えて、機能設定・マイページ・ゲームバージョン切り替えなどの基本操作を順番に案内します。</p>
+        <p>途中でスキップしても、メニュー →「チュートリアル」から何度でも再表示できます。</p>
       </section>
       <section id="howto-support">
         <b>運営を支援する</b>
-        <p>MENU →「運営を支援する」から任意で支援できます。支援の有無で利用できる機能は変わりません。</p>
+        <p>メニュー →「運営を支援」から任意で支援できます。支援の有無で利用できる機能は変わりません。</p>
       </section>
     </div>
   </div>
@@ -565,7 +570,6 @@
 <div id="userDetailPage" class="user-detail-page ui-scroll-frame">
   <div class="user-detail-sticky ui-scroll-header">
     <div class="user-detail-header">
-      <button id="btnCloseUserDetail" type="button" class="user-detail-back">← 戻る</button>
       <div class="instrument-switch user-detail-instrument-switch" aria-label="ユーザー詳細のゲーム切替">
         <button type="button" class="instrument-btn active" data-instrument="GF" aria-label="GuitarFreaksに切替">GF</button>
         <button type="button" class="instrument-btn" data-instrument="DM" aria-label="DrumManiaに切替">DM</button>
@@ -573,6 +577,7 @@
       <div id="userDetailName" class="user-detail-name"></div>
       <a id="userDetailXLink" class="user-detail-x-link hidden" href="#" target="_blank" rel="noopener noreferrer" aria-label="Xアカウントを開く">X</a>
       <button id="btnUserDetailBoardBan" type="button" class="user-detail-board-ban hidden">掲示板投稿禁止</button>
+      <button id="btnCloseUserDetail" type="button" class="screen-close">戻る</button>
     </div>
     <div class="user-detail-summary">
       <div><span>TOTAL</span><strong id="userDetailTotal">0.00</strong></div>
@@ -595,7 +600,7 @@
         <div class="rate-compare-label">登録曲詳細</div>
         <div id="rateCompareTitle" class="rate-compare-title"></div>
       </div>
-      <button id="btnCloseRateCompare" type="button">×</button>
+      <button id="btnCloseRateCompare" type="button" class="screen-close">戻る</button>
     </div>
     <div id="ratePersonalBest" class="rate-personal-best hidden"></div>
     <div id="rateOptionSummary" class="rate-option-summary"></div>
@@ -632,7 +637,7 @@
       <button id="btnRegistrationNoticePublic" type="button" class="registration-notice-primary">公開する</button>
       <button id="btnRegistrationNoticePrivate" type="button" class="registration-notice-secondary">非公開のまま</button>
     </div>
-    <p class="registration-notice-footnote">あとからMENU → 機能設定で変更できます。</p>
+    <p class="registration-notice-footnote">あとからメニュー → 機能設定で変更できます。</p>
     <div id="registrationNoticeStatus" class="registration-notice-status" role="status" aria-live="polite"></div>
   </div>
 </div>

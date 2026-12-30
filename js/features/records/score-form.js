@@ -1,4 +1,5 @@
 // スコアの登録・編集画面。
+import '../../utils/choice-buttons.js';
 import { $, hide, show } from '../../utils/dom.js';
 import { GF_OPTIONS } from '../../utils/song-constants.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
@@ -11,17 +12,16 @@ import { currentUserId } from '../../core/session.js';
 import { appState } from '../../core/state.js';
 import { render } from '../../core/tabs.js';
 import {
-  activeInstrument, activeVersionId, instrumentPartOptionsHtml, instrumentParts,
+  activeInstrument, activeVersionId, instrumentParts,
   updateDmBassMirrorFieldVisibility
 } from '../../core/version-and-instrument.js';
 import { isAdminConfirmedSongPartChange } from '../../admin-menu-behavior.js';
-import { prepareAdminScoreEditor } from '../../admin-score-editor.js';
 import { savePrivateScoreComment } from '../../score-comments.js';
 import { setMyScoreTags } from '../../score-tags.js';
 import { calcSkill, deleteScore, formatLevel, formatRate, formatSkill, saveScore } from '../../scores.js';
 import { getSongByTitleAndPart, requestSongMaster } from '../../songs.js';
 import { supabase } from '../../supabase.js';
-import { prepareAdminSongPicker } from '../admin/song-picker.js';
+import { setSongPickerOpen } from '../admin/song-picker.js';
 import { loadScores } from './record-list.js';
 import { songSuggestTimer, suggestSongs } from './song-suggest.js';
 import { refreshScoreTagChoices, scoreTagMap } from './tags.js';
@@ -93,6 +93,11 @@ async function applyPreviousScoreSettings(title, part) {
   }
 }
 
+// コメントやタグが付いている曲では、折りたたみを開いて見えるようにする。
+function openNoteDetailsIfFilled() {
+  $('scoreNoteDetails').open = Boolean($('formPrivateComment').value.trim());
+}
+
 export function openScoreModal(score = null, skipInitialFocus = false) {
   appState.previousScoreSettingsRequestSeq++;
   appState.editingScoreId = score?.score_id || null;
@@ -107,9 +112,10 @@ export function openScoreModal(score = null, skipInitialFocus = false) {
 
   $('domModalTitle').textContent = score ? '登録情報の編集' : 'スコア登録';
   $('formTitle').value = score?.title || '';
-  $('partSelect').innerHTML = instrumentPartOptionsHtml();
+  $('partSelect').setInstrument(activeInstrument);
   $('partSelect').value = score?.part || instrumentParts()[0];
   $('formLevel').value = score ? formatLevel(score.level) : '';
+  $('formLevel').readOnly = !score || Boolean(score.song_id);
   $('formRate').value = score ? formatRate(score.achievement_rate) : '';
   $('formFc').value = score?.fc === 'FC' ? 'FC' : '';
   $('formOption').value = activeInstrument === 'DM'
@@ -130,13 +136,11 @@ export function openScoreModal(score = null, skipInitialFocus = false) {
   refreshScoreTagChoices(score?.score_id || null);
 
   $('songSuggestions').innerHTML = '';
-  if ($('adminSongInitialFilter')) $('adminSongInitialFilter').value = '';
-  if ($('adminSongCandidate')) $('adminSongCandidate').value = '';
-  $('btnSubmitForm').textContent = '保存';
+  setSongPickerOpen(false);
+  $('btnSubmitForm').textContent = '保存する';
   $('editDeleteArea').classList.toggle('hidden', !score);
   hide('masterRequestArea');
   hide('levelCorrectionArea');
-  hide('levelCorrectionForm');
   $('correctionLevel').value = '';
   if (appState.selectedSong) show('levelCorrectionArea');
 
@@ -149,10 +153,9 @@ export function openScoreModal(score = null, skipInitialFocus = false) {
     pinBodyAt(scoreModalScrollY);
   }
 
-  prepareAdminScoreEditor(score);
+  $('levelCorrectionArea').open = false;
+  openNoteDetailsIfFilled();
   $('domModal').style.display = 'flex';
-
-  prepareAdminSongPicker().catch(console.error);
 
   if (!score && !skipInitialFocus) {
     requestAnimationFrame(() => $('formTitle').focus({ preventScroll: true }));
@@ -239,7 +242,6 @@ export async function refreshSelectedPart() {
   $('formLevel').readOnly = true;
   hide('masterRequestArea');
   hide('levelCorrectionArea');
-  hide('levelCorrectionForm');
   $('correctionLevel').value = '';
 
   if (!title || !part) {
@@ -253,7 +255,7 @@ export async function refreshSelectedPart() {
       appState.selectedSong = song;
       $('formLevel').value = formatLevel(song.level);
       $('formLevel').readOnly = true;
-      $('btnSubmitForm').textContent = '保存';
+      $('btnSubmitForm').textContent = '保存する';
       hide('masterRequestArea');
       show('levelCorrectionArea');
 
@@ -279,6 +281,7 @@ export async function refreshSelectedPart() {
           $('formSkill').textContent = formatSkill(existingScore.skill);
           $('editDeleteArea').classList.remove('hidden');
           refreshScoreTagChoices(existingScore.score_id);
+          openNoteDetailsIfFilled();
         }
       }
     } else {
@@ -298,11 +301,11 @@ export async function refreshSelectedPart() {
 function setMissingMasterState() {
   appState.selectedSong = null;
   $('formLevel').readOnly = false;
-  $('formLevel').placeholder = '登録依頼する難易度';
+  $('formLevel').placeholder = '例 8.50';
+  $('songSuggestions').innerHTML = '';
   $('btnSubmitForm').textContent = '登録依頼して保存';
   show('masterRequestArea');
   hide('levelCorrectionArea');
-  hide('levelCorrectionForm');
   updateSkillPreview();
 }
 
@@ -335,6 +338,8 @@ async function submitScore() {
 
   // マスター未登録なら、申請とスコア保存を同時に行う
   if (!songId) {
+    // 候補を選ばずに保存したときも、難易度の入力欄と説明を表示する。
+    setMissingMasterState();
     const level = $('formLevel').value;
     if (!level) throw new Error('登録依頼する難易度を入力してください。');
 
@@ -437,11 +442,11 @@ export function bindScoreFormEvents() {
       // モーダルがまだ開いている場合だけ元の表示へ戻す
       if ($('domModal').style.display !== 'none') {
         if (appState.selectedSong) {
-          button.textContent = '保存';
+          button.textContent = '保存する';
         } else {
           button.textContent = originalText.includes('登録依頼')
             ? '登録依頼して保存'
-            : '保存';
+            : '保存する';
         }
       }
     }

@@ -60,16 +60,6 @@
   white-space: nowrap;
 }
 
-.rate-compare-head button {
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 7px;
-  background: #1e293b;
-  color: #fff;
-  font-size: 20px;
-}
-
 /* 実際の「ユーザー / 達成率 / SKILL」行を固定 */
 /* stickyを使わず、ヘッダー自体をスクロール要素の外に置く。
    これでiPhone Safariでもユーザー行が項目行を貫通しない。 */

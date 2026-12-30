@@ -101,22 +101,13 @@ function toggleAdminDesktopMenu() {
     desktopMenuTree.appendChild(details);
     return details;
   });
-  let current = groups[0];
-  const sectionIndex = label => {
-    const s = label.replace(/\s/g,'');
-    if (/アカウント|設定/.test(s)) return 0;
-    if (/スキル|ランキング|ライバル/.test(s)) return 1;
-    if (/曲|楽曲|お気に入り|データ/.test(s)) return 2;
-    if (/ヘルプ|運営|サポート|使い方/.test(s)) return 3;
-    return -1;
-  };
   const addButton = original => {
     if (!original || original.classList.contains('hidden')) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'admin-menu-tree-item';
-    button.textContent = original.textContent.replace(/\s*›\s*$/, '').trim();
-    const target = original.id || original.dataset.menuFavoriteSlot || button.textContent;
+    button.textContent = original.querySelector('strong').textContent;
+    const target = original.id;
     button.dataset.adminMenuTarget = target;
     if (adminDesktopWorkspaceSelection === target) {
       button.classList.add('is-selected');
@@ -136,23 +127,9 @@ function toggleAdminDesktopMenu() {
       }
       if (!sameOpen) original.click();
     });
-    current.appendChild(button);
+    groups[Number(original.dataset.desktopGroup)].appendChild(button);
   };
-  if (source) for (const element of source.children) {
-    if (element.classList.contains('app-menu-group-label')) {
-      const index = sectionIndex(element.textContent.trim());
-      if (index >= 0) current = groups[index];
-    } else if (element.classList.contains('app-menu-item')) addButton(element);
-    else if (element.id === 'skillSyncMenuSlot' || element.id === 'songCatalogMenuGroup') {
-      if (element.classList.contains('hidden')) continue;
-      for (const child of element.children) {
-        if (child.classList.contains('app-menu-group-label')) {
-          const index = sectionIndex(child.textContent.trim());
-          if (index >= 0) current = groups[index];
-        } else if (child.classList.contains('app-menu-item')) addButton(child);
-      }
-    }
-  }
+  source?.querySelectorAll('.app-menu-item').forEach(addButton);
   const versionArea = document.createElement('div');
   versionArea.className = 'admin-desktop-version-area';
   const versionLabel = document.createElement('label');

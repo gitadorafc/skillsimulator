@@ -627,6 +627,28 @@ body.light-mode .skill-sync-dialog .skill-sync-encoding-note {
   color: #bfdbfe;
 }
 
+.sync-mini-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 6px 6px;
+  padding: 6px;
+  border: 1px solid var(--app-accent);
+  border-radius: 5px;
+  background: #0f172a;
+  font-size: 6.5px;
+}
+
+.sync-mini-suggestion span {
+  color: #94a3b8;
+}
+
+.sync-mini-suggestion strong {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .sync-mini-globe {
   display: inline-flex;
   align-items: center;

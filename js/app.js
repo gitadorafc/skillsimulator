@@ -1,4 +1,5 @@
 // アプリの入口。各機能の動作を登録してから初期化する。機能そのものは core/ と features/ にある。
+import { bindBackNavigationEvents } from './core/back-navigation.js';
 import { bindDialogsEvents, showSiteDialog } from './core/dialogs.js';
 import { finishAppLoading } from './core/loading-screen.js';
 import { bindMenuEvents } from './core/menu.js';
@@ -44,7 +45,7 @@ import { bindOfficialSyncEvents } from './features/sync/official-sync.js';
 import { bindSkillSyncEvents } from './features/sync/skill-sync.js';
 import { bindRateComparisonEvents } from './features/users/rate-comparison.js';
 import { bindRivalsEvents } from './features/users/rivals.js';
-import { bindUserDetailEvents } from './features/users/user-detail.js';
+import { bindUserDetailEvents, userDetailReturnTarget } from './features/users/user-detail.js';
 import { bindUserListEvents } from './features/users/user-list.js';
 
 // 各機能のボタン・入力欄に動作を割り当てる。
@@ -92,6 +93,7 @@ bindSongCatalogEvents();
 bindTutorialEvents();
 bindDialogsEvents();
 bindScrollEvents();
+bindBackNavigationEvents({ userDetailOrigin: () => userDetailReturnTarget });
 bindSkillViewEvents();
 
 applyLightMode();

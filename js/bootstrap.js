@@ -8,8 +8,7 @@ const PARTIAL_URLS = [
   '../partials/dialogs.html',
   '../partials/admin.html',
   '../partials/board.html',
-  '../partials/tutorial.html',
-  '../partials/admin-score-editor.html'
+  '../partials/tutorial.html'
 ];
 
 async function fetchPartial(url) {
