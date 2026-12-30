@@ -26,21 +26,46 @@
 
 <div id="introScreen" class="intro-screen hidden">
   <div class="intro-hero">
-    <div class="intro-logo">GITADORA</div>
-    <h1>Skill Simulator</h1>
-    <p>GITADORA GuitarFreaks / DrumMania<br>スキルの登録・管理・比較・共有ができる<br>非公式スキルシミュレーター</p>
-    <div class="intro-actions">
-      <button id="btnIntroRegister" type="button" class="intro-primary">新規登録</button>
-      <button id="btnIntroLogin" type="button" class="intro-secondary">ログイン</button>
+    <div class="intro-jackets" aria-hidden="true"></div>
+    <div class="intro-lead">
+      <div class="intro-logo">GITADORA Skill Simulator</div>
+      <h1><span>スキル対象50曲を、</span><span>ひと目で。</span></h1>
+      <p>GuitarFreaksとDrumManiaのスキルを、登録して、比べて、共有できる非公式シミュレーターです。</p>
+      <div class="intro-actions">
+        <button id="btnIntroRegister" type="button" class="intro-primary" data-intro-auth="register">新規登録</button>
+        <button id="btnIntroLogin" type="button" class="intro-secondary" data-intro-auth="login">ログイン</button>
+      </div>
+      <p class="intro-free">無料で使えます。メールアドレスの登録はいりません。</p>
     </div>
   </div>
   <div class="intro-features">
-    <div><strong>SYNC</strong><span>e-amusementのスキル対象をまとめて同期</span></div>
-    <div><strong>SKILL</strong><span>スキル対象外も手動で登録可能</span></div>
-    <div><strong>RIVAL</strong><span>ライバル登録・達成率比較・ユーザー検索</span></div>
-    <div><strong>SHARE</strong><span>スキル対象を画像にしてSNSへ共有</span></div>
+    <div class="intro-shot intro-main-shot"><img src="./assets/intro/skill.webp" width="780" height="620" loading="lazy" decoding="async" alt="スキル対象の画面"></div>
+    <section class="intro-feature">
+      <div><h2>公式サイトの記録を、<wbr>まとめて取り込み</h2><p>e-amusementのスキル対象や全曲のスコアを同期できます。手入力での登録もできます。</p></div>
+      <div class="intro-shot"><img src="./assets/intro/columns.webp" width="780" height="800" loading="lazy" decoding="async" alt="スキル対象をHOTとOTHERに並べた画面"></div>
+    </section>
+    <section class="intro-feature">
+      <div><h2>ライバルと、<wbr>曲ごとに勝負</h2><p>同じ曲の達成率とスキルを、ライバルと並べて確認できます。</p></div>
+      <div class="intro-shot"><img src="./assets/intro/rival.webp" width="728" height="556" loading="lazy" decoding="async" alt="1曲の達成率とスキルをライバルと比べた画面"></div>
+    </section>
+    <section class="intro-feature">
+      <div><h2>伸びた曲が、<wbr>画像1枚でわかる</h2><p>前回からの上昇値つきの画像を作って、SNSに共有できます。</p></div>
+      <div class="intro-shot"><img src="./assets/intro/compare.webp" width="1040" height="869" loading="lazy" decoding="async" alt="前回との比較画像"></div>
+    </section>
+    <section class="intro-feature">
+      <div><h2>同じ曲を対象に<wbr>している人を探す</h2><p>曲を選ぶと、その曲がスキル対象に入っているプレイヤーが並びます。</p></div>
+      <div class="intro-shot"><img src="./assets/intro/players.webp" width="724" height="834" loading="lazy" decoding="async" alt="プレイヤー検索の画面"></div>
+    </section>
   </div>
-  <div class="intro-note">GITADORA公式サービスではありません。</div>
+  <div class="intro-end">
+    <h2>自分のスキル対象を<wbr>並べてみる</h2>
+    <div class="intro-actions">
+      <button type="button" class="intro-primary" data-intro-auth="register">新規登録</button>
+      <button type="button" class="intro-secondary" data-intro-auth="login">ログイン</button>
+    </div>
+    <p class="intro-free">無料で使えます。メールアドレスの登録はいりません。</p>
+  </div>
+  <div class="intro-note">画面は見本です。曲名・レベル・ジャケットは実際の曲データ、成績とプレイヤー名は例です。<br>GITADORA公式サービスではありません。</div>
 </div>
 
 <div id="authScreen" class="auth-screen hidden">

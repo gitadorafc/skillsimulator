@@ -14,6 +14,8 @@ export async function showAuth(mode = 'login') {
   currentAuthMode = mode;
   hide('appScreen');
   show('authScreen');
+  // 最初の画面の下のほうから開いても、入力欄の先頭が見えるようにする。
+  window.scrollTo(0, 0);
 
   const isLogin = mode === 'login';
   $('authTitle').textContent = isLogin ? 'ログイン' : '新規登録';
@@ -131,6 +133,7 @@ export function bindAuthScreenEvents() {
 
   $('authSwitch').addEventListener('click', () => { showAuth($('authSwitch').dataset.mode).catch(console.error); });
 
-  $('btnIntroLogin').addEventListener('click', () => { showAuth('login').catch(console.error); });
-  $('btnIntroRegister').addEventListener('click', () => { showAuth('register').catch(console.error); });
+  document.querySelectorAll('[data-intro-auth]').forEach(button => {
+    button.addEventListener('click', () => { showAuth(button.dataset.introAuth).catch(console.error); });
+  });
 }
