@@ -103,6 +103,10 @@ body.light-mode .user-detail-sticky {
   border-color: #94a3b8 !important;
 }
 
+body.light-mode .user-detail-summary {
+  background: #fff !important;
+}
+
 /* 登録タブの検索・フィルタ */
 body.light-mode .search-input,
 body.light-mode .record-filter-row select {

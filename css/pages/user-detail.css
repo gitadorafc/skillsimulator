@@ -144,12 +144,6 @@ body.light-mode .user-detail-x-link {
   border-color: #64748b !important;
 }
 
-.user-detail-instrument-switch .instrument-btn {
-  width: 44px;
-  min-width: 44px;
-  height: 38px;
-}
-
 /* ユーザー詳細もメインタブと同じ面・間隔・枠線にする。 */
 body.light-mode .user-detail-tabs {
   background: var(--app-light-page-bg) !important;

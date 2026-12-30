@@ -3,13 +3,13 @@
    配色を変更するときは原則ここだけ変更する。
 */
 const SKILL_COLOR_TABLE = Object.freeze([
-  // 9500帯は全ユーザー公開。配色は9000帯と同じで、表示側に光点を追加する。
+  // 9500帯は9000帯と同じ配色。表示側で虹を流し、数字の下に金色の線を引いて区別する。
   { min: 9500, rank: 'sparkle-rainbow', type: 'gradient', direction: '90deg',
     stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
   { min: 9000, rank: 'deep-rainbow', type: 'gradient', direction: '90deg',
     stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
   { min: 8500, rank: 'rainbow', type: 'gradient', direction: '90deg',
-    stops: [['#ff8787',0],['#ffad6f',14.2857],['#f0d967',28.5714],['#7bd889',42.8571],['#6fd3d0',57.1429],['#7ca9f5',71.4286],['#aa88eb',85.7143],['#df82d4',100]] },
+    stops: [['#ff6f6f',0],['#ff9d55',14.2857],['#f2d044',28.5714],['#5ed072',42.8571],['#50cac7',57.1429],['#6096f5',71.4286],['#996ee9',85.7143],['#da66cd',100]] },
   { min: 8000, rank: 'gold', type: 'gradient', direction: '180deg',
     stops: [['#d89a00',0],['#ffd83d',58],['#ffffff',100]] },
   { min: 7500, rank: 'silver', type: 'gradient', direction: '180deg',
@@ -41,30 +41,35 @@ const SKILL_COLOR_TABLE = Object.freeze([
 // 帯・枠・共有画像は上の表のまま。単色ランクとグラデーションランクの違いも残す。
 const RAINBOW_TEXT = {
   dark: ['90deg', '#ff5c5c', '#ffb03a 25%', '#f7e64a 42%', '#4be36a 60%', '#45c8ff 80%', '#c08bff'],
-  light: ['90deg', '#b91c1c', '#a14b00 28%', '#13743a 52%', '#1d4fc4 76%', '#8a12a8']
+  light: ['90deg', '#d4001a', '#d04a00 17%', '#a87900 33%', '#008036 50%', '#0061d6 68%', '#6a1ad6 84%', '#b8008f']
 };
+// 9500帯は虹を右へ流し続けるので、端がつながる配色を2周分並べる。
+const flowingRainbow = colors => ['90deg', ...colors, ...colors, colors[0]];
 const SKILL_TEXT_COLORS = Object.freeze({
-  'sparkle-rainbow': RAINBOW_TEXT,
+  'sparkle-rainbow': {
+    dark: flowingRainbow(['#ff5c5c', '#ffb03a', '#f7e64a', '#4be36a', '#45c8ff', '#c08bff']),
+    light: flowingRainbow(['#d4001a', '#d04a00', '#a87900', '#008036', '#0061d6', '#6a1ad6', '#b8008f'])
+  },
   'deep-rainbow': RAINBOW_TEXT,
   rainbow: {
-    dark: ['90deg', '#ffb3b3', '#ffe9a0 35%', '#aef0b8 65%', '#b5d4ff'],
-    light: ['90deg', '#b84545', '#96590f 28%', '#2f7547 52%', '#3a65b0 76%', '#8448a8']
+    dark: ['90deg', '#ff8c8c', '#ffd072 28%', '#8be39a 54%', '#82bfff 78%', '#c4a0ff'],
+    light: ['90deg', '#e04f5b', '#c07300 27%', '#2f8f4e 52%', '#3a7fd6 76%', '#955ed6']
   },
-  gold: { dark: ['180deg', '#ffcb2e', '#ffe88a'], light: ['180deg', '#6b4500', '#946200'] },
-  silver: { dark: ['180deg', '#c3ccd6', '#ffffff'], light: ['180deg', '#374151', '#5b677a'] },
-  bronze: { dark: ['180deg', '#e09258', '#ffd3b3'], light: ['180deg', '#6b3315', '#9a4d28'] },
-  'red-grad': { dark: ['180deg', '#ff6076', '#ffc2cb'], light: ['180deg', '#8f0d18', '#d4213a'] },
-  red: { dark: '#ff5a70', light: '#c1121f' },
-  'purple-grad': { dark: ['180deg', '#e56bff', '#f9d2ff'], light: ['180deg', '#620a7a', '#a726c9'] },
-  purple: { dark: '#e863ff', light: '#8a12a8' },
-  'blue-grad': { dark: ['180deg', '#5fb2ff', '#cfe8ff'], light: ['180deg', '#0b3d80', '#1f6fd0'] },
-  blue: { dark: '#58a9ff', light: '#1259b5' },
-  'green-grad': { dark: ['180deg', '#45e060', '#ccffd4'], light: ['180deg', '#075518', '#0f7d2b'] },
-  green: { dark: '#35d84d', light: '#0b7a24' },
-  'yellow-grad': { dark: ['180deg', '#ffdf3d', '#fff8c9'], light: ['180deg', '#574600', '#806600'] },
-  yellow: { dark: '#ffe600', light: '#756000' },
-  'orange-grad': { dark: ['180deg', '#ff9950', '#ffdcc2'], light: ['180deg', '#803200', '#b84c00'] },
-  orange: { dark: '#ff8a3a', light: '#ad4500' },
+  gold: { dark: ['180deg', '#ffcb2e', '#ffe88a'], light: ['180deg', '#8f5a00', '#bd7c00'] },
+  silver: { dark: ['180deg', '#c3ccd6', '#ffffff'], light: ['180deg', '#4b5563', '#7a8595'] },
+  bronze: { dark: ['180deg', '#e09258', '#ffd3b3'], light: ['180deg', '#8a3f16', '#b8632e'] },
+  'red-grad': { dark: ['180deg', '#ff6076', '#ffc2cb'], light: ['180deg', '#b3001b', '#ee3b52'] },
+  red: { dark: '#ff5a70', light: '#d8132a' },
+  'purple-grad': { dark: ['180deg', '#e56bff', '#f9d2ff'], light: ['180deg', '#86109f', '#c44ae0'] },
+  purple: { dark: '#e863ff', light: '#a31fc7' },
+  'blue-grad': { dark: ['180deg', '#5fb2ff', '#cfe8ff'], light: ['180deg', '#0b4fae', '#2b86ea'] },
+  blue: { dark: '#58a9ff', light: '#0a69dc' },
+  'green-grad': { dark: ['180deg', '#45e060', '#ccffd4'], light: ['180deg', '#067024', '#23a045'] },
+  green: { dark: '#35d84d', light: '#0a8a2c' },
+  'yellow-grad': { dark: ['180deg', '#ffdf3d', '#fff8c9'], light: ['180deg', '#7d6200', '#a88600'] },
+  yellow: { dark: '#ffe600', light: '#967800' },
+  'orange-grad': { dark: ['180deg', '#ff9950', '#ffdcc2'], light: ['180deg', '#b34400', '#e06a14'] },
+  orange: { dark: '#ff8a3a', light: '#d45800' },
   white: { dark: '#ffffff', light: '#1f2937' }
 });
 
@@ -73,7 +78,8 @@ function skillTextRule(selector, paint) {
     return `${selector}{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;` +
       `-webkit-text-fill-color:${paint}!important;color:${paint}!important;filter:none!important;}`;
   }
-  return `${selector}{background:linear-gradient(${paint.join(',')})!important;-webkit-background-clip:text!important;background-clip:text!important;` +
+  // backgroundでまとめて指定すると位置まで固定され、9500帯の虹が流れなくなる。
+  return `${selector}{background-color:transparent!important;background-image:linear-gradient(${paint.join(',')})!important;-webkit-background-clip:text!important;background-clip:text!important;` +
     `-webkit-text-fill-color:transparent!important;color:transparent!important;}`;
 }
 
@@ -117,18 +123,12 @@ function installSkillColorCss() {
     const selector = `.score-rank-${row.rank}`;
     const textRule = skillTextRule(selector, dark) + skillTextRule(`body.light-mode ${selector}`, light);
 
-    // 9500帯は同じ虹色の上を白い光が横切る。ライトでは文字が消えないよう光を弱める。
+    // 動きが止まっていても見分けられるよう、9500帯だけ数字の下に線を引く。
     const sparkleTextRule = row.rank === 'sparkle-rainbow'
-      ? [[selector, dark, 1], [`body.light-mode ${selector}`, light, .3]].map(([target, paint, shine]) => `${target}{` +
-        `background-image:linear-gradient(${paint.join(',')}),linear-gradient(110deg,transparent 30%,rgba(255,255,255,${shine * .15}) 41%,rgba(255,255,255,${shine}) 49%,rgba(255,255,255,${shine * .22}) 57%,transparent 69%)!important;` +
-        `background-size:100% 100%,260% 100%!important;` +
-        `background-position:0 0,180% 0;` +
-        `background-repeat:no-repeat!important;` +
-        `background-blend-mode:screen!important;` +
-        `-webkit-background-clip:text!important;background-clip:text!important;` +
-        `-webkit-text-fill-color:transparent!important;color:transparent!important;` +
-        `filter:drop-shadow(0 0 .45px rgba(255,255,255,.32)) drop-shadow(0 0 1.2px rgba(236,72,153,.24));` +
-        `animation:skill-sparkle-text-sweep var(--skill-sparkle-cycle,1.6s) linear infinite,skill-sparkle-text-glow var(--skill-sparkle-cycle,1.6s) ease-in-out infinite!important;}`).join('')
+      ? `${selector},body.light-mode ${selector}{background-size:200% 100%!important;` +
+        `text-decoration:underline 2px #ffd84d!important;text-underline-offset:3px!important;text-decoration-skip-ink:none!important;` +
+        `animation:skill-sparkle-text-flow calc(var(--skill-sparkle-cycle,1.6s) * 2) linear infinite,skill-sparkle-text-glow var(--skill-sparkle-cycle,1.6s) ease-in-out infinite!important;}` +
+        `body.light-mode ${selector}{text-decoration-color:#c2740a!important;}`
       : '';
 
     // 曲別Skillは数字を白で固定し、左右の帯だけをスキルカラーにする。
@@ -168,24 +168,16 @@ function installSkillColorCss() {
       `border-left:0!important;border-right:0!important;` +
       `box-sizing:border-box!important;}`;
 
+    // 曲別スキル190.00以上は、左右の帯に加えて上下にも虹の線を引き、四辺を囲む。
+    const topPaint = row.type === 'solid' ? '' : `linear-gradient(90deg, ${row.stops.map(([color,pos]) => `${color} ${pos}%`).join(', ')})`;
     const sparkleBandRule = row.rank === 'sparkle-rainbow'
-      ? `.skill-box-sparkle-rainbow{` +
-        `background-image:${sidePaint},${sidePaint}!important;` +
-        `background-position:left top,right top!important;` +
-        `background-size:5px 100%,5px 100%!important;` +
-        `background-repeat:no-repeat,no-repeat!important;` +
-        `box-shadow:none!important;` +
-        `filter:none!important;` +
-        `animation:none!important;}` +
-        `body.light-mode .skill-box-sparkle-rainbow{` +
-        `background-image:${sidePaint},${sidePaint}!important;` +
-        `background-position:left top,right top!important;` +
-        `background-size:5px 100%,5px 100%!important;` +
-        `background-repeat:no-repeat,no-repeat!important;` +
-        `background-color:#f3f4f6!important;` +
-        `filter:none!important;opacity:1!important;` +
-        `box-shadow:none!important;` +
-        `animation:none!important;}`
+      ? `.skill-box-sparkle-rainbow,body.light-mode .skill-box-sparkle-rainbow{` +
+        `background-image:${sidePaint},${sidePaint},${topPaint},${topPaint}!important;` +
+        `background-position:left top,right top,left top,left bottom!important;` +
+        `background-size:5px 100%,5px 100%,100% 2px,100% 2px!important;` +
+        `background-repeat:no-repeat!important;` +
+        `border-top:0!important;border-bottom:0!important;` +
+        `box-shadow:none!important;filter:none!important;animation:none!important;}`
       : '';
 
     return textRule + sparkleTextRule + songBoxRule + sparkleBandRule;

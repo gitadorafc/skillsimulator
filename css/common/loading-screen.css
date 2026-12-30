@@ -40,59 +40,224 @@
   color: #f8fafc;
 }
 
+/* 背景は、起動後に開くスキル対象の画面と同じ並び・同じ色の下絵。
+   画面の並びを変えたときは、ここも合わせる。 */
 .app-loading-backdrop {
+  --bd-line: #334155;
+  --bd-head: #0f172a;
+  --bd-card: #131c2f;
+  --bd-button: #1f2937;
+  --bd-text: #64748b;
+  --bd-edit: #0b3558;
+  --bd-hot: #7f1d1d;
   position: absolute;
   inset: 0;
-  padding: 22px 16px;
-  opacity: .22;
+  opacity: .75;
   filter: blur(3px);
 }
 
-.app-loading-top-pills {
-  display: flex;
-  gap: 9px;
+body.light-mode .app-loading-backdrop {
+  --bd-line: #a9b5c5;
+  --bd-head: #e5e7eb;
+  --bd-card: #f8fafc;
+  --bd-button: #fff;
+  --bd-text: #94a3b8;
+  --bd-edit: #fff;
+  --bd-hot: #c93434;
+  opacity: .6;
 }
 
-.app-loading-top-pills i {
+.app-loading-backdrop :is(i, b, u) {
   display: block;
-  width: 64px;
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+
+.app-loading-side {
+  display: none;
+}
+
+.app-loading-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--bd-line);
+  background: var(--bd-head);
+}
+
+.app-loading-header i {
+  width: 84px;
   height: 34px;
-  border-radius: 10px;
-  background: #e8336a;
+  border: 1px solid var(--bd-line);
+  background: linear-gradient(90deg,#d92b5e 50%,var(--bd-button) 50%);
 }
 
-.app-loading-top-pills i + i {
-  background: #3caa2a;
+.app-loading-header b {
+  width: 140px;
+  height: 12px;
+  margin-right: auto;
+  background: var(--bd-text);
 }
 
-.app-loading-stat-row {
+.app-loading-header u {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--bd-line);
+  background: var(--bd-button);
+}
+
+.app-loading-stats {
   display: grid;
   grid-template-columns: repeat(3,1fr);
-  gap: 9px;
-  margin-top: 18px;
+  border-bottom: 1px solid var(--bd-line);
+  background: var(--bd-head);
 }
 
-.app-loading-stat-row i {
-  display: block;
-  height: 62px;
-  border: 1px solid #475569;
-  border-radius: 8px;
-  background: #172033;
+body.light-mode .app-loading-stats {
+  background: #fff;
 }
 
-.app-loading-card-grid {
+.app-loading-stats div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+  height: 52px;
+}
+
+.app-loading-stats div + div {
+  border-left: 1px solid var(--bd-line);
+}
+
+.app-loading-stats b {
+  width: 38px;
+  height: 8px;
+  background: var(--bd-text);
+}
+
+.app-loading-stats i {
+  width: 74px;
+  height: 14px;
+  background: linear-gradient(90deg,#e0525e,#d99a2b,#3fae62,#3f8fe0,#9a63dc);
+}
+
+.app-loading-tabs {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 6px;
+  padding: 6px 6px 12px;
+}
+
+.app-loading-tabs i {
+  height: 44px;
+  border: 1px solid var(--bd-line);
+  background: var(--bd-button);
+}
+
+.app-loading-tabs i:first-child {
+  border-color: transparent;
+  background: #236c80;
+}
+
+.app-loading-jump {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin-top: 28px;
+  gap: 6px;
+  padding: 0 6px 6px;
 }
 
-.app-loading-card-grid i {
-  display: block;
-  height: 118px;
-  border: 1px solid #334155;
-  border-radius: 9px;
-  background: linear-gradient(145deg,#172033,#111827);
+.app-loading-jump i {
+  height: 42px;
+  border: 1px solid var(--bd-line);
+  background: var(--bd-card);
+}
+
+.app-loading-jump i:first-child {
+  border-color: #ef4444;
+  background: var(--bd-hot);
+}
+
+.app-loading-cards {
+  display: grid;
+  gap: 5px;
+  padding: 0 6px;
+}
+
+.app-loading-cards > div {
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr) 68px 41px;
+  align-items: center;
+  gap: 6px;
+  height: 62px;
+  padding: 0 5px;
+  border: 1px solid var(--bd-line);
+  border-radius: 8px;
+  background: var(--bd-card);
+}
+
+.app-loading-cards > div > i {
+  height: 46px;
+  background: #34607f;
+}
+
+.app-loading-cards span i {
+  width: 56%;
+  max-width: 200px;
+  height: 12px;
+  background: var(--bd-text);
+}
+
+.app-loading-cards span i + i {
+  width: 40px;
+  height: 16px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: #b32bd0;
+}
+
+.app-loading-cards b {
+  height: 30px;
+  border: 1px solid var(--bd-line);
+  background: var(--bd-head);
+}
+
+.app-loading-cards u {
+  height: 43px;
+  border: 1px solid var(--bd-line);
+  background: var(--bd-edit);
+}
+
+/* PCは左にメニューが並ぶ。 */
+@media (width >= 1100px) {
+  .app-loading-page > :not(.app-loading-header) {
+    margin-left: 290px;
+  }
+
+  .app-loading-side {
+    position: absolute;
+    top: 46px;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    align-content: start;
+    gap: 7px;
+    width: 290px;
+    padding: 47px 9px;
+    border-right: 1px solid var(--bd-line);
+    background: var(--bd-head);
+  }
+
+  .app-loading-side i {
+    height: 35px;
+    border: 1px solid var(--bd-line);
+    background: var(--bd-button);
+  }
+
+  .app-loading-header u:last-child {
+    display: none;
+  }
 }
 
 .app-loading-content {
@@ -188,7 +353,7 @@
 }
 
 body.light-mode .app-loading-screen {
-  background: #e2e8f0;
+  background: #e5e7eb;
   color: #0f172a;
 }
 

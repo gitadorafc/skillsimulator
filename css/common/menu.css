@@ -159,11 +159,6 @@ body.light-mode .menu-entry {
   color: #111827 !important;
 }
 
-body.light-mode #btnMenu::before,
-body.light-mode #btnMenu::after {
-  color: #111827 !important;
-}
-
 /* MENUモーダルも薄グレー */
 body.light-mode .app-menu-sheet {
   background: #f3f4f6 !important;
@@ -682,19 +677,26 @@ body.admin-new-ui.light-mode .menu-screen-dialog {
 
 @media (width < 1100px) {
   body.admin-new-ui #appScreen > .p-header :is(#btnMenu, #btnRefreshApp) {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 44px;
-    width: 44px;
-    min-width: 44px;
-    max-width: 44px;
-    height: 44px;
-    min-height: 44px;
-    max-height: 44px;
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    max-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
     padding: 0;
     margin: 0;
-    font-size: 21px;
+    font-size: 18px;
     line-height: 1;
+  }
+
+  body.admin-new-ui #appScreen > .p-header :is(#btnMenu, #btnRefreshApp)::before {
+    content: "";
+    position: absolute;
+    inset: -6px -3px;
   }
 }
