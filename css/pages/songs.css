@@ -315,6 +315,7 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
   inset: -2px;
   border-radius: 7px;
   overflow: hidden;
+  content-visibility: auto; /* 画面の外のカードは動かさない */
   pointer-events: none;
 }
 
