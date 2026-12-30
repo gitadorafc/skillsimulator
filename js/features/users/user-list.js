@@ -131,6 +131,9 @@ export function renderUsers() {
     return key === 'gf' ? gf : key === 'dm' ? dm : gf + dm;
   };
 
+  // スマホで右に大きく出す数字。名前順のときは、いま選んでいる機種のスキル。
+  $('userList').dataset.main = key === 'name' ? activeInstrument.toLowerCase() : key;
+
   $('userList').innerHTML = pageUsers.map((user, index) => {
     const order = pageStart + index;
     const position = !showPosition || !sortSkill(user) ? null
