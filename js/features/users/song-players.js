@@ -23,6 +23,7 @@ const state = {
   title: '',
   isHot: false,
   choices: [],
+  parts: [],
   rows: [],
   part: '',
   sort: 'skill',
@@ -149,6 +150,23 @@ function renderPlayerRow(row, index) {
     </button>`;
 }
 
+// 曲にある譜面をすべて、BSC～MASの決まった列に並べる。GFは上段がギター、下段がベース。
+function renderPartButtons() {
+  const sides = state.instrument === 'DM' ? ['-D'] : ['-G', '-B'];
+  const cells = sides
+    .map(side => MASTER_PARTS.filter(part => part.endsWith(side)))
+    .filter(parts => parts.some(part => state.parts.includes(part)))
+    .flat()
+    .map(part => {
+      if (!state.parts.includes(part)) return '<span></span>';
+      const count = state.rows.filter(row => row.part === part).length;
+      const selected = state.part === part;
+      return `<button type="button" data-song-players-part="${part}" class="${selected ? 'active' : ''}"
+        aria-pressed="${selected}"${count ? '' : ' disabled'}>${part} <small>${count}</small></button>`;
+    });
+  return `<div class="song-players-parts" role="group" aria-label="譜面で絞り込み">${cells.join('')}</div>`;
+}
+
 function renderResult() {
   const result = $('songPlayersResult');
   if (!state.title) {
@@ -162,22 +180,16 @@ function renderResult() {
       <div><strong>${escapeHtml(state.title)}</strong>
         <small>${state.isHot ? 'HOT' : 'OTHER'}の対象25曲に入れている人：${state.rows.length}人</small></div>
     </div>`;
+  const partButtons = renderPartButtons();
   if (!state.rows.length) {
-    result.innerHTML = `${head}<div class="song-players-empty">この曲をスキル対象に入れているプレイヤーはいません。</div>`;
+    result.innerHTML = `${head}${partButtons}<div class="song-players-empty">この曲をスキル対象に入れているプレイヤーはいません。</div>`;
     return;
   }
 
-  const counts = new Map();
-  for (const row of state.rows) counts.set(row.part, (counts.get(row.part) || 0) + 1);
-  const parts = MASTER_PARTS.filter(part => counts.has(part));
-  const chip = (part, label, count) => `
-    <button type="button" data-song-players-part="${part}" class="${state.part === part ? 'active' : ''}"
-      aria-pressed="${state.part === part}">${label} <small>${count}</small></button>`;
   const rows = getVisibleRows();
   const visible = rows.slice(0, state.batch * ROWS_PER_BATCH);
   result.innerHTML = `${head}
-    ${parts.length > 1 ? `<div class="song-players-parts" role="group" aria-label="譜面で絞り込み">
-      ${chip('', 'すべて', state.rows.length)}${parts.map(part => chip(part, part, counts.get(part))).join('')}</div>` : ''}
+    ${partButtons}
     <label class="song-players-sort">並び順
       <select id="songPlayersSort">
         <option value="skill"${state.sort === 'skill' ? ' selected' : ''}>この曲のスキル値</option>
@@ -198,9 +210,14 @@ async function loadPlayers(title, isHot) {
   $('songPlayersResult').innerHTML = '';
   setStatus('プレイヤーを探しています...');
   try {
-    const rows = await getSkillTargetPlayers(title, state.instrument, state.versionId);
+    const [rows, songs] = await Promise.all([
+      getSkillTargetPlayers(title, state.instrument, state.versionId),
+      getAdminSongCatalogCached(state.versionId)
+    ]);
     if (requestId !== state.requestId) return;
+    const levels = songs.find(song => song.title === title)?.levels || {};
     state.rows = rows;
+    state.parts = MASTER_PARTS.filter(part => levels[part] != null);
     setStatus('');
     renderResult();
     $('songPlayersBody').scrollTop = 0;
@@ -277,7 +294,8 @@ export function bindSongPlayersEvents() {
     const part = event.target.closest('[data-song-players-part]');
     const player = event.target.closest('[data-song-players-user]');
     if (part) {
-      state.part = part.dataset.songPlayersPart;
+      // もう一度押すと絞り込みを外し、全員の表示へ戻る。
+      state.part = state.part === part.dataset.songPlayersPart ? '' : part.dataset.songPlayersPart;
       state.batch = 1;
       renderResult();
     } else if (event.target.closest('[data-song-players-more]')) {
