@@ -1,15 +1,19 @@
+// 更新したファイルが古いまま表示されないよう、読み込むURLへサイトのバージョンを付ける。
+// JavaScript同士の import は index.html の importmap が同じ役割を持つ。
+const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '';
+
 const PARTIAL_URLS = [
-  '../partials/app.html?v=4_37_36',
-  '../partials/menu.html?v=4_37_1',
-  '../partials/dialogs.html?v=4_37_36',
-  '../partials/admin.html?v=4_37_82',
-  '../partials/board.html?v=4_37_1',
-  '../partials/tutorial.html?v=4_37_1',
-  '../partials/admin-score-editor.html?v=4_40_48'
+  '../partials/app.html',
+  '../partials/menu.html',
+  '../partials/dialogs.html',
+  '../partials/admin.html',
+  '../partials/board.html',
+  '../partials/tutorial.html',
+  '../partials/admin-score-editor.html'
 ];
 
 async function fetchPartial(url) {
-  const response = await fetch(new URL(url, import.meta.url), {
+  const response = await fetch(new URL(`${url}?v=${APP_VERSION}`, import.meta.url), {
     cache: 'no-cache',
     credentials: 'same-origin'
   });
@@ -49,8 +53,8 @@ async function bootstrap() {
     document.getElementById('introScreen')?.classList.remove('hidden');
   }
 
-  await import('./app.js?v=4_37_95');
-  await loadClassicScript('./js/version-check.js?v=4_37_1');
+  await import('./app.js');
+  await loadClassicScript(`./js/version-check.js?v=${APP_VERSION}`);
 }
 
 bootstrap().catch(error => {

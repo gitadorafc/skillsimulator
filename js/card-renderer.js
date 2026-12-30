@@ -1,4 +1,4 @@
-import { getSkillColorRowByTotalValue } from './skill-colors.js?v=4_14_33';
+import { getSkillColorRowByTotalValue } from './skill-colors.js';
 import { escapeHtml } from './utils/dom.js';
 
 export function getSongSkillRank(skillValue) {

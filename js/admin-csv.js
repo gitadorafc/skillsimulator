@@ -1,4 +1,4 @@
-import { normalizeSongTitle } from './song-title.js?v=4_15_6';
+import { normalizeSongTitle } from './song-title.js';
 import { INITIAL_GROUPS } from './utils/song-constants.js';
 
 export function csvEscape(value) {

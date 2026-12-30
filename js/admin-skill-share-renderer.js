@@ -3,8 +3,8 @@ import {
   skillColorCanvasShareTextPaint,
   drawSkillColorCanvasSparkle,
   drawShareTotalSparkles
-} from './skill-colors.js?v=4_14_33';
-import { formatSkillHistoryDate } from './skill-history.js?v=4_14_45';
+} from './skill-colors.js';
+import { formatSkillHistoryDate } from './skill-history.js';
 import { normalizeSongTitle } from './song-title.js';
 
 /* スキル対象の共有画像。通常の共有と、過去の履歴との比較画像で共用する。 */

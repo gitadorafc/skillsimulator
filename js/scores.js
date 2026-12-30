@@ -1,5 +1,5 @@
-import { compareSkillRows } from './skill-targets.js?v=4_36_2';
-import { supabase, getSessionUserWithRetry } from './supabase.js?v=4_19_1';
+import { compareSkillRows } from './skill-targets.js';
+import { supabase, getSessionUserWithRetry } from './supabase.js';
 
 export function calcSkill(level, achievementRate) {
   const value = Number(level) * 20 * Number(achievementRate) / 100;

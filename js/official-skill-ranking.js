@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js?v=21_57';
+import { supabase } from './supabase.js';
 
 const SCRAPER_URL = new URL('./eamusement-official-ranking.js', import.meta.url).href;
 

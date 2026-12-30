@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=17_0';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 const USERNAME_DOMAIN = 'users.gd-pocket-board.local';
 

@@ -173,7 +173,7 @@ function installSkillColorCss() {
 }
 installSkillColorCss();
 
-export function skillColorCanvasVerticalPaint(ctx, row, left, top, width, height) {
+function skillColorCanvasVerticalPaint(ctx, row, left, top, width, height) {
   if (!row) return '#ffffff';
 
   // 単色ランクは画面表示と同じ完全な単色にする。

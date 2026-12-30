@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js';
-import { normalizeSongTitle } from './song-title.js?v=4_15_6';
-import { listBoardUserStates } from './admin-board.js?v=4_31_2';
+import { normalizeSongTitle } from './song-title.js';
+import { listBoardUserStates } from './admin-board.js';
 
 export async function isAdmin() {
   const { data, error } = await supabase.rpc('is_admin');

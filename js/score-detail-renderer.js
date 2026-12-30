@@ -1,9 +1,9 @@
 import {
   getOptionBadgeMarkup,
   getSongSkillRank
-} from './card-renderer.js?v=4_40_41';
-import { formatRate, formatSkill } from './scores.js?v=3_18_4';
-import { bearMedal } from './admin-register-ui.js?v=4_40_38';
+} from './card-renderer.js';
+import { formatRate, formatSkill } from './scores.js';
+import { bearMedal } from './admin-register-ui.js';
 import { escapeHtml } from './utils/dom.js';
 
 function getOptionDisplayName(option, part = '') {

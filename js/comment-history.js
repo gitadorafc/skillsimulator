@@ -1,5 +1,5 @@
-import { getMySongCommentHistory } from './score-comments.js?v=4_16_6';
-import { getFcBadgeMarkup, getOptionBadgeMarkup } from './card-renderer.js?v=4_16_6';
+import { getMySongCommentHistory } from './score-comments.js';
+import { getFcBadgeMarkup, getOptionBadgeMarkup } from './card-renderer.js';
 import { escapeHtml } from './utils/dom.js';
 
 function renderEmpty(message) {

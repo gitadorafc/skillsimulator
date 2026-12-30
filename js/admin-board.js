@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js?v=21_57';
+import { supabase } from './supabase.js';
 import { escapeHtml } from './utils/dom.js';
 
 const BOARD_BUCKET = 'board-images';

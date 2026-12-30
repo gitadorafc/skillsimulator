@@ -1,0 +1,27 @@
+// 複数の機能から書き換える値の置き場。一つの機能だけが書き換える値は、その機能のファイルに置く。
+
+export const appState = {
+  adminEnabled: false,
+  skillSyncInProgress: false,
+  userListSort: { key: localStorage.getItem('gitadora_instrument') === 'DM' ? 'dm' : 'gf', dir: 'desc' },
+  userListPage: 0,
+  gameVersions: [],
+  scores: [],
+  editingScoreId: null,
+  selectedSong: null,
+  scoreTagChoiceRequestSeq: 0,
+  scoreTagsLoading: false,
+  adminSongPage: 0,
+  adminSongPickerChoices: [],
+  adminSongPickerKey: '',
+  publicUsers: [],
+  viewedUserScores: [],
+  ownRegisteredBatch: 1,
+  ownRegisteredViewKey: '',
+  viewedUserRegisteredBatch: 1,
+  registrationNoticeDisplayedFor: null,
+  myPageOpenedFromMenu: false,
+  catalogScoreReturn: null,
+  previousScoreSettingsRequestSeq: 0,
+  songSuggestRequestSeq: 0,
+};

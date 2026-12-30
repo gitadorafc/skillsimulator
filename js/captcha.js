@@ -60,7 +60,7 @@ async function waitForTurnstile(timeoutMs = 15000) {
   }
 }
 
-export async function initAuthCaptcha() {
+async function initAuthCaptcha() {
   if (widgetId !== null) return widgetId;
   if (renderPromise) return renderPromise;
 

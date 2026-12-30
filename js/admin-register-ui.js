@@ -1,6 +1,6 @@
-import { formatLevel, formatRate, formatSkill } from './scores.js?v=4_19_1';
-import { getSongSkillRank, getPartColorClass, getOptionBadgeMarkup } from './card-renderer.js?v=4_14_34';
-import { getSkillColorRowByTotalValue } from './skill-colors.js?v=4_14_33';
+import { formatLevel, formatRate, formatSkill } from './scores.js';
+import { getSongSkillRank, getPartColorClass, getOptionBadgeMarkup } from './card-renderer.js';
+import { getSkillColorRowByTotalValue } from './skill-colors.js';
 import { escapeHtml } from './utils/dom.js';
 import { fetchJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
 const jacketByTitle = new Map();
