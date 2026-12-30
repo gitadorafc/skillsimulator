@@ -55,7 +55,7 @@ class PartChoice extends HTMLElement {
     const row = (name, items) => `<div class="score-choices">${items.map(([value, label]) =>
       `<button type="button" data-${name}="${value}">${label}</button>`).join('')}</div>`;
     this.innerHTML = row('level', ['BSC', 'ADV', 'EXT', 'MAS'].map(level => [level, level])) +
-      (instrument === 'DM' ? '' : row('side', [['G', 'ギター'], ['B', 'ベース']]));
+      (instrument === 'DM' ? '' : row('side', [['G', 'GUITAR'], ['B', 'BASS']]));
     this.#mark();
   }
 
