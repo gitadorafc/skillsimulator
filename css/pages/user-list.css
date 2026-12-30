@@ -654,7 +654,7 @@ body #viewUsers .user-list-name {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-size: 14px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   line-height: 1.25;
   white-space: normal !important;
   overflow-wrap: anywhere;
@@ -671,7 +671,8 @@ body #viewUsers .user-list-skill-value {
   max-width: none !important;
   font-family: inherit !important;
   font-size: 15px !important;
-  font-weight: 800 !important;
+  /* 800以上はWindowsで横に広い書体になり、隣の数字と接触する。 */
+  font-weight: 700 !important;
   text-align: right !important;
 }
 
@@ -706,7 +707,7 @@ body.light-mode #viewUsers .user-list-row {
 
 @media (max-width: 520px) {
   #viewUsers {
-    --user-list-columns: 24px minmax(0,1fr) 62px 62px 70px 42px;
+    --user-list-columns: 20px minmax(0,1fr) 65px 65px 72px 42px;
   }
 
   body #viewUsers .user-list-name {
@@ -714,7 +715,7 @@ body.light-mode #viewUsers .user-list-row {
   }
 
   body #viewUsers .user-list-skill-value {
-    font-size: 14px !important;
+    font-size: 13.5px !important;
   }
 }
 
