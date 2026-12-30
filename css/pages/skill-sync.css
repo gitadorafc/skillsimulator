@@ -44,6 +44,7 @@
   border-radius: 50%;
   background: var(--app-accent);
   color: #fff;
+  -webkit-text-fill-color: #fff;
   font-size: 15px;
   font-weight: 800;
 }
