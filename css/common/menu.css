@@ -221,7 +221,7 @@ body.light-mode #menuMask .app-menu-head {
   border-bottom-color: #cbd5e1 !important;
 }
 
-body.admin-new-ui :is(#btnDeleteAccount, #tagSettingsMask .tag-settings-row button[data-delete-tag], #rivalManageMask .favorite-user-row > .remove, .account-switch-remove, #btnDeleteEditingScore, .skill-history-delete, .admin-board-post-actions button.danger, #btnAdminBulkDeleteScores, #btnAdminDeleteSelectedUsers, #btnAdminMasterMobileDelete, .admin-delete, .btn-version-delete, button.master-row-delete[data-admin-delete-master-row]) {
+body.admin-new-ui :is(#btnDeleteAccount, #tagSettingsMask .tag-settings-row button[data-delete-tag], #rivalManageMask .favorite-user-row > .remove, .account-switch-remove, #btnDeleteEditingScore, .skill-history-delete, .admin-board-post-actions button.danger, #btnAdminBulkDeleteScores, #btnAdminDeleteSelectedUsers, .admin-delete, .btn-version-delete, button.master-row-delete[data-admin-delete-master-row]) {
   background: var(--admin-delete-bg) !important;
   border: 1px solid var(--admin-delete-border) !important;
   color: var(--admin-delete-ink) !important;
@@ -230,7 +230,7 @@ body.admin-new-ui :is(#btnDeleteAccount, #tagSettingsMask .tag-settings-row butt
   box-shadow: none !important;
 }
 
-body.admin-new-ui :is(#btnDeleteAccount, #tagSettingsMask .tag-settings-row button[data-delete-tag], #rivalManageMask .favorite-user-row > .remove, .account-switch-remove, #btnDeleteEditingScore, .skill-history-delete, .admin-board-post-actions button.danger, #btnAdminBulkDeleteScores, #btnAdminDeleteSelectedUsers, #btnAdminMasterMobileDelete, .admin-delete, .btn-version-delete, button.master-row-delete[data-admin-delete-master-row]):not(:disabled):hover {
+body.admin-new-ui :is(#btnDeleteAccount, #tagSettingsMask .tag-settings-row button[data-delete-tag], #rivalManageMask .favorite-user-row > .remove, .account-switch-remove, #btnDeleteEditingScore, .skill-history-delete, .admin-board-post-actions button.danger, #btnAdminBulkDeleteScores, #btnAdminDeleteSelectedUsers, .admin-delete, .btn-version-delete, button.master-row-delete[data-admin-delete-master-row]):not(:disabled):hover {
   filter: brightness(1.08);
 }
 

@@ -8,8 +8,9 @@ import { setAdminTabCount } from './admin-body.js';
 import { ensureAdminCsvTools } from './csv.js';
 import { loadAdminFeedback } from './feedback.js';
 import { loadAdminSettingUsage } from './setting-usage.js';
-import { closeAdminMasterMobile } from './song-master-mobile.js';
+import { closeAdminSongForm } from './song-form.js';
 import { confirmDiscardMasterEdits, loadAdminSongs } from './song-master.js';
+import { closeSongPosition } from './song-position.js';
 import { loadAdminRequests } from './song-requests.js';
 import { loadAdminUsers } from './users.js';
 import { loadAdminVersionManager } from './versions.js';
@@ -50,7 +51,8 @@ async function openAdmin() {
 export function closeAdmin() {
   $('adminModal').style.display = 'none';
   $('adminBody').innerHTML = '';
-  closeAdminMasterMobile();
+  closeSongPosition();
+  closeAdminSongForm();
   $('adminPasswordMask').style.display = 'none';
   $('adminCsvMask').style.display = 'none';
 }

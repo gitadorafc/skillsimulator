@@ -1,14 +1,5 @@
 import { escapeHtml } from './utils/dom.js';
-import { INITIAL_GROUPS } from './utils/song-constants.js';
 import { renderPagerControls } from './utils/pager.js';
-
-function renderInitialOptions(selected = '') {
-  return [
-    '<option value="">選択</option>',
-    ...INITIAL_GROUPS.map(value => `
-      <option value="${value}" ${value === selected ? 'selected' : ''}>${value}</option>`)
-  ].join('');
-}
 
 export function renderAdminCsvVersionOptions(versions) {
   return [
@@ -28,24 +19,29 @@ export function renderAdminSongPickerOptions(rows) {
 
 const hasJacket = row => Boolean(row.jacket_image_url || row.jacket_storage_path);
 
-function renderMasterRowInputs(row, parts, formatLevel, jacketButton) {
+const hasPosition = row => Boolean(row.initial_group) && row.official_order != null;
+
+function renderMasterRowInputs(row, index, parts, formatLevel) {
+  const title = escapeHtml(row.title);
   return `
     <td class="master-title-cell">
       <div class="master-title-controls">
-        <input type="text" data-master-title aria-label="曲名" value="${escapeHtml(row?.title || '')}" placeholder="曲名">
-        ${jacketButton}
+        <input type="text" data-master-title aria-label="曲名" value="${title}" placeholder="曲名">
+        <button type="button" class="admin-btn ${hasJacket(row) ? '' : 'is-missing'}"
+          data-admin-jacket-open="${index}" aria-label="${title}のジャケット画像を編集"
+          >${hasJacket(row) ? '画像' : '画像なし'}</button>
       </div>
     </td>
-    <td><input type="checkbox" data-master-hot aria-label="HOT" ${row?.is_hot ? 'checked' : ''}></td>
-    <td><select data-master-initial aria-label="頭文字">${renderInitialOptions(row?.initial_group || '')}</select></td>
+    <td><input type="checkbox" data-master-hot aria-label="HOT" ${row.is_hot ? 'checked' : ''}></td>
     <td>
-      <input type="number" min="0" step="0.0001" inputmode="decimal" data-master-order aria-label="並び順"
-        value="${row?.official_order == null ? '' : escapeHtml(row.official_order)}" placeholder="0">
+      <button type="button" class="admin-btn master-position-button ${hasPosition(row) ? '' : 'is-missing'}"
+        data-admin-song-position="${index}" aria-label="${title}の並べる位置を変更"
+        >${hasPosition(row) ? `${escapeHtml(row.initial_group)} ⇅` : '未設定'}</button>
     </td>
-    ${parts.map((part, index) => `
-      <td class="${index % 4 ? '' : 'master-part-start'}">
+    ${parts.map((part, partIndex) => `
+      <td class="${partIndex % 4 ? '' : 'master-part-start'}">
         <input type="text" inputmode="decimal" autocomplete="off" data-master-level="${part}" aria-label="${part}"
-          value="${row?.levels?.[part] != null ? formatLevel(row.levels[part]) : ''}" placeholder="-">
+          value="${row.levels?.[part] != null ? formatLevel(row.levels[part]) : ''}" placeholder="-">
       </td>`).join('')}`;
 }
 
@@ -55,7 +51,6 @@ export function renderAdminMasterTable({
   totalPages,
   currentPage,
   parts,
-  newSongRowVisible,
   formatLevel
 }) {
   return `
@@ -68,13 +63,14 @@ export function renderAdminMasterTable({
         <button type="button" class="admin-master-mobile-row" data-admin-master-mobile-open="${index}">
           <span class="admin-master-mobile-title">${escapeHtml(row.title)}</span>
           ${row.is_hot ? '<span class="admin-tag hot">HOT</span>' : ''}
+          ${hasPosition(row) ? '' : '<span class="admin-master-missing">位置なし</span>'}
           ${hasJacket(row) ? '' : '<span class="admin-master-missing">画像なし</span>'}
           <span class="admin-chevron">›</span>
         </button>`).join('')}
     </div>
     <table class="master-sheet" id="adminMasterTable">
       <colgroup>
-        <col class="master-title-col"><col class="master-hot-col"><col class="master-initial-col"><col class="master-order-col">
+        <col class="master-title-col"><col class="master-hot-col"><col class="master-position-col">
         ${parts.map(() => '<col class="master-level-col">').join('')}
         <col class="master-action-col">
       </colgroup>
@@ -82,8 +78,7 @@ export function renderAdminMasterTable({
         <tr>
           <th rowspan="2" class="master-title-cell">曲名・画像</th>
           <th rowspan="2">HOT</th>
-          <th rowspan="2">頭文字</th>
-          <th rowspan="2">並び順</th>
+          <th rowspan="2">位置</th>
           ${['DRUM', 'GUITAR', 'BASS'].map(label => `<th colspan="4" class="master-part-start">${label}</th>`).join('')}
           <th rowspan="2" class="master-action-cell">操作</th>
         </tr>
@@ -92,22 +87,9 @@ export function renderAdminMasterTable({
         </tr>
       </thead>
       <tbody>
-        ${newSongRowVisible ? `
-          <tr class="master-new-row" data-master-new-row>
-            ${renderMasterRowInputs(null, parts, formatLevel, '')}
-            <td class="master-action-cell">
-              <div class="master-row-actions">
-                <button type="button" class="admin-btn primary" data-admin-register-master-row>登録</button>
-                <button type="button" class="admin-btn" data-admin-cancel-master-row>中止</button>
-              </div>
-            </td>
-          </tr>` : ''}
         ${rows.map((row, index) => `
           <tr data-master-row="${index}" data-original-title="${escapeHtml(row.title)}">
-            ${renderMasterRowInputs(row, parts, formatLevel, `
-              <button type="button" class="admin-btn admin-master-jacket-button ${hasJacket(row) ? '' : 'is-missing'}"
-                data-admin-jacket-open="${index}" aria-label="${escapeHtml(row.title)}のジャケット画像を編集"
-                >${hasJacket(row) ? '画像' : '画像なし'}</button>`)}
+            ${renderMasterRowInputs(row, index, parts, formatLevel)}
             <td class="master-action-cell">
               <div class="master-row-actions">
                 <button type="button" class="admin-btn primary" data-admin-save-master-row="${index}" disabled>保存</button>

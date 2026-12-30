@@ -75,34 +75,68 @@
   </div>
 </div>
 
-<div id="adminMasterMobileMask" class="admin-form-mask">
-  <div class="admin-form-sheet admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminMasterMobileHeading">
+<div id="adminSongFormMask" class="admin-form-mask">
+  <div class="admin-form-sheet admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminSongFormHeading">
     <div class="admin-dialog-head">
-      <h3 id="adminMasterMobileHeading">曲を編集</h3>
-      <button id="btnAdminMasterMobileClose" type="button" class="screen-close">戻る</button>
+      <h3 id="adminSongFormHeading">曲を編集</h3>
+      <button id="btnAdminSongFormClose" type="button" class="screen-close">戻る</button>
     </div>
     <div class="admin-dialog-body">
-      <label for="adminMasterMobileTitle">曲名</label>
-      <input id="adminMasterMobileTitle" type="text" placeholder="曲名">
-      <div class="admin-master-mobile-two">
+      <label for="adminSongFormTitle">曲名</label>
+      <input id="adminSongFormTitle" type="text" autocomplete="off" placeholder="曲名">
+      <p id="adminSongFormTitleNote" class="admin-song-form-note" data-song-form="new" role="status">
+        <span id="adminSongFormTitleNoteText"></span>
+        <button id="btnAdminSongFormOpenExisting" type="button" class="admin-btn hidden">その曲を開く</button>
+      </p>
+      <div class="admin-song-form-place">
         <div>
-          <label for="adminMasterMobileInitial">頭文字</label>
-          <select id="adminMasterMobileInitial"></select>
+          <label for="adminSongFormInitial">頭文字</label>
+          <select id="adminSongFormInitial"></select>
         </div>
         <div>
-          <label for="adminMasterMobileOrder">並び順</label>
-          <input id="adminMasterMobileOrder" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0">
+          <label for="btnAdminSongFormPosition">並べる位置</label>
+          <button id="btnAdminSongFormPosition" type="button" class="admin-btn admin-song-form-position"><span></span><i aria-hidden="true">変更</i></button>
         </div>
       </div>
-      <div class="admin-master-mobile-two">
-        <label class="admin-check"><input id="adminMasterMobileHot" type="checkbox">HOT曲</label>
-        <button id="adminMasterMobileJacketButton" type="button" class="admin-btn">ジャケット画像</button>
+      <label id="adminSongFormTypeLabel">種別</label>
+      <choice-buttons id="adminSongFormType" class="admin-segment admin-song-form-type" role="group" aria-labelledby="adminSongFormTypeLabel">
+        <button type="button" data-value="HOT">HOT</button>
+        <button type="button" data-value="OTHER">OTHER</button>
+      </choice-buttons>
+      <label>難易度（ある譜面だけ入力）</label>
+      <div id="adminSongFormLevels" class="admin-song-form-levels"></div>
+      <div data-song-form="edit">
+        <button id="btnAdminSongFormJacket" type="button" class="admin-btn admin-btn-wide admin-song-form-jacket">ジャケット画像</button>
       </div>
-      <div id="adminMasterMobileLevels" class="admin-master-mobile-levels"></div>
+      <div data-song-form="new">
+        <label for="adminSongFormJacketFile">ジャケット画像（任意、1MBまで）</label>
+        <input id="adminSongFormJacketFile" type="file" accept="image/jpeg,image/png,image/webp">
+        <label for="adminSongFormJacketUrl">または画像のURL</label>
+        <input id="adminSongFormJacketUrl" type="url" placeholder="https://...">
+      </div>
     </div>
     <div class="admin-dialog-actions">
-      <button id="btnAdminMasterMobileDelete" type="button" class="admin-btn">曲を削除</button>
-      <button id="btnAdminMasterMobileSave" type="button" class="admin-btn primary">保存</button>
+      <button id="btnAdminSongFormDelete" type="button" class="admin-btn admin-delete" data-song-form="edit">曲を削除</button>
+      <button id="btnAdminSongFormSaveNext" type="button" class="admin-btn" data-song-form="new">登録して次の曲へ</button>
+      <button id="btnAdminSongFormSave" type="button" class="admin-btn primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminSongPositionMask" class="admin-form-mask">
+  <div class="admin-form-sheet admin-dialog admin-position-dialog" role="dialog" aria-modal="true" aria-labelledby="adminSongPositionHeading">
+    <div class="admin-dialog-head">
+      <h3 id="adminSongPositionHeading">並べる位置</h3>
+      <button id="btnAdminSongPositionClose" type="button" class="screen-close">戻る</button>
+    </div>
+    <div class="admin-position-target">
+      <p id="adminSongPositionTitle" class="admin-dialog-subject"></p>
+      <select id="adminSongPositionInitial" aria-label="頭文字"></select>
+      <p class="admin-position-hint">曲を押すと、その曲の次に入ります。▲▼で1つずつ動かせます。</p>
+    </div>
+    <div id="adminSongPositionList" class="admin-dialog-body admin-position-list"></div>
+    <div class="admin-dialog-actions">
+      <button id="btnAdminSongPositionSave" type="button" class="admin-btn primary">この位置にする</button>
     </div>
   </div>
 </div>

@@ -58,7 +58,7 @@
 /* PC：1行で1曲を直接編集する表 */
 .master-sheet {
   width: 100%;
-  min-width: 1240px;
+  min-width: 1144px;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -110,8 +110,7 @@
 
 .master-title-col { width: 238px; }
 .master-hot-col { width: 42px; }
-.master-initial-col { width: 108px; }
-.master-order-col { width: 72px; }
+.master-position-col { width: 84px; }
 .master-level-col { width: 56px; }
 .master-action-col { width: 108px; }
 
@@ -121,7 +120,7 @@
   gap: 4px;
 }
 
-.master-sheet td :is(input:not([type="checkbox"]), select) {
+.master-sheet td input:not([type="checkbox"]) {
   min-height: 34px;
   padding: 4px 6px;
   border-color: var(--adm-line) !important;
@@ -129,16 +128,9 @@
   font-size: 13px;
 }
 
-.master-sheet td :is([data-master-level], [data-master-order]) {
+.master-sheet td [data-master-level] {
   padding: 4px 2px;
   text-align: center;
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.master-sheet td select {
-  padding-right: 20px !important;
-  background-position: calc(100% - 4px) 50% !important;
 }
 
 .master-sheet .admin-btn {
@@ -147,15 +139,29 @@
   font-size: 12px;
 }
 
+.master-position-button {
+  width: 100%;
+  white-space: nowrap;
+}
+
+/* 位置を変えた行を短く光らせて、移動先を分かりやすくする */
+.master-sheet .is-moved td {
+  animation: master-row-moved 2.5s ease-out;
+}
+
+@keyframes master-row-moved {
+  0%, 40% { background: var(--adm-edited); }
+}
+
 .master-row-actions .admin-btn {
   flex: 1;
 }
 
-.master-sheet :is(.is-edited, .master-new-row) td {
+.master-sheet .is-edited td {
   background: var(--adm-edited);
 }
 
-.admin-master-jacket-button.is-missing,
+.admin-btn.is-missing,
 .admin-master-missing {
   color: var(--adm-warn);
 }
@@ -201,33 +207,148 @@
   line-height: 1;
 }
 
-.admin-master-mobile-two {
+/* 曲の追加・編集フォーム */
+.admin-song-form-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  color: var(--adm-link);
+  font-size: 13px;
+}
+
+.admin-song-form-note.is-warning {
+  color: var(--adm-warn);
+}
+
+.admin-song-form-note .admin-btn {
+  flex: none;
+  min-height: 30px;
+}
+
+.admin-song-form-place {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: end;
+  grid-template-columns: 112px minmax(0, 1fr);
   gap: 10px;
 }
 
-.admin-form-sheet.admin-dialog .admin-master-mobile-two .admin-check {
+.admin-song-form-position {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
   min-height: 42px;
-  margin: 12px 0 0;
+  text-align: left;
 }
 
-.admin-master-mobile-levels {
+.admin-song-form-position span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-song-form-position i {
+  flex: none;
+  color: var(--adm-link);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.admin-song-form-type button {
+  flex: 1;
+}
+
+.admin-song-form-jacket {
+  margin-top: 14px;
+}
+
+/* 並べる位置の選択。読み込みで大きさが変わらないよう高さを決めておく */
+.admin-form-sheet.admin-position-dialog {
+  height: min(calc(100dvh - 24px), 720px);
+}
+
+.admin-position-target {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--adm-line);
+}
+
+.admin-position-target .admin-dialog-subject {
+  margin: 0;
+}
+
+.admin-position-hint {
+  grid-column: 1 / -1;
+  color: var(--adm-sub);
+  font-size: 12px;
+}
+
+.admin-dialog-body.admin-position-list {
+  flex: 1;
+  padding: 0;
+}
+
+.admin-position-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--adm-line);
+  background: none;
+  color: var(--adm-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.admin-position-row[data-top] {
+  color: var(--adm-link);
+}
+
+.admin-position-row.is-current {
+  background: var(--adm-edited);
+  box-shadow: inset 4px 0 0 var(--app-accent);
+  font-weight: 700;
+  cursor: default;
+}
+
+.admin-position-row.is-current span {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-position-row .admin-btn {
+  flex: none;
+  width: 46px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.admin-song-form-levels {
   display: grid;
   grid-template-columns: 58px repeat(4, minmax(0,1fr));
   align-items: center;
   gap: 6px;
-  margin-top: 14px;
 }
 
-.admin-master-mobile-levels span {
+.admin-song-form-levels span {
   color: var(--adm-sub);
   font-size: 12px;
   font-weight: 700;
 }
 
-.admin-master-mobile-levels .admin-level-head {
+.admin-song-form-levels .admin-level-head {
   border-radius: 5px;
   color: #fff;
   line-height: 24px;
@@ -235,11 +356,11 @@
 }
 
 .admin-level-head.bsc { background: #2f74d0; }
-.admin-master-mobile-levels .admin-level-head.adv { background: #facc15; color: #111827; }
+.admin-song-form-levels .admin-level-head.adv { background: #facc15; color: #111827; }
 .admin-level-head.ext { background: #dc2626; }
 .admin-level-head.mas { background: #b01cc6; }
 
-.admin-dialog .admin-master-mobile-levels input {
+.admin-dialog .admin-song-form-levels input {
   padding: 4px 2px;
   text-align: center;
 }
