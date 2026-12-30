@@ -15,15 +15,11 @@ export function getPartColorClass(part) {
   return '';
 }
 
-export function getFcBadgeMarkup(fc, achievementRate = null) {
-  const rate = Number(achievementRate);
-  const value = Number.isFinite(rate) && rate === 100
-    ? 'EXC'
-    : String(fc || '').toUpperCase();
-
-  if (value !== 'FC' && value !== 'EXC') return '';
-  const cls = value === 'EXC' ? 'exc' : 'fc';
-  return `<span class="fc-unified-badge ${cls}">${value}</span>`;
+// フルコンボの印。FCは銀、EXCは金の線を両端に引く（css/common/controls.css）。
+export function getClearLineMarkup(fc, achievementRate = null) {
+  const type = Number(achievementRate) === 100 ? 'EXC' : String(fc || '').toUpperCase();
+  if (type !== 'FC' && type !== 'EXC') return '';
+  return `<span class="clear-line clear-line-${type.toLowerCase()}" role="img" aria-label="${type}"></span>`;
 }
 
 export function getOptionBadgeMarkup(option) {

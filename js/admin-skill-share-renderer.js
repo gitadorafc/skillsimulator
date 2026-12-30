@@ -10,7 +10,7 @@ import { normalizeSongTitle } from './song-title.js';
 /* スキル対象の共有画像。通常の共有と、過去の履歴との比較画像で共用する。 */
 export async function renderAdminJacketSkillShareFile({
   instrument, snapshot = null, comparisonBaseline = null, currentTotals,
-  currentVersionName = '', username = '', getJacketUrls = () => [], getMedalSvg = () => ''
+  currentVersionName = '', username = '', getJacketUrls = () => []
 }) {
   const validSnapshot = snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot) ? snapshot : null;
   const target = validSnapshot || currentTotals;
@@ -62,7 +62,7 @@ export async function renderAdminJacketSkillShareFile({
   const H = isComparison ? Math.max(580, comparisonCardsBottom + 96) : 2180;
   const W = isComparison ? 1540 : 1400;
   const rowH = 70;
-  // Export at higher pixel density so small jackets, labels and medal artwork
+  // Export at higher pixel density so small jackets, and labels
   // remain sharp when viewing the full saved PNG. Logical layout is unchanged.
   const exportScale = 1.5;
   const canvas = document.createElement('canvas');
@@ -94,25 +94,6 @@ export async function renderAdminJacketSkillShareFile({
         break;
       } catch (_) { /* try the next image or draw the default square */ }
     }
-  }));
-
-  // Render the exact same SVG medal that admin cards use, not an imitation.
-  // Each icon is loaded once and reused throughout both generated tables.
-  const medalImages = new Map();
-  await Promise.all(['EXC', 'FC'].map(async type => {
-    const svg = getMedalSvg(type);
-    if (!svg) return;
-    const url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml;charset=utf-8'}));
-    try {
-      const img = await new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error('medal SVG load failed'));
-        image.src = url;
-      });
-      medalImages.set(type, img);
-    } catch (error) { console.warn('[admin share] medal SVG unavailable:', error); }
-    finally { URL.revokeObjectURL(url); }
   }));
 
   // 背景は全体に1色だけ描画し、外周に二重の帯を作らない。
@@ -232,9 +213,24 @@ export async function renderAdminJacketSkillShareFile({
     while (result.length > 1 && c.measureText(result + '…').width > maxWidth) result = result.slice(0, -1);
     return result + '…';
   };
-  const drawMedal = (type, centerX, centerY) => {
-    const icon = medalImages.get(type);
-    if (icon) c.drawImage(icon, centerX - 13, centerY - 13, 26, 26);
+  // フルコンボの印。サイトと同じく、FCは銀、EXCは金（css/common/controls.cssのclear-line）。
+  const getClearType = row => Number(row.achievement_rate || 0) >= 99.999 ? 'EXC'
+    : ['FC', 'EXC'].find(type => type === String(row.fc || '').toUpperCase()) || '';
+  const clearMetals = {
+    FC: [[0,'#8d99a8'],[.22,'#f7fafc'],[.45,'#a3aebb'],[.62,'#eef2f6'],[.85,'#7c8897'],[1,'#c9d1da']],
+    EXC: [[0,'#b57a08'],[.22,'#fff1a8'],[.45,'#e0a21a'],[.62,'#ffe680'],[.85,'#a86c00'],[1,'#f2c33c']]
+  };
+  const clearPaint = (type, top, height) => {
+    const gradient = c.createLinearGradient(0, top, 0, top + height);
+    clearMetals[type].forEach(stop => gradient.addColorStop(...stop));
+    return gradient;
+  };
+  const drawClearLines = (row, left, top, width, height) => {
+    const type = getClearType(row);
+    if (!type) return;
+    c.fillStyle = clearPaint(type, top, height);
+    c.fillRect(left, top, 7, height);
+    c.fillRect(left + width - 7, top, 7, height);
   };
   // Use the same 170-degree diagonal as site song-card borders for ALL
   // non-solid skill-color gradients. Skill value side bars stay unchanged.
@@ -287,8 +283,9 @@ export async function renderAdminJacketSkillShareFile({
       c.fillRect(left, y, colW, rowH - 4);
       c.strokeStyle = border; c.lineWidth = 2;
       c.strokeRect(left + 1, y + 1, colW - 2, rowH - 6);
+      drawClearLines(r, left, y, colW, rowH - 4);
       // Use a fixed left jacket area; missing jackets never change alignment.
-      const jacketX = left + 9, jacketSize = 52, jacketY = y + (rowH - 4 - jacketSize) / 2;
+      const jacketX = left + 13, jacketSize = 52, jacketY = y + (rowH - 4 - jacketSize) / 2;
       c.fillStyle = '#23354d'; c.fillRect(jacketX, jacketY, jacketSize, jacketSize);
       const img = jacketMap.get(String(r.title || ''));
       if (img) {
@@ -303,7 +300,7 @@ export async function renderAdminJacketSkillShareFile({
         c.fillStyle = '#94a3b8'; c.fillText('♫', jacketX + jacketSize / 2, jacketY + jacketSize / 2);
       }
       const contentX = jacketX + jacketSize + 10;
-      const skillW = 99, skillX = left + colW - skillW - 7;
+      const skillW = 99, skillX = left + colW - skillW - 13;
       const titleTop = y + 20;
       c.fillStyle = adminSongTitlePaint; c.textAlign = 'left'; c.textBaseline = 'middle';
       c.font = '900 19px sans-serif';
@@ -317,7 +314,7 @@ export async function renderAdminJacketSkillShareFile({
       // adjacent item has the same optical gap, even when the rate is 99.xx%.
       // The achievement is reserved at its maximum 100.00% width.
       const detailGap = 10;
-      const partW = 58, medalW = 26, optionW = 53;
+      const partW = 58, optionW = 53;
       c.font = '800 16px sans-serif';
       const levelText = Number(r.level || 0).toFixed(2);
       const rateText = `${Number(r.achievement_rate || 0).toFixed(2)}%`;
@@ -325,8 +322,7 @@ export async function renderAdminJacketSkillShareFile({
       const rateW = Math.ceil(c.measureText('100.00%').width);
       const levelX = contentX + partW + detailGap;
       const rateX = levelX + levelW + detailGap;
-      const medalX = rateX + rateW + detailGap;
-      const optionX = medalX + medalW + detailGap;
+      const optionX = rateX + rateW + detailGap;
       drawPill(part, contentX, pillTop, partW, 19, ...partStyle, null, 13);
       c.font = '800 16px sans-serif'; c.fillStyle = '#e2e8f0';
       c.textBaseline = 'middle';
@@ -334,8 +330,6 @@ export async function renderAdminJacketSkillShareFile({
       c.fillText(levelText, levelX, pillTop + 10);
       c.textAlign = 'right';
       c.fillText(rateText, rateX + rateW, pillTop + 10);
-      const type = Number(r.achievement_rate) === 100 ? 'EXC' : String(r.fc || '').toUpperCase() === 'FC' ? 'FC' : '';
-      drawMedal(type, medalX + medalW / 2, pillTop + 9);
       const option = String(r.play_option || 'NORMAL').toUpperCase();
       const optLabel = option === 'BASS_MIRROR' ? 'B-MIR' : option;
       const visibleOption = part.endsWith('-D') ? option === 'BASS_MIRROR' : option !== 'NORMAL';
@@ -426,8 +420,8 @@ export async function renderAdminJacketSkillShareFile({
       // Keep one stable column position across current/previous rows.
       const fieldGap = 18;
       const labelW = 44;
-      const partW = 74;
-      const medalW = 26;
+      const partW = 64;
+      const clearW = 36;
       const optionW = 61;
       const textFont = '800 18px ui-monospace, monospace';
       const skillFont = '900 21px ui-monospace, monospace';
@@ -444,7 +438,7 @@ export async function renderAdminJacketSkillShareFile({
       let cursor = titleX;
       for (const [name, width] of [
         ['label', labelW], ['part', partW], ['level', levelW],
-        ['rate', rateW], ['medal', medalW], ['option', optionW],
+        ['rate', rateW], ['clear', clearW], ['option', optionW],
         ['skill', skillW], ['delta', deltaW]
       ]) {
         fields[name] = {x:cursor, width};
@@ -478,9 +472,14 @@ export async function renderAdminJacketSkillShareFile({
         const color = isPrevious ? '#cbd5e1' : '#f8fafc';
         drawAlignedValue(Number(row.level || 0).toFixed(2), fields.level, y, textFont, color);
         drawAlignedValue(`${Number(row.achievement_rate || 0).toFixed(2)}%`, fields.rate, y, textFont, color);
-        const medal = Number(row.achievement_rate || 0) >= 99.999 ? 'EXC'
-          : String(row.fc || '').toUpperCase() === 'FC' ? 'FC' : '';
-        drawMedal(medal, fields.medal.x + medalW / 2, y);
+        // 現在と前回で違うことがあるため、線ではなく行ごとに銀と金の文字で出す。
+        const clearType = getClearType(row);
+        if (clearType) {
+          c.font = '900 18px sans-serif';
+          c.textAlign = 'center';
+          c.fillStyle = clearPaint(clearType, y - 9, 18);
+          c.fillText(clearType, fields.clear.x + clearW / 2, y, clearW);
+        }
         const opt = String(row.play_option || 'NORMAL').toUpperCase();
         const partIsDrum = part.endsWith('-D');
         if (opt !== 'NORMAL' && (!partIsDrum || opt === 'BASS_MIRROR')) {

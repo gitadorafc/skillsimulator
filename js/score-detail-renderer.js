@@ -1,9 +1,9 @@
 import {
   getOptionBadgeMarkup,
+  getClearLineMarkup,
   getSongSkillRank
 } from './card-renderer.js';
 import { formatRate, formatSkill } from './scores.js';
-import { bearMedal } from './admin-register-ui.js';
 import { escapeHtml } from './utils/dom.js';
 
 function getOptionDisplayName(option, part = '') {
@@ -33,7 +33,7 @@ export function renderPersonalBest(personalBest, part) {
   if (!personalBest) return '';
 
   // The historical personal best shows the achievement and play option only;
-  // FC medal belongs to each rival comparison row, not this summary.
+  // FC/EXC is shown on each rival comparison row, not in this summary.
   const badges = getHistoricalOptionMarkup(personalBest.play_option, part);
   const badgesMarkup = badges
     ? `<span class="rate-personal-best-badges">${badges}</span>`
@@ -77,17 +77,12 @@ export function renderRateComparisonRows(rows) {
 
   return rows.map(row => {
     const skillClass = `score-rank-${getSongSkillRank(Number(row.skill) || 0)}`;
-    // Same bear-medal icon as the registered-song cards. Empty FCs keep their column.
-    const fcType = Number(row.achievement_rate) === 100
-      ? 'EXC'
-      : String(row.fc || '').toUpperCase();
-    const fcMarkup = fcType === 'EXC' || fcType === 'FC' ? bearMedal(fcType) : '';
     return `
       <div class="rate-row rate-rival-grid ${row.is_self ? 'self' : ''}">
+        ${getClearLineMarkup(row.fc, row.achievement_rate)}
         <div class="rate-user-name" title="${escapeHtml(row.username)}">${escapeHtml(row.username)}${row.is_self ? '（自分）' : ''}</div>
         <div class="rate-rival-option">${getOptionBadgeMarkup(row.play_option)}</div>
         <div class="rate-value">${formatRate(row.achievement_rate)}%</div>
-        <div class="rate-rival-fc">${fcMarkup}</div>
         <div class="rate-skill"><span class="dc-skill-value ${skillClass}">${formatSkill(row.skill)}</span></div>
       </div>`;
   }).join('');
