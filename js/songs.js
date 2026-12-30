@@ -37,6 +37,24 @@ async function findCatalogSong(title, versionId, part = null) {
     && (!part || song.levels[part] != null)) ?? null;
 }
 
+// 曲データにあるパートの一覧。曲が無いときや、この機種の譜面が1つも無いときは null。
+export async function getSongParts(title, instrument, versionId) {
+  const normalized = normalizeSongTitle(title);
+  if (!normalized || !versionId) return null;
+  const { data, error } = await supabase.from('songs')
+    .select('part')
+    .eq('title', normalized)
+    .eq('version_id', versionId);
+  if (error) throw error;
+  // 完全一致が無いときだけ、曲名の表記ゆれを吸収して探す。
+  const found = data?.length
+    ? data.map(row => row.part)
+    : Object.entries((await findCatalogSong(normalized, versionId))?.levels ?? {})
+      .filter(([, level]) => level != null).map(([part]) => part);
+  const parts = partsForInstrument(instrument).filter(part => found.includes(part));
+  return parts.length ? parts : null;
+}
+
 export async function searchSongTitles(keyword = '', instrument = 'GF', versionId = null) {
   const clean = String(keyword || '').trim();
   if (!clean) return [];

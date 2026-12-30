@@ -5,8 +5,8 @@ import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId } from '../../core/version-and-instrument.js';
 import { renderSongSuggestions } from '../../score-form-renderer.js';
 import { formatLevel } from '../../scores.js';
-import { getSongByTitleAndPart, requestSongLevelCorrection, searchSongTitles } from '../../songs.js';
-import { refreshSelectedPart, updateSkillPreview } from './score-form.js';
+import { requestSongLevelCorrection, searchSongTitles } from '../../songs.js';
+import { refreshSelectedPart, showPartsOfSong, updateSkillPreview } from './score-form.js';
 import { getGfDefaultOption } from '../settings/display-settings.js';
 
 export let songSuggestTimer = null;
@@ -14,7 +14,6 @@ export let songSuggestTimer = null;
 export async function suggestSongs() {
   const requestSeq = ++appState.songSuggestRequestSeq;
   const title = $('formTitle').value.trim();
-  const currentPart = $('partSelect').value;
   const versionId = activeVersionId;
   const instrument = activeInstrument;
 
@@ -35,16 +34,15 @@ export async function suggestSongs() {
 
   if (!title) {
     $('songSuggestions').innerHTML = '';
+    $('partSelect').setAvailable(null);
     return;
   }
 
   try {
-    // 候補検索と完全一致確認を並列で実行して待ち時間を短縮する。
-    const [rows, exactCurrentSong] = await Promise.all([
+    // 候補検索と、入力した曲名が曲データにあるかの確認を並列で実行して待ち時間を短縮する。
+    const [rows, songParts] = await Promise.all([
       searchSongTitles(title, instrument, versionId),
-      currentPart
-        ? getSongByTitleAndPart(title, currentPart, versionId)
-        : Promise.resolve(null)
+      showPartsOfSong(title)
     ]);
 
     // 文字入力中に古い検索結果が後から返ってきても画面へ反映しない。
@@ -52,14 +50,13 @@ export async function suggestSongs() {
     if (
       requestSeq !== appState.songSuggestRequestSeq ||
       $('formTitle').value.trim() !== title ||
-      $('partSelect').value !== currentPart ||
       activeVersionId !== versionId ||
       activeInstrument !== instrument
     ) {
       return;
     }
 
-    $('songSuggestions').innerHTML = renderSongSuggestions(rows, title, exactCurrentSong);
+    $('songSuggestions').innerHTML = renderSongSuggestions(rows, title, Boolean(songParts));
 
     // 入力途中の完全一致では自動確定しない。
     // Flow → Flower のように続けて入力できる仕様を維持する。

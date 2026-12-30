@@ -1,6 +1,6 @@
 import { escapeHtml } from './utils/dom.js';
 
-export function renderSongSuggestions(rows, title, exactCurrentSong) {
+export function renderSongSuggestions(rows, title, isKnownSong) {
     // 完全一致する曲名は候補の先頭へ。
     const sortedRows = [...(rows ?? [])].sort((a, b) => {
       const aExact = String(a.title || '') === title ? 1 : 0;
@@ -15,9 +15,8 @@ export function renderSongSuggestions(rows, title, exactCurrentSong) {
         <span>${r.is_hot ? '[HOT] ' : ''}${escapeHtml(r.title)}</span>
       </button>`).join('');
 
-    // 現在の「曲名 + Part」がマスターに完全一致している場合は
-    // 新規登録依頼を絶対に表示しない。
-    const requestHtml = exactCurrentSong ? '' : `
+    // 曲データにある曲には、登録依頼を表示しない。
+    const requestHtml = isKnownSong ? '' : `
       <button class="suggestion request-suggestion"
         data-request-title="${escapeHtml(title)}">
         <span>＋「${escapeHtml(title)}」を曲マスターへ登録依頼</span>
