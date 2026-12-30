@@ -147,6 +147,11 @@
   justify-content: center;
 }
 
+/* 確認の枠は、上の入力欄と左右の端をそろえる。 */
+#authTurnstile > div {
+  width: 100%;
+}
+
 .auth-captcha-status {
   width: 100%;
   min-height: 16px;
@@ -154,6 +159,10 @@
   color: #94a3b8;
   font-size: 10px;
   text-align: center;
+}
+
+.auth-captcha-status:empty {
+  display: none;
 }
 
 .auth-captcha-status.error {
