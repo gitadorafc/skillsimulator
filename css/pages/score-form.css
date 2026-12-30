@@ -44,6 +44,9 @@ body.light-mode .score-form {
 .score-form-body {
   flex: 1 1 auto;
   min-height: 0;
+  /* 入力欄や枠線が端に触れると、iPhoneでは右端が欠ける。左右に余白を取り、位置は変えない。 */
+  margin: 0 -4px;
+  padding: 0 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
