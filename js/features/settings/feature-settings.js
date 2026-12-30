@@ -100,7 +100,6 @@ function applyDisplaySettings(settings) {
   const columnsChanged = settings.skillTargetColumns !== document.body.classList.contains('skill-target-columns');
   writeLocalDisplaySettings(settings);
   if (!columnsChanged) return;
-  if (settings.skillTargetColumns && $('recordTypeFilter')) $('recordTypeFilter').value = '';
   render();
 }
 

@@ -45,18 +45,21 @@ export function renderUserListHead({ key, dir }) {
   }).join('')}<span></span>`;
 }
 
-export function renderUserDetailSkillSections({ hotCards, otherCards, hotCount, otherCount, emptyMessage = '記録がありません' }) {
-  return `
-    <div class="skill-jump" role="group" aria-label="表示する枠">
-      <button type="button" class="active" data-skill-jump="hot">HOT <small>${hotCount}曲</small></button>
-      <button type="button" data-skill-jump="other">OTHER <small>${otherCount}曲</small></button>
-    </div>
-    <div class="sk-section skill-hot-section"><h2>HOT Top25</h2><div class="list-container">
-      ${hotCards || `<div class="empty-state">${emptyMessage}</div>`}
-    </div></div>
-    <div class="sk-section skill-other-section"><h2>OTHER Top25</h2><div class="list-container">
-      ${otherCards || `<div class="empty-state">${emptyMessage}</div>`}
+// 一覧の上のHOT / OTHERなどのタブ。tabsは[値, 表示名, 曲数]の配列。
+export function renderSongTabs(tabs, current) {
+  return `<div class="song-tabs" role="group" aria-label="表示する曲">${tabs.map(([value, label, count]) =>
+    `<button type="button" class="${value === current ? 'active' : ''}" aria-pressed="${value === current}" data-song-tab="${value}">${label} <small>${count}曲</small></button>`
+  ).join('')}</div>`;
+}
+
+// currentTab: 1列表示のときに見せる枠（'HOT' / 'OTHER'）。横並び表示では両方見せる。
+export function renderUserDetailSkillSections({ hotCards, otherCards, hotCount, otherCount, currentTab = 'HOT', emptyMessage = '記録がありません' }) {
+  const section = (value, cards) => `
+    <div class="sk-section skill-${value.toLowerCase()}-section${value === currentTab ? '' : ' song-tab-off'}" data-song-section="${value}"><h2>${value} Top25</h2><div class="list-container">
+      ${cards || `<div class="empty-state">${emptyMessage}</div>`}
     </div></div>`;
+  return renderSongTabs([['HOT', 'HOT', hotCount], ['OTHER', 'OTHER', otherCount]], currentTab)
+    + section('HOT', hotCards) + section('OTHER', otherCards);
 }
 
 export function renderAccountSwitchRows(accounts, currentUserId) {

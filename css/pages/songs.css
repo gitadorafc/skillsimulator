@@ -4,13 +4,14 @@
   margin-bottom: 12px;
 }
 
-/* HOT / OTHERへ1回で移動するボタン。スクロールしても上に残す。 */
-.skill-jump {
+/* ALL / HOT / OTHERのタブ。スクロールしても上に残す。 */
+.song-tabs {
   position: sticky;
   top: 0;
   z-index: 5;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 6px;
   padding: 2px 0 6px;
   background: var(--cleanup-page-dark);
@@ -18,7 +19,7 @@
   box-shadow: 0 -12px 0 var(--cleanup-page-dark);
 }
 
-.skill-jump button {
+.song-tabs button {
   height: 42px;
   border: 1px solid #475569;
   border-radius: 9px;
@@ -28,41 +29,48 @@
   font-weight: 800;
 }
 
-.skill-jump small {
+.song-tabs small {
   margin-left: 4px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.skill-jump button[data-skill-jump="hot"].active {
+.song-tabs button[data-song-tab="HOT"].active {
   border-color: #ef4444;
   background: #7f1d1d;
   color: #fff;
 }
 
-.skill-jump button[data-skill-jump="other"].active {
+.song-tabs button[data-song-tab="OTHER"].active {
   border-color: #38a3c4;
   background: #14506a;
   color: #fff;
 }
 
-body.light-mode .skill-jump {
+.song-tabs button[data-song-tab="ALL"].active {
+  border-color: #2b8a9e;
+  background: #236c80;
+  color: #fff;
+}
+
+body.light-mode .song-tabs {
   background: var(--app-light-page-bg);
   box-shadow: 0 -12px 0 var(--app-light-page-bg);
 }
 
-body.light-mode .skill-jump button:not(.active) {
+body.light-mode .song-tabs button:not(.active) {
   border-color: #94a3b8;
   background: #fff;
   color: #1e293b;
 }
 
-body.light-mode .skill-jump button[data-skill-jump="hot"].active {
+body.light-mode .song-tabs button[data-song-tab="HOT"].active {
   background: #b91c1c;
 }
 
-body.skill-target-columns .skill-jump,
-body:not(.skill-target-columns) .skill-jump + .skill-hot-section > h2 {
+body.skill-target-columns .song-tabs,
+body:not(.skill-target-columns) .song-tab-off,
+body:not(.skill-target-columns) .song-tabs ~ .sk-section > h2 {
   display: none;
 }
 
