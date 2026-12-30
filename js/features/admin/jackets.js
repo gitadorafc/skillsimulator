@@ -86,31 +86,57 @@ async function toWebpJacket(file) {
   } finally { bitmap.close(); }
 }
 
+export function checkJacketInput({ file, url }) {
+  if (url && !/^https:\/\//i.test(url)) throw new Error('https:// で始まるURLを入力してください。');
+  if (file && (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 1024 * 1024)) {
+    throw new Error('JPEG/PNG/WebPの画像を1MB以内で指定してください。');
+  }
+}
+
+// file を優先し、無ければ url を登録する。clear なら登録済みの画像を消す。
+export async function saveJacket(title, { file = null, url = '', clear = false }) {
+  let storagePath = null;
+  if (!clear && file) {
+    const converted = await toWebpJacket(file);
+    storagePath = `master/${crypto.randomUUID()}.webp`;
+    const uploaded = await supabase.storage.from('song-jackets')
+      .upload(storagePath, converted, { contentType: 'image/webp', upsert: false, cacheControl: '31536000' });
+    if (uploaded.error) throw uploaded.error;
+  }
+  const { error } = await supabase.rpc('admin_save_song_jacket', {
+    p_title: title,
+    p_image_url: clear || file ? null : (url || null),
+    p_storage_path: storagePath,
+    p_clear: clear
+  });
+  if (error) throw error;
+}
+
 async function persistAdminJacket(clear = false) {
   const save = $('adminJacketSave');
   const clearButton = $('adminJacketClear');
   const title = editingJacketTitle;
-  const file = $('adminJacketFile').files?.[0];
-  const url = $('adminJacketUrl').value.trim();
   if (!title) return;
-  if (!clear && url && !/^https:\/\//i.test(url)) { $('adminJacketError').textContent = 'https:// で始まるURLを入力してください。'; return; }
-  if (!clear && file && (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 1024*1024)) { $('adminJacketError').textContent = 'JPEG/PNG/WebPの画像を1MB以内で指定してください。'; return; }
-  save.disabled = true; clearButton.disabled = true;
+  const jacket = { file: $('adminJacketFile').files?.[0], url: $('adminJacketUrl').value.trim(), clear };
+  try {
+    if (!clear) checkJacketInput(jacket);
+  } catch (error) {
+    $('adminJacketError').textContent = error.message;
+    return;
+  }
+  save.disabled = true;
+  clearButton.disabled = true;
   $('adminJacketError').textContent = '保存中...';
   try {
-    let storagePath = null;
-    if (!clear && file) {
-      const converted = await toWebpJacket(file);
-      storagePath = `master/${crypto.randomUUID()}.webp`;
-      const uploaded = await supabase.storage.from('song-jackets').upload(storagePath, converted, {contentType:'image/webp',upsert:false,cacheControl:'31536000'});
-      if (uploaded.error) throw uploaded.error;
-    }
-    const {error} = await supabase.rpc('admin_save_song_jacket', {p_title:title,p_image_url:clear || file ? null : (url || null),p_storage_path:storagePath,p_clear:clear});
-    if (error) throw error;
+    await saveJacket(title, jacket);
     closeAdminJacket();
     await loadAdminSongs({ quiet: true });
-  } catch(e) { $('adminJacketError').textContent = '保存失敗: ' + (e.message || e); }
-  finally { save.disabled = false; clearButton.disabled = false; }
+  } catch (e) {
+    $('adminJacketError').textContent = '保存失敗: ' + (e.message || e);
+  } finally {
+    save.disabled = false;
+    clearButton.disabled = false;
+  }
 }
 
 export function bindAdminJacketsEvents() {
