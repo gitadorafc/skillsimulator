@@ -154,6 +154,34 @@ body.skill-target-columns .ar-hot,
   font-weight: 700;
 }
 
+/* クリアランク（js/clear-rank.js）。SSとSで画像の幅が違っても、行ごとの位置がそろうよう枠の幅を決めておく。 */
+.ar-rate:has(.clear-rank) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.clear-rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 27px;
+  height: 20px;
+}
+
+.clear-rank img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 左に置くときは、100.00%の行でもランクの位置がずれないよう、達成率の幅を100.00%に合わせる。 */
+.clear-rank + .ar-rate-value {
+  min-width: 4.35em;
+}
+
 .ar-rate small {
   margin-left: 1px;
   font-size: .72em;
@@ -248,6 +276,15 @@ body.skill-target-columns .ar-title:has(.ar-pending) .ar-song-name {
 
 body.skill-target-columns .ar-rate {
   font-size: 13px;
+}
+
+body.skill-target-columns .ar-rate:has(.clear-rank) {
+  gap: 2px;
+}
+
+body.skill-target-columns .clear-rank {
+  width: 22px;
+  height: 17px;
 }
 
 body.skill-target-columns .ar-option {

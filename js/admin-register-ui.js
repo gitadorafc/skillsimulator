@@ -1,5 +1,6 @@
 import { formatLevel, formatRate, formatSkill } from './scores.js';
 import { getClearLineMarkup, getOptionBadgeMarkup, getSongSkillRank } from './card-renderer.js';
+import { withClearRank } from './clear-rank.js';
 import { escapeHtml } from './utils/dom.js';
 import { fetchJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
 const jacketByTitle = new Map();
@@ -121,7 +122,7 @@ function recordCard(record, readOnly = false) {
     <div class="ar-art">${artwork}</div>
     <div class="ar-chart" data-part="${part}"><span>${part}</span><strong>${formatLevel(record.level)}</strong></div>
     <div class="ar-title">${record.is_hot ? '<span class="ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span>${pendingBadge}</div>
-    <div class="ar-rate"><strong>${formatRate(record.achievement_rate)}</strong><small>%</small></div>
+    <div class="ar-rate">${withClearRank(`<span class="ar-rate-value"><strong>${formatRate(record.achievement_rate)}</strong><small>%</small></span>`, record.achievement_rate)}</div>
     <div class="ar-option">${option}</div>
     <div class="ar-skill"><span class="dc-skill-value score-rank-${skillRank}">${formatSkill(record.skill)}</span></div>
   </article>`;
