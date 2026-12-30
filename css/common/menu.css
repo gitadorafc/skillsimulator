@@ -352,7 +352,7 @@ body.admin-new-ui .menu-screen-dialog {
 }
 
 @media (width < 1100px) {
-  body.admin-new-ui :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
+  body.admin-new-ui :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songPlayersMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
     background: rgba(2,6,23,.72) !important;
     -webkit-backdrop-filter: blur(2px) !important;
     backdrop-filter: blur(2px) !important;
@@ -361,11 +361,11 @@ body.admin-new-ui .menu-screen-dialog {
     justify-content: center !important;
   }
 
-  body.admin-new-ui.light-mode :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
+  body.admin-new-ui.light-mode :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songPlayersMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
     background: rgba(15,23,42,.25) !important;
   }
 
-  body.admin-new-ui :is(#menuMask > .app-menu-sheet, #mypageModal > .mypage-sheet, #featureSettingsMask > .menu-screen-dialog, #tagSettingsMask > .menu-screen-dialog, #skillSyncMask > .menu-screen-dialog, #allScoreSyncMask > .menu-screen-dialog, #skillShareMask > .menu-screen-dialog, #skillHistoryMask > .menu-screen-dialog, #skillRankingMask > .menu-screen-dialog, #officialSkillRankingMask > .menu-screen-dialog, #rivalManageMask > .menu-screen-dialog, #songCatalogMask > .menu-screen-dialog, #howToMask > .menu-screen-dialog, #feedbackMask > .menu-screen-dialog, #supportMask > .menu-screen-dialog, #accountSwitchMask > .menu-screen-dialog) {
+  body.admin-new-ui :is(#menuMask > .app-menu-sheet, #mypageModal > .mypage-sheet, #featureSettingsMask > .menu-screen-dialog, #tagSettingsMask > .menu-screen-dialog, #skillSyncMask > .menu-screen-dialog, #allScoreSyncMask > .menu-screen-dialog, #skillShareMask > .menu-screen-dialog, #skillHistoryMask > .menu-screen-dialog, #skillRankingMask > .menu-screen-dialog, #officialSkillRankingMask > .menu-screen-dialog, #rivalManageMask > .menu-screen-dialog, #songPlayersMask > .menu-screen-dialog, #songCatalogMask > .menu-screen-dialog, #howToMask > .menu-screen-dialog, #feedbackMask > .menu-screen-dialog, #supportMask > .menu-screen-dialog, #accountSwitchMask > .menu-screen-dialog) {
     position: relative !important;
     flex-shrink: 1;
     width: 100% !important;
@@ -378,11 +378,11 @@ body.admin-new-ui .menu-screen-dialog {
 }
 
 @media (max-width: 600px) {
-  body.admin-new-ui :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
+  body.admin-new-ui :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songPlayersMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
     padding: 12px !important;
   }
 
-  body.admin-new-ui :is(#menuMask > .app-menu-sheet, #mypageModal > .mypage-sheet, #featureSettingsMask > .menu-screen-dialog, #tagSettingsMask > .menu-screen-dialog, #skillSyncMask > .menu-screen-dialog, #allScoreSyncMask > .menu-screen-dialog, #skillShareMask > .menu-screen-dialog, #skillHistoryMask > .menu-screen-dialog, #skillRankingMask > .menu-screen-dialog, #officialSkillRankingMask > .menu-screen-dialog, #rivalManageMask > .menu-screen-dialog, #songCatalogMask > .menu-screen-dialog, #howToMask > .menu-screen-dialog, #feedbackMask > .menu-screen-dialog, #supportMask > .menu-screen-dialog, #accountSwitchMask > .menu-screen-dialog) {
+  body.admin-new-ui :is(#menuMask > .app-menu-sheet, #mypageModal > .mypage-sheet, #featureSettingsMask > .menu-screen-dialog, #tagSettingsMask > .menu-screen-dialog, #skillSyncMask > .menu-screen-dialog, #allScoreSyncMask > .menu-screen-dialog, #skillShareMask > .menu-screen-dialog, #skillHistoryMask > .menu-screen-dialog, #skillRankingMask > .menu-screen-dialog, #officialSkillRankingMask > .menu-screen-dialog, #rivalManageMask > .menu-screen-dialog, #songPlayersMask > .menu-screen-dialog, #songCatalogMask > .menu-screen-dialog, #howToMask > .menu-screen-dialog, #feedbackMask > .menu-screen-dialog, #supportMask > .menu-screen-dialog, #accountSwitchMask > .menu-screen-dialog) {
     max-width: 460px !important;
     max-height: calc(100dvh - 24px) !important;
   }
@@ -637,7 +637,7 @@ body.admin-new-ui.light-mode .menu-screen-dialog {
 
   /* Shared desktop work-area geometry: menu sheets and user detail occupy the
      same space, while scrolling, padding and stacking remain specific to each. */
-  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #userDetailPage.user-detail-page) {
+  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songPlayersMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #userDetailPage.user-detail-page) {
     position: fixed !important;
     inset: var(--admin-top-height) 0 0 var(--admin-side-width) !important;
     width: auto !important;
@@ -646,7 +646,7 @@ body.admin-new-ui.light-mode .menu-screen-dialog {
   }
 
   /* Desktop menu destinations are work-area pages, not viewport-wide modal sheets. */
-  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) {
+  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songPlayersMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) {
     padding: 12px !important;
     margin: 0 !important;
     align-items: flex-start !important;
@@ -658,7 +658,7 @@ body.admin-new-ui.light-mode .menu-screen-dialog {
     box-shadow: none !important;
   }
 
-  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) > :first-child {
+  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songPlayersMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) > :first-child {
     position: relative !important;
     flex: 0 0 100% !important;
     width: 100% !important;
@@ -673,7 +673,7 @@ body.admin-new-ui.light-mode .menu-screen-dialog {
     overflow: visible !important;
   }
 
-  body.admin-new-ui.light-mode :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) > :first-child {
+  body.admin-new-ui.light-mode :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songPlayersMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) > :first-child {
     background: #f8fafc !important;
     color: #17243a !important;
     border-color: #cbd5e1 !important;

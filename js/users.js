@@ -20,6 +20,17 @@ export async function getUserSkillTargets(userId, instrument = 'GF', versionId =
   return data ?? [];
 }
 
+// 指定した曲がスキル対象に入っているプレイヤー。
+export async function getSkillTargetPlayers(title, instrument = 'GF', versionId = null) {
+  const { data, error } = await supabase.rpc('get_skill_target_players', {
+    p_title: title,
+    p_instrument: instrument,
+    p_version_id: versionId
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function getSongRateComparison(songId) {
   const { data, error } = await supabase.rpc('get_song_rate_comparison', {
     p_song_id: songId

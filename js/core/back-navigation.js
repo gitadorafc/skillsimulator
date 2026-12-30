@@ -35,6 +35,7 @@ const SCREENS = [
   ['skillRankingMask', 'btnCloseSkillRanking', fromMenu],
   ['officialSkillRankingMask', 'btnCloseOfficialSkillRanking', fromMenu],
   ['rivalManageMask', 'btnCloseRivalManage', fromMenu],
+  ['songPlayersMask', 'btnCloseSongPlayers', fromMenu],
   ['songCatalogMask', 'btnCloseSongCatalog', fromMenu],
   ['feedbackMask', 'btnCloseFeedback', fromMenu],
   ['supportMask', 'btnCloseSupport', fromMenu],
@@ -46,10 +47,10 @@ let base = 0;       // 再読み込み前の履歴が残っているときの、
 let position = 0;   // いまいる履歴の番号
 let moving = false; // history.go() の完了待ち
 
-// ユーザー詳細は、開いた元の画面（ライバル・スレッド）へ戻る。
+// ユーザー詳細は、開いた元の画面（ライバル・曲からプレイヤーを探す・スレッド）へ戻る。
 function userDetailOriginDepth() {
   const origin = getUserDetailOrigin();
-  if (origin === 'rivals') return fromMenu();
+  if (origin === 'rivals' || origin === 'song-players') return fromMenu();
   return origin === 'board' || origin === 'admin-board' ? 1 : 0;
 }
 

@@ -12,6 +12,7 @@ const ADMIN_UNIFIED_MENU_SCREENS = [
   ['skillRankingMask', 'skill-ranking-head-row', 'btnCloseSkillRanking'],
   ['officialSkillRankingMask', 'official-ranking-head', 'btnCloseOfficialSkillRanking'],
   ['rivalManageMask', 'app-menu-head', 'btnCloseRivalManage'],
+  ['songPlayersMask', 'song-players-head', 'btnCloseSongPlayers'],
   ['songCatalogMask', 'song-catalog-head', 'btnCloseSongCatalog'],
   ['howToMask', 'app-menu-head', 'btnCloseHowTo'],
   ['feedbackMask', 'app-menu-head', 'btnCloseFeedback'],

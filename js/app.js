@@ -45,6 +45,7 @@ import { bindOfficialSyncEvents } from './features/sync/official-sync.js';
 import { bindSkillSyncEvents } from './features/sync/skill-sync.js';
 import { bindRateComparisonEvents } from './features/users/rate-comparison.js';
 import { bindRivalsEvents } from './features/users/rivals.js';
+import { bindSongPlayersEvents } from './features/users/song-players.js';
 import { bindUserDetailEvents, userDetailReturnTarget } from './features/users/user-detail.js';
 import { bindUserListEvents } from './features/users/user-list.js';
 
@@ -90,6 +91,7 @@ bindSkillHistoryEvents();
 bindSkillTargetRankingEvents();
 bindOfficialRankingEvents();
 bindSongCatalogEvents();
+bindSongPlayersEvents();
 bindTutorialEvents();
 bindDialogsEvents();
 bindScrollEvents();

@@ -17,6 +17,7 @@ import {
 } from '../records/record-list.js';
 import { clampAdminTwoColumnTitles, getTotalSkillRank } from '../skill/skill-view.js';
 import { openRivalManage } from './rivals.js';
+import { reopenSongPlayers } from './song-players.js';
 
 export let viewedUserId = null;
 export let viewedUserName = '';
@@ -155,6 +156,8 @@ export function closeUserDetail(returnToOrigin = false) {
 
   if (returnToOrigin && returnTarget === 'rivals') {
     openRivalManage();
+  } else if (returnToOrigin && returnTarget === 'song-players') {
+    reopenSongPlayers();
   } else if (returnToOrigin && (returnTarget === 'admin-board' || returnTarget === 'board') && adminBoardCurrentThreadId) {
     $('adminBoardThreadMask').style.display = 'flex';
   }

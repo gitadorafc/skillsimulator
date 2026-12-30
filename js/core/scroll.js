@@ -19,6 +19,7 @@ const GLOBAL_SCROLL_LOCK_OVERLAYS = [
   '#skillSyncMask',
   '#skillHistoryMask',
   '#officialSkillRankingMask',
+  '#songPlayersMask',
   '#songCatalogMask',
   '#accountSwitchMask',
   '#rateCompareMask',

@@ -1,0 +1,329 @@
+/* 曲からプレイヤーを探す画面。 */
+
+.song-players-dialog {
+  width: min(94vw,680px);
+  height: min(92dvh,880px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.song-players-controls {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 112px minmax(0,1fr);
+  gap: 8px;
+  padding: 12px 0 8px;
+}
+
+.song-players-instruments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+}
+
+.song-players-instruments button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.song-players-instruments button.active {
+  background: var(--app-accent);
+  color: #fff;
+}
+
+/* 16px未満にすると、iPhoneで入力時に画面が拡大される。 */
+.song-players-controls input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #111827;
+  color: #f8fafc;
+  font-size: 16px;
+}
+
+.song-players-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.song-players-status {
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.song-players-status:not(:empty) {
+  padding: 6px 2px;
+}
+
+.song-players-status.error {
+  color: #fca5a5;
+}
+
+.song-players-suggestions button {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid #334155;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.song-players-suggestions span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.song-players-suggestions em {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 1px solid #991b1b;
+  border-radius: 5px;
+  background: #450a0a;
+  color: #fecaca;
+  font-size: 11px;
+  font-style: normal;
+}
+
+.song-players-song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 10px;
+}
+
+.song-players-song :is(img, i) {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #1e293b;
+  object-fit: cover;
+}
+
+.song-players-song div {
+  min-width: 0;
+}
+
+.song-players-song strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.song-players-song small {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.song-players-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+
+.song-players-parts button {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.song-players-parts button.active {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #fff;
+}
+
+.song-players-parts small {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.song-players-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.song-players-sort select {
+  height: 40px;
+  padding: 0 28px 0 10px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.song-players-row {
+  width: 100%;
+  min-height: 60px;
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border: 0;
+  border-top: 1px solid #334155;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.song-players-row.self {
+  background: rgba(59,130,246,.16);
+}
+
+.song-players-position {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.song-players-main > strong {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-players-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.song-players-meta :is(.p-badge, .fc-unified-badge) {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 52px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.song-players-values {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.song-players-values strong {
+  display: block;
+  font-size: 17px;
+}
+
+.song-players-values small {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.song-players-empty {
+  padding: 28px 10px;
+  color: #cbd5e1;
+  font-size: 14px;
+  text-align: center;
+}
+
+.song-players-more {
+  width: 100%;
+  min-height: 46px;
+  margin: 10px 0;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  :is(.song-players-row, .song-players-suggestions button):hover {
+    background: rgba(148,163,184,.14);
+  }
+}
+
+body.light-mode .song-players-dialog {
+  border-color: #94a3b8;
+  background: #f8fafc;
+  color: #111827;
+}
+
+body.light-mode .song-players-controls input {
+  border-color: #94a3b8;
+  background: #fff;
+  color: #111827;
+}
+
+body.light-mode :is(.song-players-status, .song-players-song small, .song-players-values small, .song-players-empty, .song-players-position, .song-players-instruments button:not(.active)) {
+  color: #475569;
+}
+
+body.light-mode .song-players-status.error {
+  color: #b91c1c;
+}
+
+body.light-mode :is(.song-players-row, .song-players-suggestions button) {
+  border-color: #cbd5e1;
+}
+
+body.light-mode .song-players-suggestions em {
+  background: #fff;
+  color: #7f1d1d;
+}
+
+body.light-mode .song-players-song :is(img, i) {
+  background: #e2e8f0;
+}
+
+/* メニューの幅が足りないときは「曲から」の後で改行する。 */
+#btnMenuSongPlayers strong {
+  word-break: keep-all;
+}
+
+/* PCでは右側の作業領域全体がスクロールする。 */
+@media (min-width: 1100px) {
+  body.admin-new-ui #songPlayersMask .song-players-body {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+}

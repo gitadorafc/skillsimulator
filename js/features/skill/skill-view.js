@@ -85,7 +85,7 @@ export function syncAdminTwoColumnViewport() {
     'menuMask', 'mypageModal', 'featureSettingsMask', 'tagSettingsMask',
     'skillSyncMask',   'skillHistoryMask',
     'skillRankingMask', 'officialSkillRankingMask', 'rivalManageMask',
-    'songCatalogMask', 'howToMask', 'feedbackMask', 'supportMask',
+    'songPlayersMask', 'songCatalogMask', 'howToMask', 'feedbackMask', 'supportMask',
     'accountSwitchMask', 'rateCompareMask', 'domModal', 'siteDialogMask',
     'adminModal', 'adminPasswordMask',
     'userDetailPage'

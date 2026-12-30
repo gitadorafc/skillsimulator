@@ -24,7 +24,7 @@ const ADMIN_DESKTOP_WORKSPACE_MASK_IDS = [
   'mypageModal','featureSettingsMask','tagSettingsMask',
   'skillSyncMask','skillHistoryMask',
   'skillRankingMask','officialSkillRankingMask','rivalManageMask',
-  'songCatalogMask','howToMask','feedbackMask','supportMask',
+  'songPlayersMask','songCatalogMask','howToMask','feedbackMask','supportMask',
   'accountSwitchMask'
 ];
 const ADMIN_DESKTOP_WORKSPACE_CLOSE = {
