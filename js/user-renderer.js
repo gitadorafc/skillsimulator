@@ -1,5 +1,8 @@
 import { escapeHtml } from './utils/dom.js';
 
+// 文字の☆は端末の書体で高さが変わるので、図形で描く。塗るかどうかは.favorite-toggle.activeで決まる。
+const STAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.35 7.24h7.6l-6.15 4.47 2.35 7.24L12 16.87l-6.15 4.48 2.35-7.24L2.05 9.64h7.6z"/></svg>';
+
 export function renderUserListRow({
   user,
   gfSkill,
@@ -33,7 +36,7 @@ export function renderUserListRow({
             data-favorite-instrument="${instrument}"
             ${user.favorite_pending ? 'disabled aria-busy="true"' : ''}
             aria-label="${escapeHtml(user.username)}を${user.is_favorite ? `${rivalLabel}から外す` : `${rivalLabel}に登録`}"
-            title="${rivalLabel}">${user.is_favorite ? '★' : '☆'}</button>`}
+            title="${rivalLabel}">${STAR_ICON}</button>`}
     </div>`;
 }
 
