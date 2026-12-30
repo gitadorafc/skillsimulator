@@ -189,7 +189,7 @@ body.light-mode .mypage-modal .mypage-sheet {
 
 /* マイページ固有 */
 body.light-mode #mypageModal .mypage-sheet {
-  background: #f3f4f6 !important;
+  background: #fff !important;
 }
 
 body.light-mode #mypageModal .btn-cancel {

@@ -181,7 +181,7 @@ body.light-mode .feedback-history-head span {
 }
 
 body.light-mode .feedback-history-card {
-  background: #e9edf2 !important;
+  background: #fff !important;
   border-color: #cbd5e1 !important;
 }
 
@@ -278,7 +278,7 @@ body.light-mode .feedback-env-note {
 
 body.light-mode .support-dialog {
   border-color: #94a3b8 !important;
-  background: #f3f4f6 !important;
+  background: #fff !important;
   color: #111827 !important;
 }
 

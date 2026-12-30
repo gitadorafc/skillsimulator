@@ -120,7 +120,7 @@ body.light-mode .admin-master-pager button {
 
 body.light-mode .admin-master-pager button.admin-master-arrow,
 body.light-mode .admin-master-jump select {
-  background-color: #f8fafc !important;
+  background-color: #fff !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
   border-color: #94a3b8 !important;
@@ -198,7 +198,7 @@ body.light-mode #adminMasterTable .master-initial-cell select {
 body.light-mode #adminSongToolbar .admin-toolbar-select,
 body.light-mode #adminUserToolbar select {
   border-color: #94a3b8 !important;
-  background-color: #f8fafc !important;
+  background-color: #fff !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
@@ -329,7 +329,7 @@ body.light-mode :is(#btnAdminCsvDownload, #btnAdminCsvUpload) {
 }
 
 body.light-mode .admin-csv-sheet {
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #111827 !important;
 }
 

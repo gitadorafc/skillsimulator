@@ -9,9 +9,11 @@
 @keyframes admin-song-border-pulse {
   0%, 100% {
     --admin-border-pulse-alpha: 0;
+    box-shadow: 0 0 0 transparent;
   }
   50% {
     --admin-border-pulse-alpha: .3;
+    box-shadow: 0 0 7px rgba(255,80,190,.8);
   }
 }
 
@@ -330,7 +332,7 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
 }
 
 body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record {
-  background: linear-gradient(#f3f4f6,#f3f4f6) padding-box,linear-gradient(rgba(255,255,255,var(--admin-border-pulse-alpha)),rgba(255,255,255,var(--admin-border-pulse-alpha))) border-box,var(--admin-song-border-image,linear-gradient(#475569,#475569)) border-box !important;
+  background: linear-gradient(#fff,#fff) padding-box,linear-gradient(rgba(255,255,255,var(--admin-border-pulse-alpha)),rgba(255,255,255,var(--admin-border-pulse-alpha))) border-box,var(--admin-song-border-image,linear-gradient(#475569,#475569)) border-box !important;
   color: #17243a;
 }
 
@@ -558,10 +560,10 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  background-image: var(--skill-side-paint),var(--skill-side-paint);
-  background-position: left top,right top;
-  background-size: 5px 100%,5px 100%;
-  background-repeat: no-repeat,no-repeat;
+  background-image: var(--skill-frame-paint);
+  background-position: left top,right top,left top,left bottom;
+  background-size: 5px 100%,5px 100%,100% 2px,100% 2px;
+  background-repeat: no-repeat;
   animation: skill-sparkle-band-pulse var(--skill-sparkle-cycle,1.6s) ease-in-out infinite;
   animation-play-state: running !important;
 }

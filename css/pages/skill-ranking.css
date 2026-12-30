@@ -313,18 +313,18 @@ body.light-mode .skill-ranking-dialog,
 body.light-mode .skill-ranking-head,
 body.light-mode .skill-ranking-tabs,
 body.light-mode .skill-ranking-row {
-  background: #f8fafc;
+  background: #fff;
   color: #111827;
   border-color: #94a3b8;
 }
 
 body.light-mode .skill-ranking-body {
-  background: #f1f5f9;
+  background: #fff;
   scrollbar-color: #94a3b8 #f1f5f9;
 }
 
 body.light-mode .skill-ranking-fixed-controls {
-  background: #f8fafc;
+  background: #fff;
 }
 
 body.light-mode .skill-ranking-metric strong {

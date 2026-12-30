@@ -137,7 +137,7 @@
 }
 
 body.light-mode .howto-index {
-  background: #f1f5f9;
+  background: #fff;
   border-color: #94a3b8;
   color: #0f172a;
 }
@@ -210,7 +210,7 @@ body.admin-new-ui :is(.admin-workspace-actions > button, .screen-close.screen-cl
 }
 
 body.admin-new-ui.light-mode :is(.admin-workspace-actions > button, .screen-close.screen-close) {
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #1e293b !important;
   -webkit-text-fill-color: #1e293b !important;
   border-color: #94a3b8 !important;

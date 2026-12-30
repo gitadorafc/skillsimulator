@@ -640,7 +640,7 @@ body.light-mode .admin-board-report-sheet,
 body.light-mode .admin-board-thread-body,
 body.light-mode .admin-board-editor-body,
 body.light-mode .admin-board-report-body {
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #111827 !important;
   border-color: #cbd5e1 !important;
 }
@@ -1050,7 +1050,7 @@ body.light-mode .admin-board-report-body textarea::placeholder {
 }
 
 body.light-mode .board-main-toolbar {
-  background: #f8fafc !important;
+  background: #fff !important;
 }
 
 body.light-mode .admin-board-thread-author-label {
@@ -1186,7 +1186,7 @@ body.light-mode .admin-board-report-card .admin-board-report-details.is-empty {
 }
 
 body.light-mode .board-main-fixed {
-  background: var(--app-light-page-bg,#e5e7eb) !important;
+  background: var(--app-light-page-bg) !important;
   border-bottom-color: #cbd5e1;
 }
 

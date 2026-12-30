@@ -260,7 +260,7 @@
 
 body.light-mode .skill-history-dialog {
   border-color: #94a3b8;
-  background: #f3f4f6;
+  background: #fff;
   color: #0f172a;
   box-shadow: 0 18px 45px rgba(15,23,42,.24);
 }
@@ -315,7 +315,7 @@ body.light-mode .skill-history-more {
 }
 
 body.light-mode .skill-history-preview-actions {
-  background: #f3f4f6;
+  background: #fff;
 }
 
 body.light-mode .skill-history-preview-image {
@@ -392,7 +392,7 @@ body.light-mode .skill-history-save-option[data-skill-unified-selection="BOTH"].
 /* Skill history uses the same light row background and border as #viewUsers.
    Rank colors are owned by score-rank-*; preserve white and rainbow ranks. */
 body.admin-new-ui.light-mode #skillHistoryList .skill-history-summary {
-  background: var(--app-light-page-bg,#e5e7eb) !important;
+  background: var(--app-light-page-bg) !important;
   background-image: none !important;
   border-color: #8b98aa !important;
   color: #111827 !important;

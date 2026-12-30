@@ -1,17 +1,17 @@
 /* 曲の詳細・達成率の比較・更新履歴。 */
 
 /* 190.00以上の登録曲・スキル対象は、枠そのものだけを明滅させる。 */
-/* 9500帯は数字を含む親要素ではなく、左右5pxの専用レイヤーだけを明滅させる。 */
+/* 9500帯は数字を含む親要素ではなく、四辺の枠だけを重ねた専用レイヤーを明滅させる。 */
 .rate-compare-dialog .rate-skill.skill-box-sparkle-rainbow::after {
   animation: skill-sparkle-band-pulse var(--skill-sparkle-cycle) ease-in-out infinite !important;
   content: "";
   display: block;
   position: absolute;
   inset: 0;
-  background-image: var(--skill-side-paint), var(--skill-side-paint);
-  background-position: left top,right top;
-  background-size: 5px 100%,5px 100%;
-  background-repeat: no-repeat,no-repeat;
+  background-image: var(--skill-frame-paint);
+  background-position: left top,right top,left top,left bottom;
+  background-size: 5px 100%,5px 100%,100% 2px,100% 2px;
+  background-repeat: no-repeat;
   opacity: 1;
   pointer-events: none;
   z-index: 1;
@@ -233,7 +233,7 @@ body.light-mode .rate-row.self {
 /* 2. 登録曲詳細：上部サマリー/オプション欄/比較ヘッダーをライト化 */
 body.light-mode .rate-compare-dialog .rate-personal-best,
 body.light-mode .rate-compare-dialog .rate-option-summary {
-  background: #e9edf2 !important;
+  background: #fff !important;
   color: #111827 !important;
   border-color: #cbd5e1 !important;
 }
@@ -245,11 +245,11 @@ body.light-mode .rate-compare-dialog .option-share-item strong {
 }
 
 body.light-mode .rate-compare-dialog .rate-compare-body {
-  background: #f3f4f6 !important;
+  background: #fff !important;
 }
 
 body.light-mode .rate-compare-dialog .rate-row {
-  background: #e9edf2 !important;
+  background: #fff !important;
   border-color: #cbd5e1 !important;
 }
 
@@ -263,9 +263,6 @@ body.light-mode .rate-compare-dialog .rate-skill[class*="skill-box-"] {
   -webkit-text-fill-color: #111827 !important;
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;
-  border-top-color: #cbd5e1 !important;
-  border-bottom-color: #cbd5e1 !important;
-  background-color: var(--app-light-card-bg) !important;
 }
 
 @media (max-width: 520px) {
@@ -328,7 +325,7 @@ body.light-mode .rate-compare-dialog .rate-skill[class*="skill-box-"] {
 body.light-mode .history-option-badge {
   color: #334155 !important;
   -webkit-text-fill-color: #334155 !important;
-  background: #f8fafc !important;
+  background: #fff !important;
   border-color: #94a3b8 !important;
 }
 
@@ -444,7 +441,6 @@ body.light-mode .rate-compare-edit-button {
 }
 
 /* 編集ボタンの文字をボタン内の見た目上の中央へ揃える。 */
-/* 横並び登録カードを正とし、左右5pxの帯を避けた位置に上下枠を描画する。 */
 .rate-compare-dialog .rate-skill[class*="skill-box-"] {
   position: relative !important;
   padding: 0 !important;
@@ -453,25 +449,6 @@ body.light-mode .rate-compare-edit-button {
   overflow: hidden !important;
   background-origin: border-box !important;
   background-clip: border-box !important;
-}
-
-.rate-compare-dialog .rate-skill[class*="skill-box-"]::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute;
-  left: 5px;
-  right: 5px;
-  top: 0;
-  bottom: 0;
-  border-top: 1px solid #334155;
-  border-bottom: 1px solid #334155;
-  pointer-events: none;
-  z-index: 0;
-}
-
-body.light-mode .rate-compare-dialog .rate-skill[class*="skill-box-"]::before {
-  border-top-color: #cbd5e1;
-  border-bottom-color: #cbd5e1;
 }
 
 .rate-compare-dialog .rate-skill > .dc-skill-value {
@@ -665,7 +642,7 @@ body.light-mode .rate-compare-edit-button:active {
 }
 
 body.light-mode :is(.rate-score-history, .rate-comment-history) {
-  background: #e9edf2 !important;
+  background: #fff !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
   border-color: #cbd5e1 !important;
