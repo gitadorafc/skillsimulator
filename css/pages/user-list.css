@@ -446,7 +446,7 @@ body:not(.light-mode) #viewUsers .user-list-row:active {
 }
 
 /* 内部スクロール中は負荷を下げるため虹の流れを止め、止まったら再開する。 */
-body.app-scroll-layout.app-scrolling .score-rank-sparkle-rainbow {
+body.app-scroll-layout.app-scrolling :is(.score-rank-rainbow, .score-rank-deep-rainbow, .score-rank-sparkle-rainbow) {
   animation-play-state: paused !important;
 }
 

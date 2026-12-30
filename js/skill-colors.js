@@ -3,7 +3,7 @@
    配色を変更するときは原則ここだけ変更する。
 */
 const SKILL_COLOR_TABLE = Object.freeze([
-  // 9500帯は9000帯と同じ配色。数字と曲カードの外枠の虹が流れるかどうかで区別する。
+  // 9500帯は9000帯と同じ配色。画面では光と流れる速さで区別する（下のRAINBOW_FLOW）。
   { min: 9500, rank: 'sparkle-rainbow', type: 'gradient', direction: '90deg',
     stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
   { min: 9000, rank: 'deep-rainbow', type: 'gradient', direction: '90deg',
@@ -31,20 +31,24 @@ const SKILL_COLOR_TABLE = Object.freeze([
 
 // サイト上の文字の配色。8000以下のダークモードは上の表の色をそのまま使う。
 // 白い背景では下端の白が消えるため、ライトモードは同じ色味で濃くする。
-// 虹のランクは、8500帯が淡い虹、9000帯が濃い虹、9500帯が濃い虹＋流れる、の3段階。
-const VIVID = {
-  dark: ['#ff4b4b', '#ff9d1f', '#ffe92e', '#2fe35a', '#2fb8ff', '#b070ff'],
-  light: ['#e00020', '#d95000', '#a87900', '#008a3a', '#0062e0', '#7a18e0', '#c8009a']
+// 8500以上の虹は公式と同じく上下のグラデーションで、下から上へ流れる。
+// 8500帯は淡い虹、9000帯は濃い虹、9500帯は濃い虹＋光をまとい、流れも速い。
+const PALE = {
+  dark: ['#9bd3ff', '#9cf0ae', '#fff09a', '#ffcb94', '#ffa9bf', '#d6b4ff'],
+  light: ['#3f9ae6', '#3dae78', '#b9962c', '#ec8450', '#e8629b', '#a27ae8']
 };
-// 流れる虹は、端がつながる配色を2周分並べ、1周分動かして繰り返す。
-const flowingRainbow = colors => ['90deg', ...colors, ...colors, colors[0]];
+const VIVID = {
+  dark: ['#2fb8ff', '#2fe35a', '#ffe92e', '#ff9d1f', '#ff4b4b', '#d25cff'],
+  light: ['#0062e0', '#008a3a', '#a87900', '#d95000', '#e00020', '#a010c8']
+};
+const RAINBOW_FLOW = Object.freeze({
+  rainbow: { colors: PALE, seconds: 3 },
+  'deep-rainbow': { colors: VIVID, seconds: 3 },
+  'sparkle-rainbow': { colors: VIVID, seconds: 1.5, glow: { dark: '0 0 3px #ff7bd5', light: '0 0 2.5px #ff7bd5' } }
+});
+// 端がつながる1周分の虹。上下に繰り返して並べ、1周分動かす。
+const rainbowPaint = colors => `linear-gradient(180deg,${[...colors, colors[0]].join(',')})`;
 const SKILL_TEXT_COLORS = Object.freeze({
-  'sparkle-rainbow': { dark: flowingRainbow(VIVID.dark), light: flowingRainbow(VIVID.light) },
-  'deep-rainbow': { dark: ['90deg', ...VIVID.dark], light: ['90deg', ...VIVID.light] },
-  rainbow: {
-    dark: ['90deg', '#ffb8b8', '#ffe7a3', '#b4f0bf', '#b3dcff', '#dcc6ff'],
-    light: ['90deg', '#de4f8c', '#dd7440', '#35a06c', '#2f8bd8', '#9567de']
-  },
   gold: { light: ['#9a6b00', '#dfab00'] },
   silver: { light: ['#555b63', '#93a1a6'] },
   bronze: { light: ['#a04405', '#dd8a58'] },
@@ -68,13 +72,30 @@ function skillTextRule(selector, paint) {
     return `${selector}{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;` +
       `-webkit-text-fill-color:${paint}!important;color:${paint}!important;filter:none!important;text-shadow:none!important;}`;
   }
-  // 2色だけの指定は、上から下へのグラデーション。行の高さではなく数字の高さに合わせて色を変える。
-  const vertical = paint.length === 2;
-  const stops = vertical ? ['180deg', `${paint[0]} calc(50% - .34em)`, `${paint[1]} calc(50% + .36em)`] : paint;
-  // backgroundでまとめて指定すると位置まで固定され、9500帯の虹が流れなくなる。
-  return `${selector}{background-color:transparent!important;background-image:linear-gradient(${stops.join(',')})!important;-webkit-background-clip:text!important;background-clip:text!important;` +
+  // 上から下へのグラデーション。行の高さではなく数字の高さに合わせて色を変える。
+  return clippedTextRule(selector, `linear-gradient(180deg,${paint[0]} calc(50% - .34em),${paint[1]} calc(50% + .36em))`);
+}
+
+function clippedTextRule(selector, image) {
+  // backgroundでまとめて指定すると位置まで固定され、虹が流れなくなる。
+  return `${selector}{background-color:transparent!important;background-image:${image}!important;-webkit-background-clip:text!important;background-clip:text!important;` +
     `-webkit-text-fill-color:transparent!important;color:transparent!important;text-shadow:none!important;}`;
 }
+
+function rainbowTextRule(rank) {
+  const { colors, seconds, glow } = RAINBOW_FLOW[rank];
+  const selector = `.score-rank-${rank}`;
+  const light = `body.light-mode ${selector}`;
+  return clippedTextRule(selector, rainbowPaint(colors.dark)) + clippedTextRule(light, rainbowPaint(colors.light)) +
+    `${selector},${light}{background-size:100% 1em!important;background-repeat:repeat!important;animation:skill-text-flow ${seconds}s linear infinite!important;}` +
+    (glow ? `${selector}{filter:drop-shadow(${glow.dark})!important;}${light}{filter:drop-shadow(${glow.light})!important;}` : '') +
+    // 曲カードの外枠も、数字と同じ配色と速さで流す（css/pages/songs.css）。
+    `.skill-row-${rank}{--skill-flow-paint:${rainbowPaint(colors.dark)};--skill-flow-time:${seconds}s;}` +
+    `body.light-mode .skill-row-${rank}{--skill-flow-paint:${rainbowPaint(colors.light)};}`;
+}
+
+// 数字と曲カードの外枠の虹が流れるランクか。
+export const isFlowingRank = rank => Object.hasOwn(RAINBOW_FLOW, rank);
 
 export function getSkillColorRowByTotalValue(totalValue) {
   const value = Number(totalValue) || 0;
@@ -110,23 +131,13 @@ function installSkillColorCss() {
 
   style.textContent = SKILL_COLOR_TABLE.map(row => {
     // TOTAL / HOT / OTHER / ユーザーリスト等の文字色
+    if (RAINBOW_FLOW[row.rank]) return rainbowTextRule(row.rank);
     const colors = SKILL_TEXT_COLORS[row.rank];
     const dark = colors.dark || row.color || row.stops.map(([color]) => color);
     const { light } = colors;
     const selector = `.score-rank-${row.rank}`;
-    const textRule = skillTextRule(selector, dark) + skillTextRule(`body.light-mode ${selector}`, light);
-
-    const flowRule = row.rank === 'sparkle-rainbow'
-      ? `${selector},body.light-mode ${selector}{background-size:200% 100%!important;animation:skill-text-flow 2.2s linear infinite!important;}`
-      : '';
-
-    return textRule + flowRule;
+    return skillTextRule(selector, dark) + skillTextRule(`body.light-mode ${selector}`, light);
   }).join('\n');
-
-  // 9500帯の曲カードの外枠も、数字と同じ配色の虹を流す（css/pages/songs.css）。
-  const flow = SKILL_TEXT_COLORS['sparkle-rainbow'];
-  style.textContent += `\nbody{--skill-flow-paint:linear-gradient(${flow.dark.join(',')});}` +
-    `body.light-mode{--skill-flow-paint:linear-gradient(${flow.light.join(',')});}`;
 
   document.head.appendChild(style);
 }
