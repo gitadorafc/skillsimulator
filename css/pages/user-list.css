@@ -596,7 +596,24 @@ body #viewUsers .user-list-name {
 }
 
 body #viewUsers .user-list-skill {
+  position: relative;
+  overflow: visible !important;
   justify-content: center !important;
+}
+
+/* 隣の数字とつながって見えないよう、列の間に細い線を入れる。 */
+body #viewUsers :is(.user-list-dm, .user-list-total)::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: -2px;
+  width: 1px;
+  background: #3a485e;
+}
+
+body.light-mode #viewUsers :is(.user-list-dm, .user-list-total)::before {
+  background: #c3ccd8;
 }
 
 body #viewUsers .user-list-skill-value {

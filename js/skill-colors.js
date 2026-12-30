@@ -30,7 +30,7 @@ const SKILL_COLOR_TABLE = Object.freeze([
 ]);
 
 // サイト上の文字の配色。8000以下のダークモードは上の表の色をそのまま使う。
-// 白い背景では下端の白が消えるため、ライトモードは同じ色味で濃くし、細い縁取りで形を保つ。
+// 白い背景では下端の白が消えるため、ライトモードは同じ色味で濃くする。
 // 虹のランクは、8500帯が淡い虹、9000帯が濃い虹、9500帯が濃い虹＋流れる、の3段階。
 const VIVID = {
   dark: ['#ff4b4b', '#ff9d1f', '#ffe92e', '#2fe35a', '#2fb8ff', '#b070ff'],
@@ -43,22 +43,22 @@ const SKILL_TEXT_COLORS = Object.freeze({
   'deep-rainbow': { dark: ['90deg', ...VIVID.dark], light: ['90deg', ...VIVID.light] },
   rainbow: {
     dark: ['90deg', '#ffb8b8', '#ffe7a3', '#b4f0bf', '#b3dcff', '#dcc6ff'],
-    light: ['90deg', '#cc626d', '#ab7a2a', '#4f9066', '#4f84c4', '#9069bd']
+    light: ['90deg', '#de4f8c', '#dd7440', '#35a06c', '#2f8bd8', '#9567de']
   },
-  gold: { light: ['#a87800', '#e3c02f'] },
-  silver: { light: ['#5f6368', '#a9b8ba'] },
-  bronze: { light: ['#a84a08', '#e8a37a'] },
-  'red-grad': { light: ['#d80022', '#ff93a3'] },
+  gold: { light: ['#9a6b00', '#dfab00'] },
+  silver: { light: ['#555b63', '#93a1a6'] },
+  bronze: { light: ['#a04405', '#dd8a58'] },
+  'red-grad': { light: ['#d00020', '#f7728a'] },
   red: { light: '#e00020' },
-  'purple-grad': { light: ['#c012c6', '#f59bf8'] },
+  'purple-grad': { light: ['#b80fbe', '#e878ee'] },
   purple: { light: '#cf1fd6' },
-  'blue-grad': { light: ['#0b62cf', '#83bdff'] },
+  'blue-grad': { light: ['#0a5cc4', '#5ea6f7'] },
   blue: { light: '#1273e6' },
-  'green-grad': { light: ['#008a18', '#74d486'] },
+  'green-grad': { light: ['#007d16', '#4dbd64'] },
   green: { light: '#00961a' },
-  'yellow-grad': { light: ['#957600', '#e0c640'] },
+  'yellow-grad': { light: ['#857000', '#c9ae00'] },
   yellow: { light: '#a88600' },
-  'orange-grad': { light: ['#d25400', '#ffb27a'] },
+  'orange-grad': { light: ['#c84e00', '#f7904c'] },
   orange: { light: '#e06200' },
   white: { light: '#1f2937' }
 });
@@ -116,15 +116,11 @@ function installSkillColorCss() {
     const selector = `.score-rank-${row.rank}`;
     const textRule = skillTextRule(selector, dark) + skillTextRule(`body.light-mode ${selector}`, light);
 
-    // ライトモードの縦グラデーションは、下の淡い部分が白に溶けないよう上の色で縁取る。
-    const outlineRule = Array.isArray(light) && light.length === 2
-      ? `body.light-mode ${selector}{-webkit-text-stroke:.2px ${light[0]}!important;}` : '';
-
     const flowRule = row.rank === 'sparkle-rainbow'
       ? `${selector},body.light-mode ${selector}{background-size:200% 100%!important;animation:skill-text-flow 2.2s linear infinite!important;}`
       : '';
 
-    return textRule + outlineRule + flowRule;
+    return textRule + flowRule;
   }).join('\n');
 
   // 9500帯の曲カードの外枠も、数字と同じ配色の虹を流す（css/pages/songs.css）。
