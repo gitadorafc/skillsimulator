@@ -20,6 +20,7 @@ import {
   captureOfficialRankingTokenRequest, processOfficialRankingTokenRequest
 } from '../features/ranking/official-ranking.js';
 import { closeSkillTargetRanking } from '../features/ranking/skill-target-ranking.js';
+import { closeSongPlayers } from '../features/users/song-players.js';
 import { fetchMyScoreRows, loadScores } from '../features/records/record-list.js';
 import { fetchTagData } from '../features/records/tags.js';
 import {
@@ -157,6 +158,7 @@ export async function init() {
       $('btnAdmin').classList.add('hidden');
       $('mypageUserSwitchBlock')?.classList.add('hidden');
       closeSkillTargetRanking();
+      closeSongPlayers();
       closeSkillHistory();
       $('menuOfuseSupport')?.classList.add('hidden');
       closeAdmin();

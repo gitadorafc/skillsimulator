@@ -107,6 +107,27 @@
   </div>
 </div>
 
+<div id="songPlayersMask" class="site-dialog-mask" role="dialog" aria-modal="true" aria-labelledby="songPlayersTitle">
+  <div class="song-players-dialog menu-screen-dialog">
+    <div class="song-players-head">
+      <div><strong id="songPlayersTitle">曲からプレイヤーを探す</strong><div id="songPlayersVersion" class="song-catalog-version"></div></div>
+      <button id="btnCloseSongPlayers" type="button">戻る</button>
+    </div>
+    <div class="song-players-controls">
+      <div class="song-players-instruments" role="group" aria-label="機種">
+        <button type="button" data-song-players-instrument="GF">GF</button>
+        <button type="button" data-song-players-instrument="DM">DM</button>
+      </div>
+      <input id="songPlayersSearch" type="search" autocomplete="off" enterkeyhint="search" placeholder="曲名を入力" aria-label="曲名">
+    </div>
+    <div id="songPlayersBody" class="song-players-body">
+      <div id="songPlayersStatus" class="song-players-status" role="status" aria-live="polite"></div>
+      <div id="songPlayersSuggestions" class="song-players-suggestions"></div>
+      <div id="songPlayersResult"></div>
+    </div>
+  </div>
+</div>
+
 <div id="songCatalogMask" class="site-dialog-mask" role="dialog" aria-modal="true" aria-labelledby="songCatalogTitle">
   <div class="song-catalog-dialog menu-screen-dialog">
     <div class="song-catalog-head">
