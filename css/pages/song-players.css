@@ -1,4 +1,4 @@
-/* 曲からプレイヤーを探す画面。 */
+/* プレイヤー検索の画面。 */
 
 .song-players-dialog {
   width: min(94vw,680px);
@@ -335,11 +335,6 @@ body.light-mode .song-players-suggestions em {
 
 body.light-mode .song-players-song :is(img, i) {
   background: #e2e8f0;
-}
-
-/* メニューの幅が足りないときは「曲から」の後で改行する。 */
-#btnMenuSongPlayers strong {
-  word-break: keep-all;
 }
 
 /* PCでは右側の作業領域全体がスクロールする。 */
