@@ -2,9 +2,10 @@
 import { $ } from '../../utils/dom.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
 import { currentUserId } from '../../core/session.js';
-import { activeVersionId } from '../../core/version-and-instrument.js';
-import { renderAdminUserList } from '../../admin-renderer.js';
-import { accountAdmin, getAdminUsers } from '../../admin.js';
+import { activeInstrument, activeVersionId } from '../../core/version-and-instrument.js';
+import { renderAdminUserCard, renderAdminUserList, renderAdminUserSkills } from '../../admin-renderer.js';
+import { ADMIN_ACCOUNT_LIMIT, accountAdmin, listAdminAccounts, mergeAdminUsers } from '../../admin.js';
+import { listBoardUserStates } from '../../admin-board.js';
 import { listUserSummaries } from '../../users.js';
 import { loadAdminBody } from './admin-body.js';
 
@@ -66,50 +67,125 @@ function updateAdminUserSelectionUi() {
   $('btnAdminDeleteSelectedUsers')?.classList.toggle('hidden', count === 0);
 }
 
-export async function loadAdminUsers({ quiet = false } = {}) {
-  await loadAdminBody(async () => {
-    adminUsers = await getAdminUsers($('adminUserSearch').value, activeVersionId);
-    const validIds = new Set(adminUsers.map(user => user.id));
-    adminSelectedUserIds = new Set([...adminSelectedUserIds].filter(id => validIds.has(id)));
-    const allowedKeys = new Set([
-      'username', 'activity_level', 'last_open_at', 'last_update_at',
-      'last_sign_in_at', 'created_at'
-    ]);
-    const key = allowedKeys.has(adminUserSort.key)
-      ? adminUserSort.key
-      : 'created_at';
-    const direction = adminUserSort.dir === 'asc' ? 1 : -1;
-    const activityScore = { E:1, D:2, C:3, B:4, A:5, S:6 };
-    const sortedUsers = [...adminUsers].sort((a, b) => {
-      if (key === 'username') {
-        return String(a.username || '').localeCompare(
-          String(b.username || ''), 'ja'
-        ) * direction;
-      }
-      if (key === 'activity_level') {
-        const difference = (activityScore[a.activity_level] || 0)
-          - (activityScore[b.activity_level] || 0);
-        if (difference) return difference * direction;
-        return String(a.username || '').localeCompare(String(b.username || ''), 'ja');
-      }
-      const aTime = a[key] ? new Date(a[key]).getTime() : null;
-      const bTime = b[key] ? new Date(b[key]).getTime() : null;
-      if (aTime == null && bTime != null) return 1;
-      if (aTime != null && bTime == null) return -1;
-      if (aTime !== bTime) return ((aTime || 0) - (bTime || 0)) * direction;
-      return String(a.username || '').localeCompare(String(b.username || ''), 'ja');
-    });
-    const formatAdminDate = value => value
-      ? new Date(value).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' })
-      : '記録なし';
+const ACTIVITY_SCORE = { E: 1, D: 2, C: 3, B: 4, A: 5, S: 6 };
+// toLocaleString は呼ぶたびに書式を作り直して遅いので、1つを使い回す。
+const adminDateFormat = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'short', timeStyle: 'short' });
+const formatAdminDate = value => value ? adminDateFormat.format(new Date(value)) : '記録なし';
+const compareNames = new Intl.Collator('ja').compare;
 
-    return renderAdminUserList({
-      users: sortedUsers,
-      formatDate: formatAdminDate,
-      selectedUserIds: adminSelectedUserIds,
-      openUserIds: adminOpenUserIds
+// 取得済みの全ユーザー。検索と並べ替えは通信せず、ここから作り直す。
+let loadedUsers = null; // { owner, versionId, users }
+let accountLimitReached = false; // 1回で全員を取得できない人数になったら、検索はDBに任せる。
+let isAdminUserViewCurrent = () => false;
+let drawnCards = []; // 画面にあるカード。[{ id, frame, skills }]
+
+function sortAdminUsers(users) {
+  const { key } = adminUserSort;
+  const direction = adminUserSort.dir === 'asc' ? 1 : -1;
+  const valueOf = {
+    username: () => null,
+    activity_level: user => ACTIVITY_SCORE[user.activity_level] || 0
+  }[key] || (user => user[key] ? new Date(user[key]).getTime() : null);
+  return users
+    .map(user => ({ user, name: String(user.username || ''), value: valueOf(user) }))
+    .sort((a, b) => {
+      if (key === 'username') return compareNames(a.name, b.name) * direction;
+      if (a.value == null && b.value != null) return 1;
+      if (a.value != null && b.value == null) return -1;
+      if (a.value !== b.value) return (a.value - b.value) * direction;
+      return compareNames(a.name, b.name);
+    })
+    .map(entry => entry.user);
+}
+
+function drawAdminUsers() {
+  const keyword = $('adminUserSearch').value.trim().toLowerCase();
+  adminUsers = loadedUsers.users.filter(user => String(user.username || '').toLowerCase().includes(keyword));
+  const validIds = new Set(adminUsers.map(user => user.id));
+  adminSelectedUserIds = new Set([...adminSelectedUserIds].filter(id => validIds.has(id)));
+
+  const options = { formatDate: formatAdminDate, selectedUserIds: adminSelectedUserIds, openUserIds: adminOpenUserIds };
+  const waitingSkills = renderAdminUserSkills({ gf_skill: null });
+  const cards = sortAdminUsers(adminUsers).map(user => {
+    const skills = renderAdminUserSkills(user);
+    const frame = renderAdminUserCard({ ...user, gf_skill: null }, options);
+    return { id: user.id, skills, frame, html: () => frame.replace(waitingSkills, skills) };
+  });
+
+  const body = $('adminBody');
+  const list = body.querySelector('.admin-user-list');
+  const sameOrder = list && cards.length === drawnCards.length
+    && cards.every((card, index) => card.id === drawnCards[index].id);
+  if (sameOrder) {
+    // 並びが同じなら変わった所だけ直し、スクロール位置と押しかけのボタンを保つ。
+    [...list.children].forEach((element, index) => {
+      const card = cards[index];
+      const drawn = drawnCards[index];
+      if (card.frame !== drawn.frame) element.outerHTML = card.html();
+      else if (card.skills !== drawn.skills) element.querySelector('.admin-user-skills').innerHTML = card.skills;
     });
+  } else {
+    body.innerHTML = renderAdminUserList(cards.map(card => card.html()));
+  }
+  drawnCards = cards;
+  updateAdminUserSelectionUi();
+}
+
+// 検索・並べ替え。取得済みの一覧があれば通信しない。
+function refilterAdminUsers() {
+  if (loadedUsers && !accountLimitReached) {
+    if (!isAdminUserViewCurrent()) return;
+    $('adminBody').scrollTop = 0;
+    drawAdminUsers();
+  } else {
+    loadAdminUsers();
+  }
+}
+
+// 前回の一覧があれば先に見せてから取り直す。refresh は「再読み込み」用で、スキルも必ず取り直す。
+export async function loadAdminUsers({ quiet = false, refresh = false } = {}) {
+  const versionId = activeVersionId;
+  const owner = currentUserId;
+  if (loadedUsers?.owner !== owner || loadedUsers.versionId !== versionId) loadedUsers = null;
+
+  const loaded = await loadAdminBody(async isCurrent => {
+    isAdminUserViewCurrent = isCurrent;
+    if (loadedUsers && !quiet && !refresh && !accountLimitReached) drawAdminUsers();
+
+    const show = (accounts, summaries, boardStates) => {
+      const users = mergeAdminUsers(accounts, summaries ?? [], boardStates);
+      if (!summaries) {
+        const previous = new Map((loadedUsers?.users ?? []).map(user => [user.id, user]));
+        users.forEach(user => {
+          user.gf_skill = previous.get(user.id)?.gf_skill ?? null;
+          user.dm_skill = previous.get(user.id)?.dm_skill ?? null;
+        });
+      }
+      loadedUsers = { owner, versionId, users };
+      drawAdminUsers();
+    };
+
+    const keyword = accountLimitReached ? $('adminUserSearch').value : '';
+    let summaries = null;
+    const summariesRequest = fetchAdminUserListCached(keyword, activeInstrument, versionId, refresh)
+      .then(rows => { summaries = rows; });
+    summariesRequest.catch(() => {}); // 失敗は下の await で扱う。
+    const [accounts, boardStates] = await Promise.all([listAdminAccounts(keyword), listBoardUserStates()]);
+    if (!isCurrent()) return;
+    if (!accountLimitReached && accounts.length >= ADMIN_ACCOUNT_LIMIT) {
+      accountLimitReached = true;
+      if ($('adminUserSearch').value.trim()) return loadAdminUsers({ quiet, refresh });
+    }
+
+    // スキルの集計だけ時間がかかるので、届いていなければ先に一覧を出す。
+    if (!summaries) {
+      show(accounts, null, boardStates);
+      await summariesRequest;
+      if (!isCurrent()) return;
+    }
+    show(accounts, summaries, boardStates);
   }, { quiet });
+  if (!loaded && isAdminUserViewCurrent()) loadedUsers = null; // 失敗後の検索では取得し直す。
   updateAdminUserSelectionUi();
 }
 
@@ -175,7 +251,7 @@ async function handleAdminUserClick(e) {
 export function bindAdminUsersEvents() {
   $('adminUserSearch').addEventListener('input', () => {
     clearTimeout(adminUserSearchTimer);
-    adminUserSearchTimer = setTimeout(() => loadAdminUsers(), 250);
+    adminUserSearchTimer = setTimeout(refilterAdminUsers, 100);
   });
   $('adminUserSortKey')?.addEventListener('change', event => {
     const allowedKeys = new Set([
@@ -185,11 +261,11 @@ export function bindAdminUsersEvents() {
     adminUserSort.key = allowedKeys.has(event.target.value)
       ? event.target.value
       : 'created_at';
-    loadAdminUsers();
+    refilterAdminUsers();
   });
   $('adminUserSortDir')?.addEventListener('change', event => {
     adminUserSort.dir = event.target.value === 'asc' ? 'asc' : 'desc';
-    loadAdminUsers();
+    refilterAdminUsers();
   });
 
   $('btnAdminDeleteSelectedUsers')?.addEventListener('click', async () => {

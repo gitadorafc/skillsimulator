@@ -21,7 +21,7 @@ export let adminTab = 'songs';
 const TAB_LOADERS = {
   songs: () => loadAdminSongs(),
   requests: () => loadAdminRequests(),
-  users: () => loadAdminUsers(),
+  users: options => loadAdminUsers(options),
   board: () => loadAdminBoard(),
   feedback: () => loadAdminFeedback(),
   settings: () => loadAdminSettingUsage(),
@@ -97,7 +97,7 @@ export function bindAdminScreenEvents() {
 
   $('btnAdminReload').addEventListener('click', () => {
     void refreshTabCounts();
-    TAB_LOADERS[adminTab]();
+    TAB_LOADERS[adminTab]({ refresh: true });
   });
 
   document.querySelectorAll('.admin-tab').forEach(btn => {
