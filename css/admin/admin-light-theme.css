@@ -1,6 +1,5 @@
 /* APP VERSION 3.18.5: 管理画面のライトモード対応 */
 body.light-mode .admin-modal {
-  color-scheme:light;
   background:#f8fafc !important;
   color:#111827 !important;
 }
@@ -8,7 +7,6 @@ body.light-mode .admin-header {
   background:#ffffff !important;
   color:#111827 !important;
   border-bottom-color:#cbd5e1 !important;
-  box-shadow:0 3px 8px rgba(15,23,42,.12);
 }
 body.light-mode .admin-title,
 body.light-mode .admin-card-title {
@@ -50,7 +48,6 @@ body.light-mode .admin-toolbar input {
 body.light-mode .admin-toolbar input::placeholder {
   color:#64748b !important;
   -webkit-text-fill-color:#64748b !important;
-  opacity:1 !important;
 }
 body.light-mode .admin-toolbar input:focus {
   outline:2px solid rgba(37,99,235,.20) !important;

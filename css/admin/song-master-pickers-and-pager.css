@@ -25,7 +25,6 @@
 #adminMasterTable .master-order-cell input{
   width:100%;
   min-width:0;
-  box-sizing:border-box;
 }
 #btnAdminSaveAllSongs{
   background:#059669;
@@ -35,7 +34,6 @@
   opacity:.55;
 }
 body.light-mode #btnAdminSaveAllSongs{
-  background:#059669;
   color:#fff;
 }
 @media (max-width:600px){
@@ -63,14 +61,6 @@ body.light-mode #btnAdminSaveAllSongs{
   padding-left:6px;
   padding-right:6px;
 }
-.admin-master-nearby{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  min-width:0;
-}
-.admin-master-pager button.admin-master-page,
 .admin-master-pager button.admin-master-arrow{
   display:inline-flex;
   align-items:center;
@@ -88,11 +78,6 @@ body.light-mode #btnAdminSaveAllSongs{
   font-size:12px;
   font-weight:900;
 }
-.admin-master-pager button.admin-master-page.active{
-  background:var(--app-accent);
-  border-color:var(--app-accent-pressed);
-  color:#fff;
-}
 .admin-master-jump{
   flex:0 0 auto;
   display:inline-flex;
@@ -104,15 +89,12 @@ body.light-mode #btnAdminSaveAllSongs{
   padding:0 30px 0 8px !important;
   border:1px solid #475569;
   border-radius:7px;
-  background-color:#111827;
-  color:#e5e7eb;
   background-position:calc(100% - 8px) 50% !important;
   background-size:14px 14px !important;
   font-size:12px;
   font-weight:900;
   text-align:center;
 }
-body.light-mode .admin-master-pager button.admin-master-page,
 body.light-mode .admin-master-pager button.admin-master-arrow,
 body.light-mode .admin-master-jump select{
   background-color:#f8fafc !important;
@@ -120,14 +102,7 @@ body.light-mode .admin-master-jump select{
   -webkit-text-fill-color:#111827 !important;
   border-color:#94a3b8 !important;
 }
-body.light-mode .admin-master-pager button.admin-master-page.active{
-  background:var(--app-accent) !important;
-  color:#fff !important;
-  -webkit-text-fill-color:#fff !important;
-  border-color:var(--app-accent-pressed) !important;
-}
 @media (max-width:520px){
-  .admin-master-nearby{ display:none; }
   .admin-master-jump select{ min-width:92px; }
 }
 

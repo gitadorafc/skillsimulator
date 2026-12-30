@@ -49,8 +49,8 @@
 .app-loading-content>span{margin-top:9px;color:#94a3b8;font-size:12px;font-weight:800;}
 .app-loading-dots{display:flex;gap:15px;margin-top:23px;}
 .app-loading-dots i{width:9px;height:9px;border-radius:50%;background:#e8336a;animation:app-loading-dot 1.2s ease-in-out infinite !important;}
-.app-loading-dots i:nth-child(2){background:#f5b522;animation-delay:.2s;}
-.app-loading-dots i:nth-child(3){background:#16dfff;animation-delay:.4s;}
+.app-loading-dots i:nth-child(2){background:#f5b522;}
+.app-loading-dots i:nth-child(3){background:#16dfff;}
 @keyframes app-loading-spin{to{transform:rotate(360deg);}}
 @keyframes app-loading-counter-spin{to{transform:rotate(-360deg);}}
 @keyframes app-loading-dot{0%,60%,100%{transform:translateY(0);opacity:.45;}30%{transform:translateY(-6px);opacity:1;}}
@@ -65,9 +65,4 @@ body.light-mode .app-loading-symbol{color:#334155;}
   .app-loading-content>strong{font-size:18px;}
 }
 /* iOSの「視差効果を減らす」がONでも、既存のスキル演出と同じく動作させる。 */
-@media(prefers-reduced-motion:reduce){
-  .app-loading-ring{animation:app-loading-spin 2.2s linear infinite !important;}
-  .app-loading-symbol{animation:app-loading-counter-spin 2.2s linear infinite !important;}
-  .app-loading-dots i{animation:app-loading-dot 1.2s ease-in-out infinite !important;}
-}
 

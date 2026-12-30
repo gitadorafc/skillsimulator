@@ -10,14 +10,9 @@ body.light-mode .skill-sync-encoding-note{
 }
 
 /* ライトモードで青系の主要アクション背景を使う要素は白文字に統一 */
-body.light-mode .p-tab-btn.active,
 body.light-mode .btn-add-inline,
 body.light-mode .btn-submit,
 body.light-mode .site-dialog-ok,
-body.light-mode .menu-primary-btn,
-body.light-mode .mypage-action-btn,
-body.light-mode .feature-save-btn,
-body.light-mode .feedback-submit-btn,
 body.light-mode [class*="primary"][class*="btn"],
 body.light-mode [class*="btn"][class*="primary"]{
   color:#ffffff !important;
@@ -62,7 +57,6 @@ body.light-mode .skill-sync-dialog .skill-sync-browser-guide,
 body.light-mode .skill-sync-dialog .skill-sync-encoding-note{
   color:#1e293b !important;
   -webkit-text-fill-color:#1e293b !important;
-  opacity:1 !important;
 }
 
 
@@ -81,14 +75,6 @@ body.light-mode .skill-sync-dialog .skill-sync-encoding-note{
   gap:5px;
   width:100%;
 }
-.user-pager-numbers{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  min-width:0;
-}
-.user-pager-page,
 .user-pager-arrow{
   display:inline-flex;
   align-items:center;
@@ -104,92 +90,53 @@ body.light-mode .skill-sync-dialog .skill-sync-encoding-note{
   font-weight:900;
   line-height:1;
 }
-.user-pager-page.active{
-  background:var(--app-accent);
-  border-color:var(--app-accent-pressed);
-  color:#fff;
-}
 .user-pager-arrow:disabled{
   opacity:.35;
-}
-.user-pager-ellipsis{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-width:18px;
-  color:#94a3b8;
-  font-size:14px;
-  font-weight:900;
 }
 .user-list-page-summary{
   color:#94a3b8;
   font-size:10px;
   font-weight:800;
 }
-body.light-mode .user-pager-page,
 body.light-mode .user-pager-arrow{
   background:#f8fafc !important;
   color:#111827 !important;
   -webkit-text-fill-color:#111827 !important;
   border-color:#94a3b8 !important;
 }
-body.light-mode .user-pager-page.active{
-  background:var(--app-accent) !important;
-  color:#fff !important;
-  -webkit-text-fill-color:#fff !important;
-  border-color:var(--app-accent-pressed) !important;
-}
-body.light-mode .user-pager-ellipsis,
 body.light-mode .user-list-page-summary{
   color:#64748b !important;
   -webkit-text-fill-color:#64748b !important;
 }
 @media (max-width:380px){
-  .user-pager-page,
   .user-pager-arrow{
     min-width:31px;
     height:32px;
     padding:0 5px;
   }
   .user-pager-main{gap:3px}
-  .user-pager-numbers{gap:3px}
 }
 
 
 /* === APP VERSION 3.3.14: ページ番号ナビの旧CSS競合を解消 === */
 #userListPager.user-list-pager{
   display:flex !important;
-  flex-direction:column !important;
-  align-items:center !important;
   justify-content:center !important;
   gap:6px !important;
   width:100% !important;
   min-height:0 !important;
   padding:10px 6px 12px !important;
-  box-sizing:border-box !important;
   overflow:hidden !important;
 }
 
 #userListPager .user-pager-main{
   display:flex !important;
-  align-items:center !important;
   justify-content:center !important;
   gap:4px !important;
   width:100% !important;
   min-width:0 !important;
-  box-sizing:border-box !important;
 }
 
-#userListPager .user-pager-numbers{
-  display:flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-  gap:4px !important;
-  min-width:0 !important;
-  flex:0 1 auto !important;
-}
-
-#userListPager button.user-pager-page,
 #userListPager button.user-pager-arrow{
   flex:0 0 34px !important;
   width:34px !important;
@@ -200,13 +147,6 @@ body.light-mode .user-list-page-summary{
   padding:0 !important;
   margin:0 !important;
   border-radius:7px !important;
-  box-sizing:border-box !important;
-}
-
-#userListPager .user-pager-ellipsis{
-  flex:0 0 18px !important;
-  width:18px !important;
-  min-width:18px !important;
 }
 
 #userListPager .user-list-page-summary{
@@ -219,11 +159,9 @@ body.light-mode .user-list-page-summary{
     padding-left:4px !important;
     padding-right:4px !important;
   }
-  #userListPager .user-pager-main,
-  #userListPager .user-pager-numbers{
+  #userListPager .user-pager-main{
     gap:3px !important;
   }
-  #userListPager button.user-pager-page,
   #userListPager button.user-pager-arrow{
     flex-basis:32px !important;
     width:32px !important;
@@ -232,22 +170,10 @@ body.light-mode .user-list-page-summary{
     height:32px !important;
     min-height:32px !important;
   }
-  #userListPager .user-pager-ellipsis{
-    flex-basis:16px !important;
-    width:16px !important;
-    min-width:16px !important;
-  }
 }
 
 
 /* === APP VERSION 3.3.14: 任意ページへ直接移動できるページャー === */
-#userListPager .user-pager-nearby{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  min-width:0;
-}
 #userListPager .user-pager-jump{
   flex:0 0 auto;
   display:inline-flex;
@@ -260,7 +186,6 @@ body.light-mode .user-list-page-summary{
   border:1px solid #475569;
   border-radius:7px;
   background:#111827;
-  color:#e5e7eb;
   font-size:12px;
   font-weight:900;
   text-align:center;
@@ -272,9 +197,6 @@ body.light-mode #userListPager .user-pager-jump select{
   border-color:#94a3b8 !important;
 }
 @media (max-width:520px){
-  #userListPager .user-pager-nearby .user-pager-page{
-    display:none !important;
-  }
   #userListPager .user-pager-jump select{
     min-width:88px;
   }
@@ -291,8 +213,6 @@ body.light-mode select{
 
   /* Safari / Chrome で標準矢印が消える指定を打ち消し、
      共通の濃い▼を右側に表示する */
-  -webkit-appearance:none !important;
-  appearance:none !important;
   padding-right:38px !important;
   background-position:
     calc(100% - 17px) 50%,
@@ -322,12 +242,7 @@ body.light-mode #userListPager .user-pager-jump select{
 
 
 /* === APP VERSION 3.3.14: スコア登録プルダウンの▼を確実に表示 === */
-body.light-mode #scoreModal select,
-body.light-mode .score-modal select,
-body.light-mode .score-form select,
-body.light-mode #scoreForm select{
-  -webkit-appearance:none !important;
-  appearance:none !important;
+body.light-mode .score-form select{
   color:#111827 !important;
   -webkit-text-fill-color:#111827 !important;
   background-color:#f8fafc !important;
@@ -344,12 +259,7 @@ body.light-mode #scoreForm select{
 }
 
 /* IDを持つ登録フォーム部品にも適用（後勝ちCSS対策） */
-body.light-mode #scorePart,
-body.light-mode #scoreFc,
-body.light-mode #scoreOption,
-body.light-mode #partSelect,
-body.light-mode #fcSelect,
-body.light-mode #optionSelect{
+body.light-mode #partSelect{
   -webkit-appearance:none !important;
   appearance:none !important;
   padding-right:38px !important;
@@ -402,15 +312,10 @@ body.light-mode select:disabled{
   overscroll-behavior:contain !important;
   -webkit-overflow-scrolling:touch !important;
 }
-.app-menu-version{
-  width:100% !important;
-  box-sizing:border-box !important;
-}
 .app-menu-version .version-select,
 #versionSelect{
   width:100% !important;
   max-width:none !important;
-  box-sizing:border-box !important;
 }
 .support-dialog{
   border:1px solid #475569;
@@ -420,17 +325,10 @@ body.light-mode select:disabled{
 }
 .support-ofuse-button{
   border-radius:9px;
-  background:var(--app-accent);
-  color:#fff !important;
-  -webkit-text-fill-color:#fff !important;
   font-weight:900;
 }
 body.light-mode .support-dialog{
   border-color:#94a3b8 !important;
-}
-body.light-mode .support-dialog-body{
-  color:#111827 !important;
-  -webkit-text-fill-color:#111827 !important;
 }
 
 
@@ -445,7 +343,6 @@ body.light-mode .support-dialog-body{
 .app-menu-version #versionSelect{
   width:100% !important;
   max-width:none !important;
-  box-sizing:border-box !important;
 }
 
 /* 支援画面は要望・不具合報告等と同じダイアログ外観を使用 */
@@ -469,11 +366,9 @@ body.light-mode .support-dialog-body{
   display:flex !important;
   align-items:center !important;
   justify-content:center !important;
-  width:100% !important;
   min-height:46px !important;
   margin-top:4px !important;
   text-decoration:none !important;
-  box-sizing:border-box !important;
 }
 body.light-mode .support-dialog{
   background:#f3f4f6 !important;
@@ -484,33 +379,9 @@ body.light-mode .support-dialog-body p{
   color:#111827 !important;
   -webkit-text-fill-color:#111827 !important;
 }
-body.light-mode .support-ofuse-button{
-  color:#fff !important;
-  -webkit-text-fill-color:#fff !important;
-}
 
 
 /* === APP VERSION 3.6.0: 運営支援の戻るボタンをMENU共通仕様へ === */
-#btnCloseSupport.menu-back-btn{
-  width:auto !important;
-  height:32px !important;
-  padding:0 !important;
-  background:transparent !important;
-  color:#60a5fa !important;
-  -webkit-text-fill-color:#60a5fa !important;
-  border:0 !important;
-  border-radius:0 !important;
-  box-shadow:none !important;
-  font-size:12px !important;
-  font-weight:900 !important;
-}
-body.light-mode #btnCloseSupport.menu-back-btn{
-  background:transparent !important;
-  color:var(--app-accent-pressed) !important;
-  -webkit-text-fill-color:var(--app-accent-pressed) !important;
-  border:0 !important;
-  box-shadow:none !important;
-}
 
 
 /* === APP VERSION 3.6.0: MENUサイズ最適化 / 余白復元 / 戻るボタン統一 === */
@@ -525,14 +396,12 @@ body.light-mode #btnCloseSupport.menu-back-btn{
   height:auto !important;
   max-height:calc(100dvh - 40px) !important;
   overflow-y:auto !important;
-  box-sizing:border-box !important;
 }
 
 /* MENU配下画面の「戻る」を共通の枠付きボタンへ */
 .app-menu-head .menu-back-btn,
 .skill-sync-head .menu-back-btn,
-.mypage-title-row .menu-back-btn,
-#btnCloseSupport.menu-back-btn{
+.mypage-title-row .menu-back-btn{
   width:auto !important;
   min-width:46px !important;
   height:34px !important;
@@ -553,8 +422,7 @@ body.light-mode #btnCloseSupport.menu-back-btn{
 
 body.light-mode .app-menu-head .menu-back-btn,
 body.light-mode .skill-sync-head .menu-back-btn,
-body.light-mode .mypage-title-row .menu-back-btn,
-body.light-mode #btnCloseSupport.menu-back-btn{
+body.light-mode .mypage-title-row .menu-back-btn{
   background:transparent !important;
   color:var(--app-accent-pressed) !important;
   -webkit-text-fill-color:var(--app-accent-pressed) !important;
@@ -582,17 +450,14 @@ body.light-mode #btnCloseSupport.menu-back-btn{
 
   width:100% !important;
   max-width:520px !important;
-  height:auto !important;
   max-height:calc(100dvh - 32px) !important;
   margin:0 !important;
   padding:16px !important;
 
   overflow-y:auto !important;
   overscroll-behavior:contain !important;
-  -webkit-overflow-scrolling:touch !important;
 
   border-radius:14px !important;
-  box-sizing:border-box !important;
 }
 
 /* MENU内のVERSION末尾に余計な追加余白は入れない */
@@ -610,8 +475,7 @@ body.light-mode #btnCloseSupport.menu-back-btn{
 #btnCloseSupport.menu-back-btn,
 #btnCloseSkillRanking.menu-back-btn,
 #btnCloseOfficialSkillRanking.menu-back-btn,
-#btnCloseSongCatalog.menu-back-btn,
-#btnCloseSkillShare.menu-back-btn{
+#btnCloseSongCatalog.menu-back-btn{
   display:inline-flex !important;
   align-items:center !important;
   justify-content:center !important;
@@ -648,19 +512,14 @@ body.light-mode #btnCloseFeedback.menu-back-btn,
 body.light-mode #btnCloseSupport.menu-back-btn,
 body.light-mode #btnCloseSkillRanking.menu-back-btn,
 body.light-mode #btnCloseOfficialSkillRanking.menu-back-btn,
-body.light-mode #btnCloseSongCatalog.menu-back-btn,
-body.light-mode #btnCloseSkillShare.menu-back-btn{
+body.light-mode #btnCloseSongCatalog.menu-back-btn{
   border:1px solid #94a3b8 !important;
   background:#f8fafc !important;
   color:var(--app-accent-pressed) !important;
   -webkit-text-fill-color:var(--app-accent-pressed) !important;
-  box-shadow:none !important;
 }
 
 @media (max-width:600px){
-  #menuMask{
-    padding:12px !important;
-  }
   #menuMask .app-menu-sheet{
     max-width:460px !important;
     max-height:calc(100dvh - 24px) !important;

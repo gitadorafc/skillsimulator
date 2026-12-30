@@ -8,7 +8,6 @@ body:not(.light-mode):has(#viewUsers:not(.hidden)) .p-container{
 }
 
 /* 固定領域・一覧下地・ユーザー行を同じ面色にする。 */
-body:not(.light-mode) #viewUsers,
 body:not(.light-mode) #viewUsers #userList,
 body:not(.light-mode) #viewUsers #userListPager,
 body:not(.light-mode) #viewUsers .user-list-row,
@@ -27,8 +26,6 @@ body:not(.light-mode) #viewUsers .user-list-row.user-list-row-sparkle-rainbow:ac
   background:var(--app-dark-user-list-bg) !important;
   background-color:var(--app-dark-user-list-bg) !important;
   background-image:none !important;
-  box-shadow:none !important;
   animation:none !important;
-  filter:none !important;
 }
 

@@ -1,18 +1,7 @@
 /* === APP VERSION 4.2.0: 設定利用率 / 管理者ユーザー日時ソート === */
 #adminUserToolbar{
   display:grid;
-  grid-template-columns:minmax(150px,1fr) minmax(112px,auto) 74px;
   align-items:center;
-}
-#adminUserToolbar select{
-  min-height:42px;
-  padding:7px 30px 7px 9px;
-  border:1px solid #334155;
-  border-radius:7px;
-  background-color:#111827;
-  color:#f8fafc;
-  font-size:11px;
-  font-weight:900;
 }
 .admin-card-meta b{
   color:inherit;
@@ -177,15 +166,6 @@
   min-width:38px;
   padding:4px 10px;
 }
-.admin-version-actions .btn-version-delete{
-  color:#fecaca;
-  border-color:#7f1d1d;
-  background:#450a0a;
-}
-.admin-version-actions button:disabled{
-  opacity:.35;
-  cursor:not-allowed;
-}
 body.light-mode .admin-version-heading,
 body.light-mode .admin-version-row{
   border-color:#94a3b8;
@@ -205,11 +185,6 @@ body.light-mode .admin-version-actions button{
   background:#e2e8f0;
   color:#111827;
 }
-body.light-mode .admin-version-actions .btn-version-delete{
-  color:#b91c1c;
-  border-color:#fca5a5;
-  background:#fef2f2;
-}
 @media(max-width:520px){
   .admin-version-row{
     align-items:flex-start;
@@ -221,12 +196,6 @@ body.light-mode .admin-version-actions .btn-version-delete{
   .admin-version-actions button{
     flex:1;
   }
-}
-body.light-mode #adminUserToolbar select{
-  border-color:#94a3b8 !important;
-  background-color:#ffffff !important;
-  color:#111827 !important;
-  -webkit-text-fill-color:#111827 !important;
 }
 body.light-mode .admin-usage-summary{
   border-color:#cbd5e1;
@@ -244,8 +213,7 @@ body.light-mode .admin-usage-card{
   background:#ffffff;
 }
 @media(max-width:620px){
-  #adminUserToolbar input,
-  #adminUserToolbar select{
+  #adminUserToolbar input{
     min-width:0;
     font-size:10px;
   }

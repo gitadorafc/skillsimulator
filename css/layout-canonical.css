@@ -92,7 +92,6 @@ body {
 /* 固定領域と本文は、親子関係を変えず2行Gridで管理する。 */
 html.app-scroll-layout,
 body.app-scroll-layout {
-  width: 100%;
   height: 100%;
   min-height: 0;
   overflow: hidden !important;
@@ -140,7 +139,6 @@ body.app-scroll-layout :is(#appScreen:not(.hidden),#userDetailPage.user-detail-o
   padding-top:6px;
   padding-right:6px;
   padding-left:6px;
-  box-sizing:border-box;
 }
 
 /* Own-page work area starts at the viewport edge, so account for the
@@ -211,7 +209,6 @@ body.light-mode .dc-card {
   position: relative !important;
   width: 100% !important;
   height: auto !important;
-  box-sizing: border-box !important;
   display: grid !important;
   border: 0 !important;
   border-radius: 4px !important;
@@ -249,65 +246,43 @@ body.light-mode .skill-row-sparkle-rainbow {
 
 /* === 4.14.6: ユーザーリストの有効値を単一定義へ集約 === */
 body #viewUsers .user-list-row {
-  display: grid !important;
   grid-template-columns: minmax(112px, 1fr) 70px 70px 70px 34px !important;
-  grid-template-areas: none !important;
   column-gap: 5px !important;
-  align-items: center !important;
   width: 100% !important;
   min-height: 44px !important;
   height: 44px !important;
   margin: 0 0 4px !important;
   padding: 3px 8px !important;
-  box-sizing: border-box !important;
   border: 1px solid #475569 !important;
   border-radius: 8px !important;
   box-shadow: none !important;
-  cursor: pointer;
 }
 
 body #viewUsers .user-list-name {
   min-width: 0 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  text-align: left !important;
   font-size: 13px !important;
   font-weight: 900 !important;
 }
 
 body #viewUsers .user-list-skill {
   min-width: 0 !important;
-  min-height: 20px !important;
   height: 24px !important;
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
   text-align: center !important;
 }
 
 body #viewUsers .user-list-skill-value {
   display: inline-block !important;
-  font-size: 13px !important;
   width: 64px !important;
   min-width: 64px !important;
   max-width: 64px !important;
   margin: 0 !important;
   padding: 0 !important;
-  text-align: center !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
   font-size: 12px !important;
-  font-weight: 900 !important;
-  font-variant-numeric: tabular-nums lining-nums !important;
-  font-feature-settings: "tnum" 1, "lnum" 1 !important;
   font-family: "SFMono-Regular", "Roboto Mono", "Noto Sans Mono", Consolas, monospace !important;
-  letter-spacing: 0 !important;
 }
 
 body #viewUsers .favorite-toggle {
-  grid-area: auto !important;
-  justify-self: center !important;
   width: 30px !important;
   min-width: 30px !important;
   height: 30px !important;
@@ -344,7 +319,6 @@ body.light-mode #viewUsers .user-list-row {
 
 /* === 横並びONの曲カードは全画面で admin-app.css の正規Gridを使用 === */
 body.skill-target-columns :is(#viewSkill, #userDetailSkill) > .sk-section {
-  min-width: 0;
   margin-bottom: 0;
 }
 

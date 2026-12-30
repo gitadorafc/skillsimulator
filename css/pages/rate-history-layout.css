@@ -1,13 +1,6 @@
 /* === APP VERSION 4.27.23: 過去作達成率を1段表示 === */
 .rate-history-rate-wrap{
-  gap:4px;
   flex:0 0 auto;
-}
-@media(max-width:560px){
-  .rate-history-row{
-    grid-template-columns:minmax(72px,1fr) auto;
-    gap:6px;
-  }
 }
 
 /* === APP VERSION 4.27.24: 過去作履歴整列 / MENU見出し固定 === */
@@ -21,7 +14,6 @@
   height:auto !important;
   min-height:0 !important;
   padding:2px 6px !important;
-  box-sizing:border-box !important;
   line-height:1.2 !important;
   font-size:9px !important;
 }

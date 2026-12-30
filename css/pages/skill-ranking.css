@@ -35,15 +35,6 @@
   font-size:16px;
   font-weight:900;
 }
-.skill-ranking-admin-badge{
-  padding:2px 6px;
-  border:1px solid #c2410c;
-  border-radius:4px;
-  background:#431407;
-  color:#fdba74;
-  font-size:8px;
-  font-weight:900;
-}
 .skill-ranking-context{
   margin-top:3px;
   color:#94a3b8;
@@ -90,8 +81,6 @@
   padding:0 28px 0 10px;
   border:1px solid #475569;
   border-radius:7px;
-  background-color:#0f172a;
-  color:#f8fafc;
   font-size:12px;
   font-weight:900;
 }
@@ -151,7 +140,6 @@
   border:1px solid #334155;
   border-radius:8px;
   background:#111827;
-  box-sizing:border-box;
 }
 .skill-ranking-tab{
   height:28px;
@@ -162,14 +150,6 @@
   color:#94a3b8;
   font-size:10px;
   font-weight:900;
-}
-.skill-ranking-tab.active[data-ranking-category="HOT"]{
-  background:#9d174d;
-  color:#fff;
-}
-.skill-ranking-tab.active[data-ranking-category="OTHER"]{
-  background:#3f6212;
-  color:#fff;
 }
 .skill-ranking-sort-wrap{
   flex:1 1 auto;
@@ -204,7 +184,6 @@
 .skill-ranking-song{
   min-width:0;
   overflow:hidden;
-  color:#f8fafc;
   font-size:11px;
   font-weight:900;
   line-height:1.1;
@@ -299,31 +278,22 @@ body.light-mode .skill-ranking-fixed-controls{
   background:#f8fafc;
   box-shadow:none;
 }
-body.light-mode .skill-ranking-song,
 body.light-mode .skill-ranking-metric strong{
   color:#111827;
 }
 body.light-mode .skill-ranking-comparison.neutral{color:#475569;}
-body.light-mode .skill-ranking-range select,
-body.light-mode .skill-ranking-sort-wrap select{
-  border-color:#94a3b8;
-  background-color:#fff;
-  color:#111827;
-}
 @media(max-width:560px){
   .skill-ranking-dialog{width:96vw;max-height:94dvh;}
   .skill-ranking-head{padding:11px;}
   .skill-ranking-body{padding:0 9px 9px;}
   .skill-ranking-fixed-controls{
-    margin:0;
     padding:0;
   }
   .skill-ranking-range{
     grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 76px;
   }
   .skill-ranking-controls{align-items:stretch;}
-  .skill-ranking-tabs{flex-basis:42%;width:42%;max-width:none;align-self:end;}
-  .skill-ranking-sort-wrap{width:auto;flex:1 1 auto;}
+  .skill-ranking-tabs{flex-basis:42%;max-width:none;align-self:end;}
   .skill-ranking-row-top{grid-template-columns:28px minmax(0,1fr) 50px 43px;gap:4px;}
   .skill-ranking-row .p-badge{width:50px;}
   .skill-ranking-metric{padding:0 5px;}

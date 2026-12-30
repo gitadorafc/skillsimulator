@@ -3,14 +3,12 @@
 .user-detail-tabs{
   gap:6px !important;
   padding:6px !important;
-  box-sizing:border-box !important;
 }
 
 /* === APP VERSION 4.13.3: 自ページ／ユーザー詳細の登録曲を50件ずつ段階表示 === */
 .own-registered-records-more{
   grid-column:1 / -1;
   width:100%;
-  box-sizing:border-box;
 }
 body.light-mode .own-registered-records-more{
   background:var(--app-light-page-bg) !important;

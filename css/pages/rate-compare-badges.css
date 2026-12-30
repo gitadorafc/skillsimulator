@@ -17,9 +17,6 @@
   min-width:0;
   width:100%;
   text-align:left;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
 }
 .rate-compare-dialog .rate-rival-grid .rate-rival-option,
 .rate-compare-dialog .rate-rival-grid .rate-rival-fc{
@@ -39,7 +36,6 @@
   margin:0 !important;
   padding:1px 0 !important;
   font-size:9px;
-  box-sizing:border-box;
 }
 .rate-compare-dialog .rate-rival-grid .rate-rival-fc .ar-bear-medal{
   display:block;
@@ -51,7 +47,6 @@
 .rate-compare-dialog .rate-rival-grid .rate-value{
   width:100%;
   white-space:nowrap;
-  text-align:right !important;
 }
 .rate-compare-dialog .rate-rival-grid .rate-skill{
   margin-left:auto;

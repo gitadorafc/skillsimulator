@@ -10,7 +10,6 @@
 }
 .admin-user-skills span{display:inline-flex;gap:3px;align-items:baseline;}
 .admin-user-skills b{color:#94a3b8;font-size:9px;}
-#btnAdminDeleteSelectedUsers{background:#b91c1c;border-color:#dc2626;color:#fff;}
 #btnAdminDeleteSelectedUsers:disabled{opacity:.45;cursor:not-allowed;}
 #adminSelectedUserCount{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:3px;border-radius:999px;background:rgba(255,255,255,.16);font-size:9px;}
 body.light-mode .admin-user-skills{color:#334155;}

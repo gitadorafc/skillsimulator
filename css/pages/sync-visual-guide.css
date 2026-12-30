@@ -21,7 +21,6 @@
   display:flex;
   align-items:center;
   justify-content:center;
-  box-sizing:border-box;
   text-decoration:none;
 }
 .sync-visual-device{
@@ -150,7 +149,6 @@
 .sync-mini-copy,
 .sync-mini-browser,
 .sync-mini-edit{
-  box-sizing:border-box;
   width:118px;
   min-height:82px;
   overflow:hidden;
@@ -167,8 +165,6 @@
   justify-content:center;
   gap:2px;
   padding:7px;
-  background:#1e293b;
-  color:#e2e8f0;
 }
 .sync-mini-copy span{
   color:var(--app-accent-pressed);

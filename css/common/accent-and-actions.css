@@ -6,7 +6,6 @@
 }
 
 /* 選択タブ・主要アクションは同じ基準色を使う。 */
-.p-tab-btn.active,
 .user-detail-tab.active,
 .btn-add-inline:not(:disabled),
 .btn-submit:not(:disabled),
@@ -32,12 +31,6 @@ body.light-mode button.app-primary-button:not(:disabled):active{
 }
 
 /* ライトモードの編集系は共通アクセントの文字・枠を使うアウトラインボタンにする。 */
-body.light-mode .btn-e,
-body.light-mode #viewAllManage button[data-edit-index],
-body.light-mode #viewAllManage .btn-edit,
-body.light-mode #viewAllManage .m-edit-btn,
-body.light-mode #viewAllManage .m-btn-edit,
-body.light-mode #viewAllManage .dc-edit .m-action-btn.btn-e,
 body.light-mode .rate-compare-edit-button{
   background:var(--app-light-card-bg) !important;
   border-color:var(--app-accent) !important;
@@ -45,12 +38,6 @@ body.light-mode .rate-compare-edit-button{
   -webkit-text-fill-color:var(--app-accent) !important;
   box-shadow:none !important;
 }
-body.light-mode .btn-e:active,
-body.light-mode #viewAllManage button[data-edit-index]:active,
-body.light-mode #viewAllManage .btn-edit:active,
-body.light-mode #viewAllManage .m-edit-btn:active,
-body.light-mode #viewAllManage .m-btn-edit:active,
-body.light-mode #viewAllManage .dc-edit .m-action-btn.btn-e:active,
 body.light-mode .rate-compare-edit-button:active{
   background:var(--app-accent-soft) !important;
   border-color:var(--app-accent-pressed) !important;

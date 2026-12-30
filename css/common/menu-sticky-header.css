@@ -6,15 +6,9 @@
   padding:16px 16px 10px !important;
   background:#111827 !important;
   border-bottom:1px solid #334155 !important;
-  box-sizing:border-box !important;
 }
 body.light-mode #menuMask .app-menu-head{
   background:#f8fafc !important;
   border-bottom-color:#cbd5e1 !important;
-}
-@media(max-width:600px){
-  #menuMask .app-menu-head{
-    top:-16px !important;
-  }
 }
 

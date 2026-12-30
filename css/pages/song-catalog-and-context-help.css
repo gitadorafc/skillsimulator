@@ -26,8 +26,7 @@
 .song-catalog-controls label{min-width:0;font-size:11px;font-weight:900;}
 .song-catalog-controls select{
   display:block;width:100%;height:39px;margin-top:5px;padding:0 26px 0 9px;
-  border:1px solid #475569;border-radius:8px;background-color:#111827;
-  color:#f8fafc;font-size:13px;font-weight:800;
+  border:1px solid #475569;border-radius:8px;font-size:13px;font-weight:800;
 }
 .song-catalog-action-row{
   grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -37,7 +36,6 @@
   grid-column:auto;height:39px;width:100%;padding:0 17px;border:0;border-radius:8px;
   background:var(--app-accent);color:#fff;font-size:13px;font-weight:900;
 }
-.song-catalog-controls button:disabled{opacity:.6;}
 .song-catalog-range{
   grid-column:1/-1;display:grid;
   grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);
@@ -82,7 +80,6 @@
 .song-catalog-favorite-buttons{display:flex;justify-content:flex-start;gap:4px;}
 .song-catalog-favorite-buttons button{display:grid;place-items:center;width:23px;height:24px;padding:0;border:2px solid #64748b;border-radius:7px;background:transparent;color:#cbd5e1;font-size:12px;font-weight:900;cursor:pointer;}
 .song-catalog-favorite-buttons button.selected{border-color:#fbbf24;background:#fbbf24;color:#111827;}
-.song-catalog-favorite-buttons button:disabled{opacity:.6;}
 .song-catalog-detail-table tbody th{padding-left:3px;text-align:left;font-size:10px;white-space:nowrap;}
 .song-catalog-detail-table tbody th.song-catalog-gf{color:#e8336a;}
 .song-catalog-detail-table tbody th.song-catalog-dm{color:#3caa2a;}
@@ -93,7 +90,7 @@
 .song-catalog-pager .user-pager-jump{display:inline-flex;align-items:center;}
 .song-catalog-pager .user-pager-jump select{
   height:34px;padding:0 30px 0 8px;border:1px solid #475569;border-radius:7px;
-  background:#111827;color:#f8fafc;font-size:12px;font-weight:900;
+  background:#111827;font-size:12px;font-weight:900;
 }
 body.light-mode .song-catalog-dialog,body.light-mode .song-catalog-head,
 body.light-mode .song-catalog-row{background:#f8fafc;color:#0f172a;border-color:#94a3b8;}
@@ -104,7 +101,7 @@ body.light-mode .song-catalog-controls{border-color:#94a3b8;}
 body.light-mode .song-catalog-range{border-color:#94a3b8;color:#334155;}
 body.light-mode .song-catalog-range input{background:#fff;color:#0f172a;border-color:#94a3b8;}
 body.light-mode .song-catalog-controls select,body.light-mode .song-catalog-pager select{
-  background:#fff;color:#0f172a;border-color:#94a3b8;
+  background:#fff;
 }
 body.light-mode .song-catalog-body{background:#f1f5f9;}
 body.light-mode .song-catalog-detail{border-color:#94a3b8;}
@@ -131,14 +128,14 @@ body.light-mode .menu-context-actions .menu-context-help{
 .skill-sync-head>div:first-child,.mypage-title-row>h3{min-width:0;}
 #howToMask{z-index:3300;}
 .howto-dialog{
-  display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;
+  display:flex;flex-direction:column;overflow:hidden;
   max-height:84dvh;
 }
 .howto-dialog>.app-menu-head{
   flex:0 0 auto;position:relative;z-index:1;margin:0;padding:0 0 11px;
   background:#0f172a;border-bottom:1px solid #334155;
 }
-.howto-dialog>.app-menu-head>strong{min-width:0;overflow-wrap:anywhere;font-size:15px;}
+.howto-dialog>.app-menu-head>strong{overflow-wrap:anywhere;font-size:15px;}
 .howto-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
 .howto-index{padding:12px;margin-top:8px;border:1px solid #334155;border-radius:9px;background:#111827;}
 .howto-index>strong{display:block;font-size:12px;margin-bottom:9px;}

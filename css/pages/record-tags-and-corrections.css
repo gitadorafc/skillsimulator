@@ -2,7 +2,6 @@
 #recordTagFilterField{
   min-width:0;
 }
-#recordTagFilter{width:100%}
 .score-tag-choices{
   display:flex;
   flex-wrap:wrap;
@@ -115,7 +114,6 @@
   min-height:20px;
   margin-top:8px;
   color:#fca5a5;
-  font-size:12px;
 }
 .tag-settings-actions{
   display:grid;
@@ -144,7 +142,6 @@ body.light-mode .score-tag-choice span{background:#f8fafc;color:#0f172a}
   -webkit-text-fill-color:#fff !important;
 }
 #domModal #correctionLevel{
-  box-sizing:border-box !important;
   min-height:38px !important;
   height:38px !important;
   max-height:38px !important;

@@ -83,7 +83,7 @@ body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailReco
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords).hidden{display:none!important}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-register-view{width:100%;min-width:0}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-record-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
-body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-table-head,.ar-record){display:grid;grid-template-columns:var(--ar-cols);align-items:center;column-gap:7px;box-sizing:border-box}
+body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-table-head,.ar-record){display:grid;grid-template-columns:var(--ar-cols);align-items:center;column-gap:7px}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-table-head{padding:9px;margin-bottom:5px;background:#09324f;border:1px solid #1b678a;border-radius:7px;color:#9be9fc;font-size:12px;font-weight:800;text-align:center}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-table-head span{white-space:nowrap;min-width:0}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-table-head span:nth-child(3){text-align:left}
@@ -163,10 +163,7 @@ body.admin-new-ui #skillHistoryList .skill-history-value[class*="score-rank-"] {
   font-size:12px !important;
   font-weight:900 !important;
   font-family:"SFMono-Regular","Roboto Mono","Noto Sans Mono",Consolas,monospace !important;
-  font-variant-numeric:tabular-nums lining-nums !important;
-  font-feature-settings:"tnum" 1,"lnum" 1 !important;
   letter-spacing:0 !important;
-  white-space:nowrap !important;
   background-size:100% 100%;
 }
 /* Match the fine outline used for user-list rank values in light mode. */
@@ -266,13 +263,13 @@ body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailReco
 
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-part,.ar-option,.ar-fc-cell){display:flex;align-items:center;justify-content:center;min-width:0}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-part .p-badge{width:max-content!important;min-width:0!important;max-width:max-content!important;flex:none!important;white-space:nowrap!important}
-body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-hot,.ar-part .p-badge,.ar-option .opt-badge){font-size:10px!important;line-height:1!important;height:19px!important;min-height:19px!important;max-height:19px!important;box-sizing:border-box;border-radius:3px!important;display:inline-flex!important;align-items:center;justify-content:center;padding:0 6px!important;font-weight:900;vertical-align:middle}
+body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-hot,.ar-part .p-badge,.ar-option .opt-badge){font-size:10px!important;line-height:1!important;height:19px!important;min-height:19px!important;max-height:19px!important;border-radius:3px!important;display:inline-flex!important;align-items:center;justify-content:center;padding:0 6px!important;font-weight:900;vertical-align:middle}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-level,.ar-rate){white-space:nowrap;font-variant-numeric:tabular-nums}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-level{text-align:center}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-rate{display:block;text-align:right;justify-self:stretch;}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-level,.ar-rate) strong{font-size:inherit}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-mini-label{display:none}
-body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-skill{position:relative;width:65px!important;min-width:65px!important;max-width:65px!important;box-sizing:border-box;overflow:hidden;text-align:center;justify-self:center;padding:5px 0!important;font-weight:850;border-radius:5px;font-variant-numeric:tabular-nums}
+body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-skill{position:relative;width:65px!important;min-width:65px!important;max-width:65px!important;overflow:hidden;text-align:center;justify-self:center;padding:5px 0!important;font-weight:850;border-radius:5px;font-variant-numeric:tabular-nums}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-skill>.dc-skill-value{position:relative;z-index:1}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-bear-medal{display:block;width:34px;height:34px;flex:none;filter:drop-shadow(0 1px 3px #0008)}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-edit{display:flex;justify-content:center}
@@ -292,11 +289,9 @@ body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailReco
 }
 
 /* Existing admin-only filter interaction; keep this separate from responsive layout. */
-body #searchArea #btnAdminRecordFilters{display:none;}
 body.admin-new-ui :is(#searchArea #btnAdminRecordFilters,#userListHeaderSlot #btnAdminUserFilters,.admin-filter-toggle-button) {
  border:1px solid #415671;background:#23344a;color:#eaf3ff;cursor:pointer;
 }
-body.admin-new-ui #searchArea #btnAdminRecordFilters{font-weight:800;}
 body.admin-new-ui #searchArea{position:relative;z-index:15;}
 body.admin-new-ui #searchArea .record-filter-row{display:none!important;}
 /* Filter panels share their surface and positioning rules. Keep their
@@ -309,7 +304,7 @@ body.admin-new-ui #userListHeaderSlot.admin-user-filters-expanded #userListSortC
 }
 body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row{
  display:grid!important;z-index:35;right:4px;width:min(590px,calc(100% - 8px));margin-top:2px;
- grid-template-columns:repeat(4,minmax(0,1fr))!important;box-sizing:border-box;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
 }
 body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row label{min-width:0;}
 body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row select{width:100%;min-width:0;}
@@ -322,18 +317,14 @@ body.admin-new-ui #btnHeaderAdd{white-space:nowrap;}
 
 /* Admin user list: compact search with a registered-list-style filter popover. */
 body.admin-new-ui #userListHeaderSlot .users-toolbar #userSearch {grid-column:1;}
-body #userListHeaderSlot #btnAdminUserFilters {display:none;}
-body.admin-new-ui #userListHeaderSlot #btnAdminUserFilters {grid-column:2;}
 body.admin-new-ui #userListHeaderSlot #btnAdminUserFilters svg {width:21px;height:21px;}
 /* Shared search-region geometry for the three admin tabs. Desktop sidebar
    offsets are owned by the >=1100px header rule, never reset here. */
 body.admin-new-ui #appScreen>.p-header :is(#searchArea,#boardMainFixed.board-main-fixed,#userListHeaderSlot) {
-  min-width:0;box-sizing:border-box;
+  min-width:0;
   padding:6px 8px 8px!important;
   border:0!important;
   /* Match the workspace: transparent here exposes the tinted sticky header. */
-  background:var(--admin-work-surface,#081327)!important;
-  background-image:none!important;
 }
 @media (width < 1100px) {
   body.admin-new-ui #appScreen>.p-header :is(#searchArea,#boardMainFixed.board-main-fixed) {
@@ -354,7 +345,7 @@ body.admin-new-ui #userListHeaderSlot {position:relative;flex:0 0 auto;}
 body.admin-new-ui.app-scroll-layout #userListHeaderSlot:not(.hidden) {display:block;}
 body.admin-new-ui #userListHeaderSlot .user-list-sticky {
   position:relative;top:auto;overflow:visible;
-  padding:0;margin:0;background:transparent;
+  padding:0;margin:0;
 }
 body.admin-new-ui #userListHeaderSlot #userListSortControls {display:none;}
 body.admin-new-ui #userListHeaderSlot.admin-user-filters-expanded #userListSortControls {
@@ -366,7 +357,7 @@ body.admin-new-ui #userListHeaderSlot #userListSortControls .user-list-sort-fiel
 }
 body.admin-new-ui #userListHeaderSlot #userListSortControls select {
   width:100%;max-width:100%;min-width:0;min-height:39px;
-  border:1px solid #415671;border-radius:6px;background:#111827;color:#eaf3ff;
+  border:1px solid #415671;border-radius:6px;background:#111827;
   padding:0 8px;font:inherit;font-size:13px;font-weight:800;
 }
 body.admin-new-ui #userListHeaderSlot #userListSortControls .user-list-sort-field>span {
@@ -392,7 +383,7 @@ body.admin-new-ui #searchArea .record-search-row,
 body.admin-new-ui #userListHeaderSlot .users-toolbar,
 body.admin-new-ui #boardMainFixed .board-main-toolbar {
   display:grid;align-items:stretch;gap:7px;
-  width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box;
+  width:100%;max-width:100%;min-width:0;margin:0;
   padding:0;background:transparent;border:0;box-shadow:none;
 }
 body.admin-new-ui #searchArea .record-search-row {grid-template-columns:minmax(0,1fr) 42px 42px;}
@@ -403,7 +394,7 @@ body.admin-new-ui #userListHeaderSlot #userSearch,
 body.admin-new-ui #boardMainFixed #boardThreadSearch {
   display:block;appearance:none;-webkit-appearance:none;
   width:100%;max-width:100%;min-width:0;height:42px;min-height:42px;max-height:42px;
-  padding:0 12px;margin:0;box-sizing:border-box;
+  padding:0 12px;margin:0;
   border:1px solid #415671;border-radius:6px;outline:none;
   background:#202b3a;color:#eaf3ff;-webkit-text-fill-color:#eaf3ff;
   font-family:inherit;font-size:14px;font-weight:400;line-height:normal;
@@ -420,7 +411,7 @@ body.admin-new-ui .admin-filter-toggle-button {
   display:inline-flex;align-items:center;justify-content:center;
   grid-column:auto;width:42px;min-width:42px;max-width:42px;
   height:42px;min-height:42px;max-height:42px;flex:0 0 42px;
-  padding:0;margin:0;box-sizing:border-box;border-radius:6px;
+  padding:0;margin:0;border-radius:6px;
   border:1px solid #415671;font-family:inherit;font-size:21px;font-weight:800;line-height:1;
 }
 body.admin-new-ui #boardMainFixed #btnBoardNewThread,
@@ -441,7 +432,7 @@ body.admin-new-ui #boardMainFixed .board-main-toolbar {margin-bottom:8px;}
 }
 /* Only the notice tracks the thread cards' actual horizontal extent. */
 body.admin-new-ui #boardMainFixed .board-main-rule-note {
-  display:block;clear:both;box-sizing:border-box;min-width:0;
+  display:block;clear:both;min-width:0;
   width:auto;max-width:none;
   margin:0 var(--admin-board-notice-right,0px) 0 var(--admin-board-notice-left,0px);
 }
@@ -457,11 +448,10 @@ body.admin-new-ui.skill-target-columns #userDetailRecords .list-container {
 body.admin-new-ui :is(#viewSkill,#userDetailSkill,#userDetailRecords) .ar-table-head{display:none!important}
 body.admin-new-ui :is(#viewSkill,#userDetailSkill) .sk-section{min-width:0}
 body.admin-new-ui :is(#viewSkill,#userDetailSkill) .list-container{display:block;min-width:0}
-body.admin-new-ui :is(#viewSkill,#userDetailSkill) .ar-record-grid{grid-template-columns:minmax(0,1fr)!important}
 
 /* Shared visibility. The sidebar is available only in the desktop range. */
 .admin-desktop-menu-tree{display:none;}
-body.admin-new-ui #appScreen>.p-header{position:sticky;top:0;z-index:100;}
+body.admin-new-ui #appScreen>.p-header{position:sticky;z-index:100;}
 /* OFF-mode constants shared by compact and desktop card grids. */
 body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-edit button{font-size:19px;}
 body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-edit,.ar-skill){align-self:center;}
@@ -471,8 +461,8 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage,#viewSkill,#user
    The 400px logical width is handled in JS for narrower viewports.
    Keep ON-mode CSS below this block unchanged. */
 @media (width < 1100px) {
- body.admin-new-ui #appRoot,body.admin-new-ui #appScreen:not(.hidden){width:100%;max-width:none;min-width:0;box-sizing:border-box;}
- body.admin-new-ui #appScreen>.p-header,body.admin-new-ui #appScreen>.p-container{width:100%;max-width:none;min-width:0;box-sizing:border-box;margin-left:0;}
+ body.admin-new-ui #appRoot,body.admin-new-ui #appScreen:not(.hidden){width:100%;max-width:none;min-width:0;}
+ body.admin-new-ui #appScreen>.p-header,body.admin-new-ui #appScreen>.p-container{width:100%;max-width:none;min-width:0;margin-left:0;}
  body.admin-new-ui #appScreen>.p-header>.admin-desktop-menu-tree{display:none;}
  body.admin-new-ui:not(.skill-target-columns) #viewAllManage .ar-table-head{display:none;}
  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-record{
@@ -516,7 +506,6 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage,#viewSkill,#user
  body.admin-new-ui #appScreen>.p-header>.user-header-row{position:relative;width:100%;left:auto;top:auto;}
  body.admin-new-ui #appScreen>.p-header>.score-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
  body.admin-new-ui #appScreen>.p-header>.p-tabs{display:flex;flex-direction:row;width:100%;}
- body.admin-new-ui #appScreen>.p-header #btnMenu{display:flex;}
 }
 
 /* Admin HOT/OTHER two-column wrapper and section headers. */
@@ -526,16 +515,15 @@ body.admin-new-ui.skill-target-columns :is(#viewAllManage,#userDetailRecords) .a
  display:grid!important;
  grid-template-columns:repeat(2,minmax(0,1fr))!important;
  gap:8px!important;
- width:100%;max-width:none;min-width:0;align-items:start;box-sizing:border-box;
+ width:100%;max-width:none;min-width:0;align-items:start;
 }
 body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) :is(
  .sk-section,.admin-records-pane,.list-container,.ar-register-view,.ar-record-grid
 ) {
- width:100%;max-width:none;min-width:0;box-sizing:border-box;
+ width:100%;max-width:none;min-width:0;
 }
 body.admin-new-ui :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) :is(.skill-hot-section,.admin-records-pane.hot)>h2,
-body.admin-new-ui :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) :is(.skill-other-section,.admin-records-pane.other)>h2 {
- box-sizing:border-box;width:100%;margin:0 0 6px;padding:7px 9px;
+body.admin-new-ui :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) :is(.skill-other-section,.admin-records-pane.other)>h2 {width:100%;margin:0 0 6px;padding:7px 9px;
  border-radius:6px;font-size:12px;font-weight:850;line-height:1.3;
  border:1px solid transparent;border-left-width:3px;
 }
@@ -594,7 +582,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
  display:block;width:100%;
 }
 body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-edit button {
- display:grid;place-items:center;box-sizing:border-box;padding:0;line-height:1;
+ display:grid;place-items:center;padding:0;line-height:1;
 }
 body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-fc-cell {min-height:0;}
 body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-option {justify-content:start;}
@@ -633,7 +621,6 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-record .ar-fc-cell {
    /* Match the edit button's right edge and 25px alignment box. */
    position:absolute;top:26px;right:4px;width:25px;height:16px;
-   display:flex;align-items:center;justify-content:center;
    padding:0;margin:0;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-bear-medal {width:16px;height:16px;}
@@ -652,7 +639,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-rate {
    grid-column:2;grid-row:2;
-   min-width:0;padding:0;box-sizing:border-box;
+   min-width:0;padding:0;
    font-size:10px;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-option {
@@ -676,7 +663,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-song-name {font-size:11px;line-height:19px;}
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage) .ar-record:not(.ar-readonly) .ar-edit {
    position:absolute;bottom:2px;right:4px;width:25px;height:25px;
-   display:flex;align-items:center;justify-content:center;
+   display:flex;align-items:center;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage) .ar-record:not(.ar-readonly) .ar-edit button {
    width:25px;height:25px;font-size:16px;border-radius:5px;
@@ -696,8 +683,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
    width:45px;height:45px;align-self:center;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-title {
-   grid-column:2/4;grid-row:1;padding:0 83px 0 0;
-   box-sizing:border-box;align-self:center;
+   grid-column:2/4;grid-row:1;padding:0 83px 0 0;align-self:center;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-song-name {
    font-size:12px;line-height:22px;
@@ -713,19 +699,17 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
    order:2;flex:0 0 auto;text-align:left;font-size:11px;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-rate {
-   order:3;flex:0 0 55px;min-width:55px;justify-self:auto;
-   box-sizing:border-box;font-size:11px;
+   order:3;flex:0 0 55px;min-width:55px;justify-self:auto;font-size:11px;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-fc-cell {
-   order:4;flex:0 0 20px;justify-content:center;
+   order:4;flex:0 0 20px;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-bear-medal {width:18px;height:18px;}
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-option {
    order:5;flex:0 0 auto;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage) .ar-option .opt-badge {
-   display:inline-flex;align-items:center;justify-content:center;
-   box-sizing:border-box;height:19px;line-height:1;
+   display:inline-flex;align-items:center;justify-content:center;height:19px;line-height:1;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-skill {
    top:7px;right:6px;
@@ -736,11 +720,10 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
     Only the edit action occupies the far-right column. */
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage) .ar-record:not(.ar-readonly) .ar-fc-cell {
    position:static;top:auto;right:auto;width:20px;height:auto;
-   display:flex;align-items:center;justify-content:center;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage) .ar-record:not(.ar-readonly) .ar-edit {
    position:absolute;bottom:6px;right:4px;width:26px;height:24px;
-   display:flex;align-items:center;justify-content:center;
+   display:flex;align-items:center;
  }
  body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage) .ar-record:not(.ar-readonly) .ar-edit button {
    width:24px;height:24px;font-size:15px;
@@ -761,7 +744,6 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;
    gap:12px;min-width:0;margin:0 0 16px;padding:0 0 12px;
    background:transparent;border:0;border-bottom:1px solid #30445c;
-   box-sizing:border-box;
  }
  body.admin-new-ui .admin-workspace-title {display:flex;flex-direction:column;min-width:0;gap:4px;}
  body.admin-new-ui .admin-workspace-title > :is(h1,h2,h3,strong) {
@@ -776,7 +758,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
  }
  body.admin-new-ui .admin-workspace-actions > :is(button,.menu-context-help) {
    display:inline-flex!important;align-items:center!important;justify-content:center!important;
-   flex:none!important;box-sizing:border-box!important;
+   flex:none!important;
    width:auto!important;min-width:52px!important;height:36px!important;
    min-height:36px!important;max-height:36px!important;
    margin:0!important;padding:0 11px!important;
@@ -820,7 +802,6 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
       #songCatalogMask,#howToMask,#feedbackMask,#supportMask,#accountSwitchMask,
       #rateCompareMask,#domModal
     ) {
-      box-sizing:border-box;
       background:rgba(2,6,23,.72)!important;
       -webkit-backdrop-filter:blur(2px)!important;
       backdrop-filter:blur(2px)!important;
@@ -861,7 +842,6 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
       margin:0 auto!important;
       padding:16px!important;
       border-radius:14px!important;
-      box-sizing:border-box!important;
     }
   }
   @media (max-width:600px) {
@@ -899,8 +879,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
  @media (width < 1100px) {
    body.admin-new-ui #rateCompareMask > .rate-compare-dialog,
    body.admin-new-ui #domModal > .mdl-sheet {
-     width:100%!important;max-width:520px!important;
-     box-sizing:border-box!important;margin:0 auto!important;
+     width:100%!important;max-width:520px!important;margin:0 auto!important;
      border-radius:14px!important;
      max-height:calc(100dvh - 32px)!important;
    }
@@ -914,7 +893,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
  @media (min-width:1100px) {
    body.admin-new-ui #rateCompareMask > .rate-compare-dialog,
    body.admin-new-ui #domModal > .mdl-sheet {
-     width:100%!important;max-width:520px!important;box-sizing:border-box!important;
+     width:100%!important;max-width:520px!important;
    }
  }
  /* Administrator menu text hierarchy: heading > subheading > explanation.
@@ -958,16 +937,15 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
    #btnOpenEamusement,#btnOpenAllScoreSyncEamusement,
    .support-ofuse-button,.official-ranking-import .btn-submit
  ) {
-   display:table;box-sizing:border-box;width:max-content!important;
+   display:table;width:max-content!important;
    max-width:100%!important;min-width:0;flex:0 0 auto!important;
    margin-left:auto;padding-left:18px;padding-right:18px;
  }
  /* Links use flex for centered text; action containers are independent of inputs. */
  body.admin-new-ui .admin-workspace-panel .support-ofuse-button {
-   display:inline-flex!important;align-items:center;justify-content:center;
-   box-sizing:border-box!important;height:36px!important;
+   display:inline-flex!important;height:36px!important;
    min-height:36px!important;max-height:36px!important;
-   line-height:1!important;padding:0 14px!important;
+   line-height:1!important;
    align-self:flex-end;margin-top:4px!important;
  }
  /* The preview action sits directly on the workspace surface, without a tinted strip. */
@@ -981,8 +959,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
    display:inline-flex!important;align-items:center;justify-content:center;
    width:max-content!important;max-width:100%;height:36px!important;
    min-height:36px!important;max-height:36px!important;
-   padding:0 14px!important;line-height:1!important;
-   box-sizing:border-box;margin-left:auto!important;
+   padding:0 14px!important;line-height:1!important;margin-left:auto!important;
  }
  /* The two ranking filter toolbars use the normal workspace surface. */
  body.admin-new-ui #skillRankingMask .skill-ranking-head {
@@ -1012,8 +989,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
    gap:8px;width:100%;min-width:0;margin:0;
  }
- body.admin-new-ui #skillHistoryUnifiedControls :is(.skill-history-save-option,.skill-history-unified-action) {
-   box-sizing:border-box;width:100%;min-width:0;max-width:none;
+ body.admin-new-ui #skillHistoryUnifiedControls :is(.skill-history-save-option,.skill-history-unified-action) {width:100%;min-width:0;max-width:none;
    height:36px;min-height:36px;max-height:36px;margin:0;padding:0 6px;
    font-size:12px;line-height:1.2;white-space:nowrap;
  }
@@ -1098,7 +1074,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
    background:#283b50!important;border:1px dashed #7892ac!important;
    color:#dce9f6!important;-webkit-text-fill-color:#dce9f6!important;
    height:36px!important;min-height:36px!important;max-height:36px!important;
-   padding:0 16px!important;line-height:1!important;box-sizing:border-box!important;
+   padding:0 16px!important;line-height:1!important;
  }
  body.admin-new-ui.light-mode .admin-workspace-panel #btnAddTagSetting {
    background:#e7eef6!important;border-color:#8ca4b9!important;
@@ -1111,7 +1087,7 @@ body.admin-new-ui.skill-target-columns :is(#viewSkill,#viewAllManage,#userDetail
  body.admin-new-ui .admin-workspace-panel .tag-settings-actions > #btnCancelTagSettings {display:none;}
  body.admin-new-ui .admin-workspace-panel .tag-settings-actions #btnSaveTagSettings {
    margin:0!important;height:36px!important;min-height:36px!important;
-   max-height:36px!important;box-sizing:border-box!important;
+   max-height:36px!important;
    display:inline-flex!important;align-items:center;justify-content:center;
    padding:0 14px!important;line-height:1!important;
  }
@@ -1162,7 +1138,7 @@ body.admin-new-ui .admin-workspace-panel .tag-settings-body > p {font-size:14px;
    This belongs to admin only; public fields and specialty controls are untouched. */
 body.admin-new-ui { --admin-form-control-height:42px; }
 body.admin-new-ui #mypageModal .mypage-name-row {
-  display:flex;align-items:center;gap:8px;min-width:0;
+  display:flex;gap:8px;min-width:0;
 }
 body.admin-new-ui #mypageModal .mypage-x-block {
   border-top:0;
@@ -1206,7 +1182,6 @@ body.admin-new-ui :is(
   height:var(--admin-form-control-height)!important;
   min-height:var(--admin-form-control-height)!important;
   max-height:var(--admin-form-control-height)!important;
-  box-sizing:border-box!important;
 }
 body.admin-new-ui #feedbackMask :is(#feedbackDevice,#feedbackBrowser){padding:0 12px!important;}
 /* Keep equal spacing when the optional device/browser pair stacks. */
@@ -1221,12 +1196,12 @@ body.admin-new-ui #feedbackMask #btnSubmitFeedback {margin-top:10px!important;}
 
 /* New thread editor: compact right-aligned buttons with consistent heights. */
 body.admin-new-ui #adminBoardEditorMask .admin-board-editor-actions {
-  display:flex!important; align-items:center!important; justify-content:flex-end!important;
+  display:flex!important; justify-content:flex-end!important;
   gap:8px!important; margin-top:12px!important; grid-template-columns:none!important;
 }
 body.admin-new-ui #adminBoardEditorMask .admin-board-editor-actions > button {
   flex:0 0 auto!important; width:auto!important; min-width:96px!important;
-  height:40px!important; min-height:40px!important; box-sizing:border-box!important;
+  height:40px!important; min-height:40px!important;
   margin:0!important; padding:0 16px!important; border-radius:8px!important;
   font-size:12px!important; line-height:1!important; font-weight:900!important;
 }
@@ -1268,8 +1243,7 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
    #btnDeleteAccount,#btnLogout,#btnMypageUserSwitch
  ) {
    display:inline-flex!important;flex:0 0 auto!important;
-   align-items:center!important;justify-content:center!important;
-   box-sizing:border-box!important;width:auto!important;min-width:0!important;
+   align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;
    max-width:100%!important;height:42px!important;min-height:42px!important;
    padding:0 16px!important;margin:0!important;border-radius:8px!important;
    white-space:nowrap!important;word-break:keep-all;font-size:13px!important;
@@ -1298,7 +1272,7 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
  }
  body.admin-new-ui #officialSkillRankingMask .official-ranking-tab {
    flex:0 0 96px;width:96px;min-width:0;max-width:96px;
-   height:36px;min-height:36px;box-sizing:border-box;
+   height:36px;min-height:36px;
  }
 
  /* Three distinct action colors, scoped to the administrator's new UI. */
@@ -1321,49 +1295,48 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
 
 @media (min-width:1100px) {
  body.admin-new-ui {--admin-side-width:290px;--admin-top-height:50px;--ui-scroll-body-pad-left:calc(var(--admin-side-width) + 6px);}
- body.admin-new-ui #appRoot {display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;}
+ body.admin-new-ui #appRoot {display:block;width:100%;max-width:none;min-width:0;}
  body.admin-new-ui #appScreen:not(.hidden) {
    display:grid;grid-template-columns:minmax(0,1fr);
    grid-template-rows:max-content minmax(0,1fr);
-   width:100%;max-width:none;min-width:0;box-sizing:border-box;
+   width:100%;max-width:none;min-width:0;
  }
  body.admin-new-ui #appScreen:not(.hidden)>.p-header,
- body.admin-new-ui #appScreen:not(.hidden)>.p-container {grid-column:1;min-width:0;width:100%;max-width:none;}
+ body.admin-new-ui #appScreen:not(.hidden)>.p-container {grid-column:1;}
  body.admin-new-ui #appScreen:not(.hidden)>.p-header {grid-row:1;}
  body.admin-new-ui #appScreen:not(.hidden)>.p-container {grid-row:2;}
 
  /* Header positioning and stacking are defined by the shared admin rule. */
  body.admin-new-ui #appScreen>.p-header {
    width:100%;max-width:none;
-   min-width:0;margin:0;box-sizing:border-box;background:#101827;
+   min-width:0;margin:0;background:#101827;
  }
  body.admin-new-ui #appScreen>.p-header::before {display:none;content:none;}
  body.admin-new-ui #appScreen>.p-header>.user-header-row {
-   position:relative;top:auto;left:auto;right:auto;display:flex;
+   position:relative;top:auto;left:auto;right:auto;
    width:100%;height:var(--admin-top-height);min-height:var(--admin-top-height);
-   padding:4px 9px;box-sizing:border-box;align-items:center;justify-content:space-between;
    flex-direction:row;border-bottom:1px solid #30425a;background:#101827;
  }
  body.admin-new-ui #appScreen>.p-header>.user-header-row>.header-mode-controls,
  body.admin-new-ui #appScreen>.p-header>.user-header-row>.header-account-controls {
-   position:static;display:flex;width:auto;height:auto;align-items:center;
+   position:static;display:flex;width:auto;height:auto;
    flex-direction:row;flex-wrap:nowrap;gap:7px;
  }
  body.admin-new-ui #appScreen>.p-header .header-active-version {
-   width:auto;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+   width:auto;max-width:260px;
  }
  body.admin-new-ui #appScreen>.p-header #btnMenu {display:none;}
  body.admin-new-ui #appScreen>.p-header>.admin-desktop-menu-tree {
    position:fixed;top:var(--admin-top-height);bottom:0;left:0;
-   display:block;width:var(--admin-side-width);height:auto;box-sizing:border-box;
+   display:block;width:var(--admin-side-width);height:auto;
    overflow-y:auto;padding:8px 9px 16px;background:#101b2d;
    border-right:1px solid #30425a;z-index:90;
  }
  body.admin-new-ui .admin-desktop-menu-caption {font-size:14px;font-weight:750;color:#dce8f7;padding:5px 2px 9px;}
  body.admin-new-ui .admin-menu-group {margin:3px 0 6px;border:1px solid #405772;border-radius:5px;background:#1c2d42;overflow:hidden;}
- body.admin-new-ui .admin-menu-group>summary {display:list-item;min-height:34px;box-sizing:border-box;padding:8px 7px;color:#e1ecfc;cursor:pointer;font-size:12px;font-weight:800;}
+ body.admin-new-ui .admin-menu-group>summary {display:list-item;min-height:34px;padding:8px 7px;color:#e1ecfc;cursor:pointer;font-size:12px;font-weight:800;}
  body.admin-new-ui .admin-menu-group[open]>summary {background:#263e59;border-bottom:1px solid #405772;}
- body.admin-new-ui .admin-menu-tree-item {display:block;width:100%;height:44px;min-height:44px;box-sizing:border-box;padding:0 10px;border:0;border-top:1px solid #30445c;background:transparent;color:#e2eaf5;text-align:left;cursor:pointer;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+ body.admin-new-ui .admin-menu-tree-item {display:block;width:100%;height:44px;min-height:44px;padding:0 10px;border:0;border-top:1px solid #30445c;background:transparent;color:#e2eaf5;text-align:left;cursor:pointer;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
  body.admin-new-ui .admin-menu-tree-item:hover {background:#284a75;}
  body.admin-new-ui .admin-menu-tree-item.is-selected,
  body.admin-new-ui .admin-menu-tree-item.is-selected:hover {
@@ -1394,7 +1367,7 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
  }
  body.admin-new-ui.light-mode .admin-menu-tree-item.is-selected,
  body.admin-new-ui.light-mode .admin-menu-tree-item.is-selected:hover {
-   background:#bfdbfe;color:#17243a;font-weight:800;
+   background:#bfdbfe;color:#17243a;
  }
  body.admin-new-ui.light-mode .admin-desktop-version-area {
    border-top-color:#94a3b8;
@@ -1417,7 +1390,7 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
    color:#a8c4dc;font-weight:750;font-size:11px;
  }
  body.admin-new-ui .admin-desktop-version-select {
-   display:block;width:100%;min-width:0;box-sizing:border-box;
+   display:block;width:100%;min-width:0;
    background:#0f1d30;color:#e1ecfc;border:1px solid #405772;
    border-radius:5px;padding:9px 6px;font:inherit;font-size:12px;
  }
@@ -1431,23 +1404,21 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
  body.admin-new-ui #appScreen>.p-header>#userListHeaderSlot {
    position:relative;top:auto;left:auto;right:auto;
    margin-left:var(--admin-side-width);
-   width:calc(100% - var(--admin-side-width));box-sizing:border-box;
+   width:calc(100% - var(--admin-side-width));
  }
  body.admin-new-ui #appScreen>.p-header>#boardMainFixed {max-width:none;overflow-wrap:anywhere;}
  body.admin-new-ui #appScreen>.p-header>#boardMainFixed .board-main-rule-note {max-width:100%;}
  body.admin-new-ui #appScreen>.p-header>.score-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:63px;}
  body.admin-new-ui #appScreen>.p-header>.score-row>.score-cell {width:auto;min-width:0;}
  body.admin-new-ui #appScreen>.p-header>.p-tabs {display:flex;gap:6px;padding:6px 8px;height:auto;}
- body.admin-new-ui #appScreen>.p-header>.p-tabs .p-tab-btn:not(.hidden) {display:flex;flex:1 1 0;width:auto;min-width:0;min-height:40px;align-items:center;justify-content:center;}
+ body.admin-new-ui #appScreen>.p-header>.p-tabs .p-tab-btn:not(.hidden) {display:flex;flex:1 1 0;width:auto;min-height:40px;align-items:center;justify-content:center;}
  body.admin-new-ui #appScreen>.p-header>#searchArea {max-height:none;overflow:visible;}
- body.admin-new-ui #appScreen>.p-header>#searchArea.admin-filters-expanded .record-filter-row {
-   position:absolute;right:8px;left:auto;top:100%;width:min(590px,calc(100vw - var(--admin-side-width) - 24px));
-   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px;
+ body.admin-new-ui #appScreen>.p-header>#searchArea.admin-filters-expanded .record-filter-row {right:8px;left:auto;width:min(590px,calc(100vw - var(--admin-side-width) - 24px));padding:16px;
    border:1px solid #3d678a;background:#16263c;box-shadow:0 12px 30px #000b;
  }
  body.admin-new-ui #appScreen>.p-container {
    display:block;margin-left:0;width:100%;
-   min-width:0;max-width:none;box-sizing:border-box;
+   min-width:0;max-width:none;
  }
  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) {--ar-cols:30px 64px minmax(125px,1fr) 80px 54px 92px 52px 78px 82px 42px;}
  /* Read-only user detail omits the editing column; own-page grid is unchanged. */
@@ -1481,7 +1452,6 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
    position:fixed!important;
    inset:var(--admin-top-height) 0 0 var(--admin-side-width)!important;
    width:auto!important;height:auto!important;max-width:none!important;
-   box-sizing:border-box!important;
  }
  /* Desktop menu destinations are work-area pages, not viewport-wide modal sheets. */
  body.admin-new-ui :is(
@@ -1509,7 +1479,7 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
    height:auto!important;min-height:0!important;max-height:none!important;
    margin:0!important;padding:16px!important;
    border-radius:8px!important;box-shadow:none!important;
-   overflow:visible!important;box-sizing:border-box!important;
+   overflow:visible!important;
  }
 
  /* In the desktop workspace, the mask is the sole vertical scroller.
@@ -1546,26 +1516,23 @@ body.admin-new-ui.light-mode #adminBoardEditorMask #btnAdminBoardSave {
    the admin main header. All selectors are admin-only; the scroll panes
    retain the shared layout-canonical.css containment/scroll configuration. */
 body.admin-new-ui #userDetailPage .user-detail-sticky {
-  min-width:0;box-sizing:border-box;
+  min-width:0;
 }
 /* Use the same first-row height as the administrator's own header at
    every logical width; below 400px JS scales the 400px-wide layout.
    Viewed profiles remain read-only; public profile CSS is not affected. */
 body.admin-new-ui #userDetailPage .user-detail-header {
-  height:50px;min-height:50px;max-height:50px;
-  box-sizing:border-box;padding:4px 9px;gap:8px;
-  align-items:center;
+  height:50px;min-height:50px;max-height:50px;padding:4px 9px;gap:8px;
 }
 body.admin-new-ui #userDetailPage .user-detail-summary {
-  min-height:54px;box-sizing:border-box;align-items:stretch;
+  min-height:54px;align-items:stretch;
   grid-template-columns:repeat(3,minmax(0,1fr));
 }
 body.admin-new-ui #userDetailPage .user-detail-summary > div {
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:4px 3px;min-width:0;box-sizing:border-box;
+  padding:4px 3px;min-width:0;
 }
-body.admin-new-ui #userDetailPage .user-detail-summary .score-val {
-  align-self:center!important;margin:2px auto 0!important;
+body.admin-new-ui #userDetailPage .user-detail-summary .score-val {margin:2px auto 0!important;
 }
 @media (min-width:1100px) {
   body.admin-new-ui #userDetailPage .user-detail-summary {min-height:63px;}
@@ -1573,25 +1540,22 @@ body.admin-new-ui #userDetailPage .user-detail-summary .score-val {
 /* One compact header through 1099.999px, including fractional viewport
    widths. The PC sidebar owns the layout from 1100px onwards. */
 @media (width < 1100px) {
-  body.admin-new-ui #appScreen>.p-header>.user-header-row {
-    display:flex;flex-wrap:nowrap;align-items:center;gap:8px;
-    min-width:0;height:50px;min-height:50px;box-sizing:border-box;
+  body.admin-new-ui #appScreen>.p-header>.user-header-row {flex-wrap:nowrap;
+    min-width:0;height:50px;min-height:50px;
   }
   body.admin-new-ui #appScreen>.p-header>.user-header-row>.header-mode-controls {
-    flex:1 1 auto;min-width:0;overflow:hidden;
+    flex:1 1 auto;overflow:hidden;
   }
   body.admin-new-ui #appScreen>.p-header>.user-header-row>.header-account-controls {
-    display:flex;flex:0 0 auto;min-width:0;gap:6px;
+    display:flex;flex:0 0 auto;gap:6px;
   }
   body.admin-new-ui #appScreen>.p-header .header-active-version {
     flex:0 1 auto;min-width:0;max-width:clamp(100px,24vw,250px);
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   body.admin-new-ui #appScreen>.p-header :is(#btnMenu,#btnRefreshApp) {
     display:inline-flex;align-items:center;justify-content:center;
     flex:0 0 38px;width:38px;min-width:38px;max-width:38px;
-    height:38px;min-height:38px;max-height:38px;
-    box-sizing:border-box;padding:0;margin:0;
+    height:38px;min-height:38px;max-height:38px;padding:0;margin:0;
     font-size:21px;line-height:1;
   }
   body.admin-new-ui #appScreen>.p-header #btnAdmin {
@@ -1601,7 +1565,7 @@ body.admin-new-ui #userDetailPage .user-detail-summary .score-val {
     display:inline-flex!important;flex:0 0 38px!important;
     width:38px!important;min-width:38px!important;max-width:38px!important;
     height:38px!important;min-height:38px!important;max-height:38px!important;
-    padding:0!important;box-sizing:border-box!important;
+    padding:0!important;
   }
 }
 
@@ -1618,7 +1582,7 @@ body.admin-new-ui #songCatalogMask .song-catalog-controls {
   background:transparent;overflow:visible;z-index:30;
 }
 body.admin-new-ui #songCatalogMask .song-catalog-controls.admin-catalog-favorite-controls {
-  min-height:0;height:0;padding:0;border:0;z-index:30;
+  min-height:0;height:0;padding:0;border:0;
 }
 body.admin-new-ui #songCatalogMask .song-catalog-controls.admin-catalog-favorite-controls .admin-catalog-filter-panel {
   top:2px;
@@ -1645,7 +1609,7 @@ body.admin-new-ui #songCatalogMask .admin-catalog-filter-toggle[aria-expanded="t
 }
 body.admin-new-ui #songCatalogMask .admin-catalog-filter-panel {
   display:none;position:absolute;top:calc(100% + 2px);right:12px;
-  z-index:40;width:min(460px,calc(100% - 24px));box-sizing:border-box;
+  z-index:40;width:min(460px,calc(100% - 24px));
   grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
   padding:12px;border:1px solid #3c6385;border-radius:8px;
   background:#152438;box-shadow:0 8px 25px #0009;
@@ -1655,11 +1619,10 @@ body.admin-new-ui #songCatalogMask .song-catalog-controls.admin-catalog-filters-
 }
 body.admin-new-ui #songCatalogMask .admin-catalog-filter-panel > label {display:block;min-width:0;}
 body.admin-new-ui #songCatalogMask .admin-catalog-filter-panel .song-catalog-range {
-  display:grid;grid-column:1/-1;
+  display:grid;
 }
-body.admin-new-ui #songCatalogMask .admin-catalog-filter-panel .song-catalog-range.hidden {display:none;}
 body.admin-new-ui #songCatalogMask .admin-catalog-filter-panel .song-catalog-action-row {
-  display:grid;grid-column:1/-1;
+  display:grid;
 }
 body.admin-new-ui #songCatalogMask .admin-catalog-filter-panel :is(select,input) {width:100%;min-width:0;}
 body.admin-new-ui.light-mode #songCatalogMask .admin-catalog-filter-panel {
@@ -1758,8 +1721,6 @@ body.admin-new-ui #rivalManageMask .favorite-user-list {
   gap:4px;
 }
 body.admin-new-ui #rivalManageMask .favorite-user-row {
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto!important;
   align-items:stretch!important;
   gap:8px!important;
   min-height:0;
@@ -1792,21 +1753,12 @@ body.admin-new-ui #rivalManageMask .favorite-user-open:focus-visible,
 body.admin-new-ui #rivalManageMask .favorite-user-open:active {
   background:var(--admin-rival-hover)!important;
 }
-body.admin-new-ui #rivalManageMask .favorite-user-open .name {
-  grid-area:name;
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
 body.admin-new-ui #rivalManageMask .favorite-user-skill {
-  grid-area:skill;
   width:76px!important;
   min-width:76px!important;
   max-width:76px!important;
   justify-self:end!important;
   text-align:right!important;
-  white-space:nowrap;
   line-height:1;
 }
 body.admin-new-ui #rivalManageMask .favorite-user-row > .remove {
@@ -1898,11 +1850,7 @@ body.admin-new-ui #skillHistoryList {
   container-type:inline-size;
   min-width:0;
 }
-body.admin-new-ui #skillHistoryList .skill-history-row {
-  min-width:0;
-}
 body.admin-new-ui #skillHistoryList .skill-history-summary {
-  min-width:0;
   overflow:hidden;
 }
 body.admin-new-ui #skillHistoryList .skill-history-date {
@@ -1925,17 +1873,13 @@ body.admin-new-ui #skillHistoryList .skill-history-date {
   }
   body.admin-new-ui #skillHistoryList .skill-history-summary {
     grid-column:auto;
-    min-width:0;
     padding-inline:5px;
     gap:3px;
     white-space:nowrap;
     font-size:10px;
   }
   body.admin-new-ui #skillHistoryList .skill-history-date {
-    min-width:0;
     flex:1 1 auto;
-    overflow:hidden;
-    text-overflow:ellipsis;
   }
   body.admin-new-ui #skillHistoryList .skill-history-value {
     flex:0 0 auto;
@@ -1943,7 +1887,6 @@ body.admin-new-ui #skillHistoryList .skill-history-date {
   body.admin-new-ui #skillHistoryList .skill-history-row :is(
     .skill-history-display,.skill-history-compare,.skill-history-delete
   ) {
-    box-sizing:border-box;
     min-width:0;
     width:100%;
     padding-inline:1px;

@@ -3,7 +3,6 @@
   width:100%;
   min-height:58px;
   resize:vertical;
-  box-sizing:border-box;
   padding:9px 10px;
   border:1px solid #334155;
   border-radius:8px;
@@ -21,27 +20,6 @@
   font-size:9px;
   line-height:1.4;
 }
-.rate-comment-history{
-  padding:9px 14px;
-  border-bottom:1px solid #334155;
-  background:#111827;
-  color:#e2e8f0;
-  font-size:11px;
-  line-height:1.55;
-  overflow-wrap:anywhere;
-}
-.comment-history-heading{
-  display:grid;
-  grid-template-columns:auto minmax(0,1fr);
-  align-items:center;
-  gap:10px;
-  margin-bottom:7px;
-}
-.comment-history-heading label{
-  color:#94a3b8;
-  font-size:11px;
-  font-weight:900;
-}
 #rateCommentHistory select{
   width:100%;
   min-width:0;
@@ -49,23 +27,7 @@
   border:1px solid #475569;
   border-radius:7px;
   padding:6px 38px 6px 10px;
-  background-color:#111827;
-  color:#e5e7eb;
   font-size:12px;
-  box-sizing:border-box;
-}
-.comment-history-record{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex-wrap:wrap;
-}
-.comment-history-record :is(.fc-unified-badge,.opt-badge){
-  flex:0 0 auto;
-  width:auto !important;
-  min-width:48px !important;
-  padding:2px 6px !important;
-  box-sizing:border-box;
 }
 .comment-history-rate{white-space:nowrap;}
 .comment-history-text{
@@ -84,16 +46,6 @@ body.light-mode #formPrivateComment::placeholder{
   color:#94a3b8 !important;
   -webkit-text-fill-color:#94a3b8 !important;
 }
-body.light-mode .rate-comment-history{
-  background:#e9edf2 !important;
-  color:#111827 !important;
-  -webkit-text-fill-color:#111827 !important;
-  border-color:#cbd5e1 !important;
-}
-body.light-mode .comment-history-heading label{
-  color:#64748b !important;
-  -webkit-text-fill-color:#64748b !important;
-}
 
 /* === APP VERSION 3.6.1: スコア登録プルダウンの矢印を確実に表示 ===
    iPhone Safariではselectのbackground-imageが表示されない場合があるため、
@@ -105,8 +57,6 @@ body.light-mode .comment-history-heading label{
 #domModal .select-arrow-wrap::after{
   content:"";
   position:absolute;
-  border-right:2px solid #e5e7eb;
-  border-bottom:2px solid #e5e7eb;
   transform-origin:center;
   pointer-events:none;
   z-index:2;
@@ -114,10 +64,6 @@ body.light-mode .comment-history-heading label{
 #domModal .select-arrow-wrap > select{
   width:100%;
   padding-right:40px !important;
-}
-body.light-mode #domModal .select-arrow-wrap::after{
-  border-right-color:#334155;
-  border-bottom-color:#334155;
 }
 
 /* === APP VERSION 3.6.2: ライトモードのモーダルスクロールバー ===
@@ -209,8 +155,7 @@ body.light-mode :is(
 }
 
 /* === APP VERSION 3.10.0: DMオプション・歴代自己ベスト表示 === */
-.opt-bass-mirror,
-.rate-badges .opt-bass-mirror{
+.opt-bass-mirror{
   width:auto !important;
   min-width:44px !important;
   padding-left:2px !important;
@@ -223,8 +168,7 @@ body.light-mode :is(
 body.light-mode .opt-bass-mirror,
 body.light-mode #viewAllManage .opt-bass-mirror,
 body.light-mode #userDetailRecords .opt-bass-mirror,
-body.light-mode .dc-card .opt-bass-mirror,
-body.light-mode .rate-badges .opt-bass-mirror{
+body.light-mode .dc-card .opt-bass-mirror{
   color:#6d28d9 !important;
   -webkit-text-fill-color:#6d28d9 !important;
   background:#f5f3ff !important;
@@ -251,7 +195,6 @@ body.light-mode .rate-badges .opt-bass-mirror{
   width:auto !important;
   min-width:48px !important;
   padding:2px 6px !important;
-  box-sizing:border-box;
 }
 .history-option-badge{
   display:inline-block;
@@ -296,10 +239,7 @@ body.light-mode .history-option-badge{
   gap:6px !important;
 }
 #domModal .mdl-sheet .f-group input:not(#formTitle),
-#domModal .f-group select,
-#domModal #formTitle,
-#domModal #formLevel,
-#domModal .skill-preview{
+#domModal .f-group select{
   min-height:38px !important;
   height:38px !important;
   font-size:12px !important;
@@ -359,11 +299,6 @@ body.light-mode .history-option-badge{
   padding:0 7px !important;
   font-size:9px !important;
 }
-#domModal #formPrivateComment{
-  min-height:48px !important;
-  height:48px !important;
-  font-size:12px !important;
-}
 #domModal .score-private-comment-note{
   margin-top:2px !important;
   font-size:8px !important;
@@ -398,7 +333,6 @@ body.light-mode .history-option-badge{
 #domModal #formOption,
 #domModal #formDmOption,
 #domModal #formPrivateComment{
-  box-sizing:border-box !important;
   min-height:38px !important;
   height:38px !important;
   max-height:38px !important;
@@ -424,7 +358,6 @@ body.light-mode .history-option-badge{
 
 /* === APP VERSION 3.10.3: 達成率横Skill・難易度報告入力統一 === */
 #domModal #formSkill{
-  box-sizing:border-box !important;
   min-height:38px !important;
   height:38px !important;
   max-height:38px !important;
@@ -436,7 +369,6 @@ body.light-mode .history-option-badge{
   }
   .record-search-row .search-input{
     flex:1 1 auto;
-    min-width:0;
   }
   .record-search-row .btn-add-inline{
     flex:0 0 auto;

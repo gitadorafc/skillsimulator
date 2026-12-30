@@ -1,7 +1,4 @@
 /* === APP VERSION 4.12.0: 曲マスターフィルタ / ユーザーアクティブ度 === */
-#adminMasterTable .master-title-cell{
-  width:240px !important;
-}
 #adminMasterTable .master-initial-cell{
   width:108px !important;
 }
@@ -116,12 +113,6 @@ body.light-mode .admin-activity-legend b{ color:#111827; }
   #adminSongToolbar .admin-toolbar-select{
     width:100%;
     min-width:0;
-  }
-  #adminUserToolbar{
-    grid-template-columns:minmax(0,1fr) 76px;
-  }
-  #adminUserToolbar input{
-    grid-column:1 / -1;
   }
   #adminUserToolbar select{
     width:100%;

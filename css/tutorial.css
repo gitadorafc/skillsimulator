@@ -29,7 +29,6 @@
   position:fixed;
   z-index:2;
   width:min(390px,calc(100vw - 32px));
-  box-sizing:border-box;
   padding:18px;
   border:1px solid #334155;
   border-radius:18px;
@@ -121,8 +120,6 @@ body.light-mode .tutorial-secondary{background:#f8fafc;color:#334155;border-colo
   .tutorial-card.tutorial-card-centered{
     left:12px!important;
     right:12px!important;
-    top:50%!important;
-    bottom:auto!important;
     transform:translateY(-50%)!important;
   }
   .tutorial-card.tutorial-card-mobile-top{

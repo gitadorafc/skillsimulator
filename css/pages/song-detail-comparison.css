@@ -35,7 +35,6 @@
   min-width:0;
 }
 .rate-personal-best-detail .rate-personal-best-value{
-  margin:0 !important;
   line-height:1.2 !important;
 }
 .rate-personal-best-detail .rate-personal-best-badges{
@@ -47,7 +46,6 @@
 .rate-personal-best-detail .rate-personal-best-version{
   flex:0 1 auto !important;
   min-width:0 !important;
-  margin:0 !important;
   line-height:1.2 !important;
   white-space:normal !important;
   overflow:visible !important;

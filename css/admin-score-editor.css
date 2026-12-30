@@ -4,7 +4,6 @@ body.admin-new-ui #domModal .mdl-sheet.admin-score-editor {
   --ase-muted:#aac7d6;
   --ase-primary:#246b82;
   --ase-primary-hover:#2d8198;
-  padding-bottom:0;
 }
 body.admin-new-ui.light-mode #domModal .mdl-sheet.admin-score-editor {
   --ase-rule:#b7c7d7;
@@ -113,8 +112,7 @@ body.admin-new-ui #domModal .admin-score-footer > .edit-delete-area {
 }
 body.admin-new-ui #domModal .admin-score-footer > .edit-delete-area.hidden {display:none!important;}
 body.admin-new-ui #domModal .admin-score-footer :is(button,.btn-delete-editing-score) {
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;
   height:40px!important;min-height:40px!important;padding:0 4px!important;
   border-radius:8px!important;font-size:12px!important;font-weight:900!important;
   line-height:1!important;white-space:nowrap;box-shadow:none!important;
@@ -139,10 +137,8 @@ body.admin-new-ui.light-mode #domModal .admin-score-footer .btn-delete-editing-s
 body.admin-new-ui #domModal .admin-score-editor-content #formLevel[readonly] {
   height:38px!important;
   min-height:38px!important;
-  box-sizing:border-box!important;
   padding:5px 8px!important;
   border:1px solid #334155!important;
-  border-radius:8px!important;
   background:#1e293b!important;
   color:#f8fafc!important;
   -webkit-text-fill-color:#f8fafc!important;
@@ -180,7 +176,6 @@ body.admin-new-ui #domModal .admin-score-correction .admin-correction-field labe
 }
 body.admin-new-ui #domModal .admin-score-correction .admin-correction-field #correctionLevel {
   width:100%!important;min-width:0;min-height:36px!important;height:36px!important;
-  box-sizing:border-box!important;
 }
 body.admin-new-ui #domModal .admin-score-correction .admin-correction-action {
   grid-column:2;display:flex;justify-content:stretch;
@@ -202,8 +197,4 @@ body.admin-new-ui #domModal .admin-score-correction #correctionLevel::placeholde
   color:#64748b!important;
   -webkit-text-fill-color:#64748b!important;
   opacity:1!important;
-}
-body.admin-new-ui.light-mode #domModal .admin-score-correction #correctionLevel::placeholder {
-  color:#64748b!important;
-  -webkit-text-fill-color:#64748b!important;
 }
