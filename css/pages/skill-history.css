@@ -15,18 +15,11 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.skill-history-label {
-  margin: 0 0 7px;
-  color: #cbd5e1;
-  font-size: 14px;
-  font-weight: 700;
-}
-
 .skill-history-choices {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .skill-history-choices button {
@@ -72,61 +65,18 @@
   background: #2b821c;
 }
 
-.skill-history-compare {
-  display: grid;
-  grid-template-columns: auto minmax(0,1fr);
-  align-items: center;
-  gap: 8px 10px;
-  margin-bottom: 12px;
-}
-
-.skill-history-compare label {
-  margin: 0;
-  color: #cbd5e1;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.skill-history-compare select {
-  width: 100%;
-  min-height: 46px;
-  margin: 0;
-  padding-left: 12px;
-  border-radius: 8px;
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-}
-
-.skill-history-actions {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 8px;
-}
-
-.skill-history-actions button {
-  min-height: 46px;
-  border: 1px solid #5b7d99;
-  border-radius: 8px;
-  background: #1b2c42;
-  color: #e6f0fa;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.skill-history-actions #btnUnifiedSkillShare {
-  grid-column: 1/-1;
-  border-color: var(--app-accent);
-  background: var(--app-accent);
-  color: #fff;
-}
-
-.skill-history-actions button:disabled {
-  opacity: .55;
-  cursor: wait;
+/* 長い一覧を下まで見ても「比較」を押せるように、上に残す。 */
+.skill-history-compare-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -4px;
+  padding: 0 4px 8px;
+  background: #081327;
 }
 
 .skill-history-status {
-  padding: 12px 0 0;
+  padding: 8px 0 0;
   color: #cbd5e1;
   font-size: 14px;
   font-weight: 700;
@@ -138,7 +88,7 @@
 }
 
 .skill-history-list-title {
-  margin-top: 20px;
+  margin-top: 16px;
   padding-bottom: 8px;
   border-bottom: 1px solid #334155;
   color: #cbd5e1;
@@ -148,12 +98,76 @@
 
 .skill-history-row {
   display: grid;
-  grid-template-columns: minmax(0,1fr) repeat(3,auto);
+  grid-template-columns: minmax(0,1fr) repeat(2,auto);
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding: 9px 0;
   border-bottom: 1px solid #334155;
+}
+
+.skill-history-current {
+  border-top: 1px solid #334155;
+}
+
+.skill-history-row.is-selected {
+  background: #1b3a4b;
+}
+
+.skill-history-row > .skill-history-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 62px;
+  margin: 0;
+  padding: 0 0 0 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.skill-history-check {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #64748b;
+  border-radius: 50%;
+}
+
+.is-selected .skill-history-check {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+}
+
+.is-selected .skill-history-check::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  width: 6px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* 「両方」のときの現在の値。GFとDMを1行ずつ並べる。 */
+.skill-history-both {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 74px;
+  align-content: center;
+  padding-left: 4px;
+}
+
+.skill-history-version {
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .skill-history-summary {
@@ -165,6 +179,7 @@
 .skill-history-date {
   color: #cbd5e1;
   font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -172,12 +187,12 @@
 .skill-history-value {
   justify-self: start;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.skill-history-row button {
+.skill-history-row > button {
   min-width: 52px;
   min-height: 44px;
   padding: 0 8px;
@@ -187,6 +202,25 @@
   color: #e6f0fa;
   font-size: 14px;
   font-weight: 700;
+}
+
+.skill-history-row > button:last-child {
+  margin-right: 4px;
+}
+
+.skill-history-row > button.skill-history-share {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #fff;
+}
+
+#btnCompareSkillHistory {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .skill-history-more {
@@ -235,7 +269,23 @@ body.light-mode .skill-history-dialog {
   color: #0f172a;
 }
 
-body.light-mode :is(.skill-history-label, .skill-history-compare label, .skill-history-status, .skill-history-list-title, .skill-history-date, .skill-history-empty) {
+body.light-mode .skill-history-compare-bar {
+  background: #fff;
+}
+
+body.light-mode .skill-history-row.is-selected {
+  background: #e0f0f4;
+}
+
+body.light-mode .skill-history-check {
+  border-color: #94a3b8;
+}
+
+body.light-mode .is-selected .skill-history-check {
+  border-color: var(--app-accent);
+}
+
+body.light-mode :is(.skill-history-status, .skill-history-list-title, .skill-history-date, .skill-history-version, .skill-history-empty) {
   color: #475569;
 }
 
@@ -243,7 +293,7 @@ body.light-mode :is(.skill-history-list-title, .skill-history-row, .skill-histor
   border-color: #cbd5e1;
 }
 
-body.light-mode :is(.skill-history-choices button:not(.active), .skill-history-actions button:not(#btnUnifiedSkillShare), .skill-history-row button, .skill-history-more) {
+body.light-mode :is(.skill-history-choices button:not(.active), .skill-history-row > button:not(.skill-history-select, .skill-history-share), .skill-history-more) {
   border-color: #94a3b8;
   background: #fff;
   color: #1e293b;

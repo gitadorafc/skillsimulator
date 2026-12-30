@@ -25,35 +25,26 @@
     </div>
     <div class="skill-history-body menu-screen-body">
       <div id="skillHistoryListView">
-        <div class="skill-history-label" id="skillHistoryInstrumentLabel">機種を選ぶ</div>
-        <div class="skill-history-choices" role="group" aria-labelledby="skillHistoryInstrumentLabel">
+        <div class="skill-history-choices" role="group" aria-label="機種">
           <button type="button" data-skill-unified-selection="GF" aria-pressed="false">GF</button>
           <button type="button" data-skill-unified-selection="DM" aria-pressed="false">DM</button>
           <button type="button" data-skill-unified-selection="BOTH" aria-pressed="false">両方</button>
         </div>
-        <div class="skill-history-label" id="skillHistoryActionLabel">いまのスキル対象を</div>
-        <div class="skill-history-actions" role="group" aria-labelledby="skillHistoryActionLabel">
-          <button id="btnUnifiedSkillShare" type="button">画像を共有</button>
-          <button id="btnUnifiedSkillSave" type="button">履歴に保存</button>
-          <button id="btnUnifiedSkillSaveShare" type="button">保存して共有</button>
+        <div class="skill-history-compare-bar">
+          <button id="btnCompareSkillHistory" type="button" class="skill-history-share" disabled>比較</button>
+          <div id="skillHistoryStatus" class="skill-history-status" role="status" aria-live="polite"></div>
         </div>
-        <div id="skillHistoryStatus" class="skill-history-status" role="status" aria-live="polite"></div>
-        <div id="skillHistoryListTitle" class="skill-history-list-title">保存履歴</div>
-        <div id="skillHistoryList" class="skill-history-list"></div>
-        <button id="btnLoadMoreSkillHistory" type="button" class="skill-history-more hidden">さらに読み込む</button>
+        <div id="skillHistoryCurrent"></div>
+        <div id="skillHistorySaved">
+          <div id="skillHistoryListTitle" class="skill-history-list-title">保存履歴</div>
+          <div id="skillHistoryList" class="skill-history-list"></div>
+          <button id="btnLoadMoreSkillHistory" type="button" class="skill-history-more hidden">さらに読み込む</button>
+        </div>
       </div>
       <div id="skillHistoryPreviewView" class="hidden">
-        <div id="skillHistoryCompareControls" class="hidden">
-          <div id="skillHistorySyncChoices" class="skill-history-choices skill-history-sync-choices" role="group" aria-label="機種">
-            <button type="button" data-sync-comparison="GF" aria-pressed="false">GF</button>
-            <button type="button" data-sync-comparison="DM" aria-pressed="false">DM</button>
-          </div>
-          <div class="skill-history-compare">
-            <label for="skillHistoryCompareOld">前</label>
-            <select id="skillHistoryCompareOld"></select>
-            <label for="skillHistoryCompareNew">後</label>
-            <select id="skillHistoryCompareNew"></select>
-          </div>
+        <div id="skillHistorySyncChoices" class="skill-history-choices skill-history-sync-choices hidden" role="group" aria-label="機種">
+          <button type="button" data-sync-comparison="GF" aria-pressed="false">GF</button>
+          <button type="button" data-sync-comparison="DM" aria-pressed="false">DM</button>
         </div>
         <button id="btnShareSkillHistory" type="button" class="skill-history-share">この画像を共有</button>
         <div id="skillHistoryPreviewStatus" class="skill-history-status" role="status" aria-live="polite"></div>
@@ -381,12 +372,12 @@
       </section>
       <section id="howto-share">
         <b>現在のスキル対象を共有・保存する</b>
-        <p>メニュー →「共有・保存」からGF / DM / 両方を選び、画像の共有、履歴への保存、保存して共有ができます。</p>
+        <p>メニュー →「共有・保存」でGF / DM / 両方を選び、「現在」の右の「保存」で履歴に保存、「共有」で画像を共有できます。</p>
         <p>公式サイト同期のあとは、前回の保存からスキル値か対象曲が変わっていれば履歴へ自動で保存し、前回との比較画像を表示します（初回の保存では表示しません）。</p>
       </section>
       <section id="howto-history">
         <b>保存履歴と比較する</b>
-        <p>保存履歴の「比較」を押すと、当時と現在のスキル対象を曲名・パート単位で比較できます。開いた画面の「前」「後」を選び直すと、保存した履歴どうしも比較できます（同じ機種・同じバージョンのみ）。「表示」を押すと、当時の画像を確認して共有できます。</p>
+        <p>「現在」と保存履歴の中から2つ選び、上の「比較」を押すと、スキル対象を曲名・パート単位で比較できます（同じ機種・同じバージョンのみ）。「表示」を押すと、当時の画像を確認して共有できます。</p>
       </section>
       <section id="howto-tags">
         <b>タグで登録曲を整理する</b>
