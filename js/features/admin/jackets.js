@@ -1,6 +1,7 @@
 // 管理画面のジャケット画像の登録・変更。
 import { $ } from '../../utils/dom.js';
 import { getJacketManifest, normalizeJacketTitle } from '../../utils/jacket-manifest.js';
+import { replaceUploadedJacket } from '../../admin-register-ui.js';
 import { supabase } from '../../supabase.js';
 import { loadAdminSongs } from './song-master.js';
 
@@ -92,6 +93,7 @@ export async function saveJacket(title, file) {
     p_clear: !file
   });
   if (error) throw error;
+  replaceUploadedJacket(supabase, title, storagePath);
 }
 
 async function persistAdminJacket(clear = false) {

@@ -2,7 +2,7 @@
 """Exported official jacket images + Supabase public storage -> optimized Pages assets.
 Only process images whose redistribution has been authorized. No database writes.
 """
-import argparse, base64, csv, gzip, hashlib, io, json, pathlib, re, sys, unicodedata, urllib.parse, urllib.request
+import argparse, base64, csv, datetime, gzip, hashlib, io, json, pathlib, re, sys, unicodedata, urllib.parse, urllib.request
 from PIL import Image, UnidentifiedImageError
 
 def norm(s):
@@ -31,6 +31,8 @@ def main():
     ap.add_argument('--output',type=pathlib.Path,required=True,help='Assets folder, e.g. assets/jackets')
     args=ap.parse_args()
     if not args.official_dir and not args.csv: ap.error('Provide --official-dir and/or --csv')
+    # この時刻より後に管理画面から登録した画像は、サイトの同梱画像より優先される
+    bundled_at=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     image_data={}; source={}; errors=[]
     if args.official_dir:
         for file in sorted(args.official_dir.glob('official_jackets_*.json.gz')):
@@ -78,7 +80,7 @@ def main():
             if name not in files: (args.output/name).write_bytes(compressed);files[name]=True
             manifest[title]=name
         except (OSError,ValueError,UnidentifiedImageError) as e: errors.append([title,f'Image conversion failed: {e}'])
-    (args.output/'manifest.json').write_text(json.dumps({'schema':1,'titles':manifest},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    (args.output/'manifest.json').write_text(json.dumps({'schema':1,'bundledAt':bundled_at,'titles':manifest},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     report={'mapped_titles':len(manifest),'unique_files':len(files),'bytes':sum((args.output/f).stat().st_size for f in files),'source_counts':{k:sum(v==k for v in source.values()) for k in set(source.values())},'errors':errors}
     (args.output/'migration-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('Mapped:',len(manifest),'Images:',len(files),'Bytes:',report['bytes'],'Errors:',len(errors))
