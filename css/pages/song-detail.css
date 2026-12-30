@@ -609,7 +609,8 @@ body.light-mode .rate-compare-edit-button:active {
 .rate-history-values {
   min-width: 0;
   display: grid;
-  grid-template-columns: 64px 48px;
+  /* オプション・達成率。 */
+  grid-template-columns: 48px 64px;
   align-items: center;
   justify-content: end;
   gap: 5px;
@@ -744,7 +745,7 @@ body.light-mode .song-history-empty {
 
 @media (max-width: 560px) {
   .rate-history-values {
-    grid-template-columns: 60px 48px;
+    grid-template-columns: 48px 60px;
     gap: 4px;
   }
 

@@ -28,11 +28,11 @@ function renderRateRows(rows, currentRate) {
         ${getClearLineMarkup(row.fc, row.achievement_rate)}
         <div class="song-history-version">${escapeHtml(row.version_name)}</div>
         <div class="rate-history-values">
+          <span class="rate-history-badge-slot rate-history-option-slot">${getOptionBadgeMarkup(row.play_option)}</span>
           <span class="rate-history-rate-wrap">
             <strong class="comment-history-rate">${Number.isFinite(rate) ? rate.toFixed(2) + '%' : '—'}</strong>
             ${diffMarkup}
           </span>
-          <span class="rate-history-badge-slot rate-history-option-slot">${getOptionBadgeMarkup(row.play_option)}</span>
         </div>
       </div>`;
   }).join('')}</div>`;

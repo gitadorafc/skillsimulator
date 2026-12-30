@@ -56,8 +56,8 @@ export function renderPersonalBest(personalBest, part) {
   return `
     <div class="rate-personal-best-label">歴代自己ベスト</div>
     <div class="rate-personal-best-detail">
-      <strong class="rate-personal-best-value">${formatRate(personalBest.achievement_rate)}%</strong>
       ${badgesMarkup}
+      <strong class="rate-personal-best-value">${formatRate(personalBest.achievement_rate)}%</strong>
       <span class="rate-personal-best-version">(${escapeHtml(personalBest.version_name)})</span>
     </div>`;
 }
