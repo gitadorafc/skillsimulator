@@ -11,7 +11,7 @@ import { getUserSkillTargets } from '../../users.js';
 import { refreshUserDetailBoardBan } from '../board/board-moderation.js';
 import { adminBoardCurrentThreadId } from '../board/board-thread.js';
 import {
-  getPublicUserRegisteredScores, getVisibleRegisteredRows,
+  filterBySongTab, getPublicUserRegisteredScores, getVisibleRegisteredRows,
   renderRegisteredSongList, showMoreRegisteredSongs
 } from '../records/record-list.js';
 import { clampAdminTwoColumnTitles, getTotalSkillRank } from '../skill/skill-view.js';
@@ -43,7 +43,8 @@ export function renderViewedUserSkill() {
     hotCards: renderAdminRegisteredRecords(target.hotRows, 'SKILL', true),
     otherCards: renderAdminRegisteredRecords(target.otherRows, 'SKILL', true),
     hotCount: target.hotRows.length,
-    otherCount: target.otherRows.length
+    otherCount: target.otherRows.length,
+    currentTab: $('userDetailSkill').dataset.songTab
   });
   requestAnimationFrame(() => { clampAdminTwoColumnTitles(); });
 }
@@ -58,11 +59,11 @@ function setUserDetailTab(tab) {
 }
 
 export function renderViewedUserRegisteredScores() {
-  const data = [...viewedUserRegisteredScores]
-    .sort(compareSkillRows);
+  const allRows = [...viewedUserRegisteredScores].sort(compareSkillRows);
+  const data = filterBySongTab(allRows, appState.viewedUserRegisteredTab);
   const visibleRows = getVisibleRegisteredRows(data, appState.viewedUserRegisteredBatch);
 
-  $('userDetailRecords').innerHTML = renderRegisteredSongList(visibleRows, data.length, true);
+  $('userDetailRecords').innerHTML = renderRegisteredSongList(visibleRows, data.length, allRows, true);
   requestAnimationFrame(() => { clampAdminTwoColumnTitles(); });
 }
 
@@ -92,6 +93,8 @@ export async function openUserDetail(userId, username, returnTarget = null) {
   viewedUserProfile = null;
   viewedUserRegisteredScores = [];
   appState.viewedUserRegisteredBatch = 1;
+  appState.viewedUserRegisteredTab = 'ALL';
+  delete $('userDetailSkill').dataset.songTab;
 
   $('userDetailName').textContent = username;
   $('userDetailSkill').innerHTML = '<div class="empty-state">読み込み中...</div>';

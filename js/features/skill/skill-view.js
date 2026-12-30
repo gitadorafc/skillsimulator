@@ -140,37 +140,30 @@ export function renderSkill() {
     otherCards: renderAdminRegisteredRecords(target.otherRows, 'SKILL'),
     hotCount: target.hotRows.length,
     otherCount: target.otherRows.length,
+    currentTab: $('viewSkill').dataset.songTab,
     emptyMessage: 'まだ登録がありません'
   });
 }
 
-// HOT / OTHERボタンの選択表示を、いま見えている枠に合わせる。
-function syncSkillJump(scroller) {
-  const jump = scroller.querySelector('.skill-jump');
-  const other = scroller.querySelector('.skill-other-section');
-  if (!jump || !other || !jump.offsetParent) return;
-  const atEnd = scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-  const current = atEnd || other.getBoundingClientRect().top <= jump.getBoundingClientRect().bottom + 24 ? 'other' : 'hot';
-  for (const button of jump.children) button.classList.toggle('active', button.dataset.skillJump === current);
-}
-
-function handleSkillJump(event) {
-  const button = event.target.closest('[data-skill-jump]');
-  const scroller = button?.closest('.ui-scroll-body');
-  if (!scroller) return;
-  const section = scroller.querySelector(`.skill-${button.dataset.skillJump}-section`);
-  const jump = button.closest('.skill-jump');
-  // 画面が縮小表示されている端末でも合うよう、表示上の差を縮小前の長さへ戻して動かす。
-  const scale = scroller.offsetWidth ? scroller.getBoundingClientRect().width / scroller.offsetWidth : 1;
-  const distance = (section.getBoundingClientRect().top - jump.getBoundingClientRect().bottom) / (scale || 1);
-  scroller.scrollTop = button.dataset.skillJump === 'hot' ? 0 : scroller.scrollTop + distance;
-  syncSkillJump(scroller);
+// スキル対象のHOT / OTHERタブ。選んだ枠だけを表示し、描き直しても選択を保つ。
+function handleSkillTab(event) {
+  const button = event.target.closest('[data-song-tab]');
+  const view = button?.closest('#viewSkill, #userDetailSkill');
+  if (!view) return;
+  const tab = button.dataset.songTab;
+  view.dataset.songTab = tab;
+  for (const item of button.parentElement.children) {
+    item.classList.toggle('active', item === button);
+    item.setAttribute('aria-pressed', String(item === button));
+  }
+  for (const section of view.querySelectorAll('[data-song-section]')) {
+    section.classList.toggle('song-tab-off', section.dataset.songSection !== tab);
+  }
+  view.closest('.ui-scroll-body').scrollTop = 0;
 }
 
 export function bindSkillViewEvents() {
-  document.addEventListener('click', handleSkillJump);
-  document.querySelectorAll('.ui-scroll-body').forEach(scroller =>
-    scroller.addEventListener('scroll', () => syncSkillJump(scroller), { passive: true }));
+  document.addEventListener('click', handleSkillTab);
   window.addEventListener('resize', refreshAdminViewport);
   // Safari can resize its visual viewport without issuing a window resize.
   // Keep the 400px logical screen geometry in step with the browser UI.

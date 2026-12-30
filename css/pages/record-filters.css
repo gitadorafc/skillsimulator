@@ -37,7 +37,7 @@
 .record-filter-row {
   margin-top: 7px;
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   align-items: flex-end !important;
   gap: 7px !important;
 }
@@ -123,7 +123,6 @@ body.light-mode .record-filter-row > * {
 
 /* iOS Safariでコンテンツ末尾の余白までダーク背景が見えないようにする */
 /* 登録タブの検索・フィルタ */
-body.light-mode #recordTypeFilter option,
 body.light-mode #recordFcFilter option {
   background: #ffffff !important;
   color: #111827 !important;
@@ -131,7 +130,6 @@ body.light-mode #recordFcFilter option {
 
 /* 検索・フィルタは「操作できる面」と認識できる白系 */
 body.light-mode #domSearch,
-body.light-mode #recordTypeFilter,
 body.light-mode #recordFcFilter {
   background: #fff !important;
   color: #111827 !important;
@@ -159,14 +157,6 @@ body.light-mode #recordFcFilter {
   min-width: 0;
 }
 
-body.skill-target-columns #recordTypeFilter {
-  display: none !important;
-}
-
-body.skill-target-columns .record-filter-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-}
-
 .record-type-filter-field {
   display: flex;
   min-width: 0;
@@ -184,11 +174,6 @@ body.light-mode .record-type-filter-field {
   color: #111827;
 }
 
-body.skill-target-columns #recordTypeFilterField {
-  display: none !important;
-}
-
-#recordTypeFilter,
 #recordClearRankFilter,
 #recordFcFilter,
 #recordTagFilter {
@@ -209,7 +194,6 @@ body.skill-target-columns #recordTypeFilterField {
   width: 100% !important;
 }
 
-body.light-mode #recordTypeFilter,
 body.light-mode #recordClearRankFilter,
 body.light-mode #recordFcFilter,
 body.light-mode #recordTagFilter {
@@ -278,7 +262,7 @@ body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row {
   right: 4px;
   width: min(590px,calc(100% - 8px));
   margin-top: 2px;
-  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
 }
 
 body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row label {
@@ -294,12 +278,6 @@ body.admin-new-ui :is(#searchArea #btnAdminRecordFilters, #userListHeaderSlot #b
   width: 21px;
   height: 21px;
   display: block;
-}
-
-@media (max-width: 650px) {
-  body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row {
-    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-  }
 }
 
 body.admin-new-ui #searchArea .record-search-row {

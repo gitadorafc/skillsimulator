@@ -8,6 +8,7 @@ import { renderAdminRegisteredRecords } from '../../admin-register-ui.js';
 import { getMyPrivateScoreComments } from '../../score-comments.js';
 import { getMyScores } from '../../scores.js';
 import { compareSkillRows } from '../../skill-targets.js';
+import { renderSongTabs } from '../../user-renderer.js';
 import { supabase } from '../../supabase.js';
 import { openScoreModal } from './score-form.js';
 import { scoreTagMap } from './tags.js';
@@ -99,6 +100,12 @@ export async function loadScores({ silent = false, prefetched = null } = {}) {
   }
 }
 
+// 登録曲のALL / HOT / OTHERタブで絞り込む。横並び表示では両方の列を出すので絞り込まない。
+export function filterBySongTab(rows, tab) {
+  if (tab === 'ALL' || document.body.classList.contains('skill-target-columns')) return rows;
+  return rows.filter(row => Boolean(row.is_hot) === (tab === 'HOT'));
+}
+
 export function getVisibleRegisteredRows(data, batch) {
   if (!document.body.classList.contains('skill-target-columns')) {
     return data.slice(0, batch * REGISTERED_RECORD_BATCH_SIZE);
@@ -131,12 +138,18 @@ function renderRegisteredSongCards(rows, readOnly = false) {
     + `</div>`;
 }
 
-export function renderRegisteredSongList(visibleRows, totalCount, readOnly = false) {
+// allRows: タブで絞り込む前の曲。タブに出す曲数に使う。
+export function renderRegisteredSongList(visibleRows, totalCount, allRows, readOnly = false) {
+  const hotCount = allRows.filter(row => row.is_hot).length;
+  const tabs = renderSongTabs(
+    [['ALL', 'ALL', allRows.length], ['HOT', 'HOT', hotCount], ['OTHER', 'OTHER', allRows.length - hotCount]],
+    readOnly ? appState.viewedUserRegisteredTab : appState.ownRegisteredTab
+  );
   const cards = renderRegisteredSongCards(visibleRows, readOnly);
   const emptyText = readOnly ? '登録曲がありません' : '条件に一致する登録データがありません';
   const moreButton = readOnly ? 'data-user-detail-records-more' : 'data-own-records-more';
   const moreClass = readOnly ? '' : ' own-registered-records-more';
-  return (cards || `<div class="empty-state">${emptyText}</div>`)
+  return tabs + (cards || `<div class="empty-state">${emptyText}</div>`)
     + (visibleRows.length < totalCount ? `
       <div class="user-detail-records-more${moreClass}">
         <span>${visibleRows.length} / ${totalCount}件表示</span>
@@ -156,29 +169,36 @@ export function showMoreRegisteredSongs(readOnly) {
   }
 }
 
+function handleRegisteredTab(event) {
+  const button = event.target.closest('[data-song-tab]');
+  const view = button?.closest('#viewAllManage, #userDetailRecords');
+  if (!view) return;
+  if (view.id === 'userDetailRecords') {
+    appState.viewedUserRegisteredTab = button.dataset.songTab;
+    appState.viewedUserRegisteredBatch = 1;
+    renderViewedUserRegisteredScores();
+  } else {
+    appState.ownRegisteredTab = button.dataset.songTab;
+    renderManage();
+  }
+  view.closest('.ui-scroll-body').scrollTop = 0;
+}
+
 export function renderManage() {
   const keyword = $('domSearch').value.trim().toLowerCase();
-  const typeFilter = document.body.classList.contains('skill-target-columns')
-    ? ''
-    : ($('recordTypeFilter')?.value || '');
   const clearRankFilter = $('recordClearRankFilter')?.value || '';
   const fcFilter = $('recordFcFilter')?.value || '';
   const tagFilter = $('recordTagFilter')?.value || '';
   const columnMode = document.body.classList.contains('skill-target-columns') ? 'COLUMNS' : 'LIST';
-  const viewKey = [activeInstrument, columnMode, keyword, typeFilter, clearRankFilter, fcFilter, tagFilter].join('\u0000');
+  const viewKey = [activeInstrument, columnMode, keyword, appState.ownRegisteredTab, clearRankFilter, fcFilter, tagFilter].join('\u0000');
   if (viewKey !== appState.ownRegisteredViewKey) {
     appState.ownRegisteredViewKey = viewKey;
     appState.ownRegisteredBatch = 1;
   }
 
-  const data = appState.scores
+  const allRows = appState.scores
     .filter(r => isCurrentInstrumentPart(r.part))
     .filter(r => !keyword || r.title.toLowerCase().includes(keyword))
-    .filter(r => {
-      if (typeFilter === 'HOT') return Boolean(r.is_hot);
-      if (typeFilter === 'OTHER') return !r.is_hot;
-      return true;
-    })
     .filter(r => {
       const achievementRate = Number(r.achievement_rate);
       const fc = String(r.fc || '').toUpperCase();
@@ -203,10 +223,11 @@ export function renderManage() {
     })
     .filter(r => !tagFilter || scoreTagMap.get(r.score_id)?.has(tagFilter))
     .sort(compareSkillRows);
+  const data = filterBySongTab(allRows, appState.ownRegisteredTab);
 
   const visibleRows = getVisibleRegisteredRows(data, appState.ownRegisteredBatch);
 
-  $('viewAllManage').innerHTML = renderRegisteredSongList(visibleRows, data.length);
+  $('viewAllManage').innerHTML = renderRegisteredSongList(visibleRows, data.length, allRows);
 
   requestAnimationFrame(() => {
     syncAdminTwoColumnViewport();
@@ -237,7 +258,6 @@ async function handleRecordClick(e) {
 
 export function bindRecordListEvents() {
   $('domSearch').addEventListener('input', renderManage);
-  $('recordTypeFilter').addEventListener('change', renderManage);
   $('recordClearRankFilter').addEventListener('change', renderManage);
   $('recordFcFilter').addEventListener('change', renderManage);
   $('recordTagFilter').addEventListener('change', renderManage);
@@ -250,6 +270,7 @@ export function bindRecordListEvents() {
   });
 
   document.addEventListener('click', handleRecordClick);
+  document.addEventListener('click', handleRegisteredTab);
 
   adminFilterButton?.addEventListener('click', (event) => {
     event.stopPropagation();
