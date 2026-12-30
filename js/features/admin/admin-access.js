@@ -30,9 +30,9 @@ export function updateAdminUiVersion() {
   if (desktopLabel) desktopLabel.textContent = value;
 }
 
-export async function checkAdminAccess() {
+export async function checkAdminAccess({ adminCheck = isAdmin(), tagData } = {}) {
   try {
-    appState.adminEnabled = await isAdmin();
+    appState.adminEnabled = await adminCheck;
   } catch (e) {
     console.error('管理者判定エラー:', e);
     appState.adminEnabled = false;
@@ -48,11 +48,13 @@ export async function checkAdminAccess() {
   // The caching and jacket catalog use public read APIs, not administrator rights.
   void fetchAdminUserListCached('', activeInstrument, activeVersionId)
     .catch(error => console.warn('[users] prefetch:', error));
-  void loadAdminRegisteredJackets(supabase).then(() => {
+  const renderJackets = () => {
     if (activeTabName === 'RECORDS') renderManage();
     else if (activeTabName === 'SKILL') renderSkill();
     if (viewedUserId && !$('userDetailSkill')?.classList.contains('hidden')) renderViewedUserSkill();
-  }).catch(error => console.warn('[cards] jacket loading failed:', error));
+  };
+  // 大半の画像はサイト内の一覧表だけで表示できるので、DBの追加分を待たずに一度描画する。
+  void loadAdminRegisteredJackets(supabase, { onManifestReady: renderJackets }).then(renderJackets).catch(error => console.warn('[cards] jacket loading failed:', error));
   $('btnAdmin').classList.toggle('hidden', !appState.adminEnabled);
   const skillSyncButton = $('btnMenuSkillSync');
   if (skillSyncButton) {
@@ -101,7 +103,7 @@ export async function checkAdminAccess() {
   requestAnimationFrame(ensureDesktopMenuTree);
 
   try {
-    await loadTagData();
+    await loadTagData(tagData);
   } catch (e) {
     console.error('タグ取得エラー:', e);
   }

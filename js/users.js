@@ -36,9 +36,10 @@ export async function getSongPersonalBestHistory(songId) {
   return data?.[0] ?? null;
 }
 
-export async function getMyFavorites(instrument = 'GF') {
-  const { data, error } = await supabase.rpc('get_my_favorites', {
-    p_instrument: instrument
+// GF・DMのライバルと、それぞれの合計スキル。
+export async function getMyRivals(versionId = null) {
+  const { data, error } = await supabase.rpc('get_my_rivals', {
+    p_version_id: versionId
   });
   if (error) throw error;
   return data ?? [];

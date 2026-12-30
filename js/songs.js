@@ -1,20 +1,21 @@
 import { supabase } from './supabase.js';
 import { normalizeSongTitle } from './song-title.js';
+import { getAdminSongCatalogCached } from './features/songs/song-catalog.js';
 import { PARTS, partsForInstrument } from './utils/song-constants.js';
 
 // 曲マスターから、表記ゆれ（空白・波ダッシュ）を吸収して曲名が一致する最初の行を探す。
 // 保存済みの正式曲名は変更しない。大文字小文字・全角英数字は区別する。
 // Supabaseの標準取得上限は1,000件。曲マスターがそれを超えても
 // 後半の曲を新規曲と誤判定しないよう、全ページ照合する。
-async function findSongRow(title, versionId, { part = null, columns }) {
+async function findNormalizedSong(title, part, versionId = null) {
   const normalized = normalizeSongTitle(title);
-  if (!normalized || !versionId) return null;
+  if (!normalized || !part || !versionId) return null;
 
   const pageSize = 1000;
   for (let from = 0; ; from += pageSize) {
-    let query = supabase.from('songs').select(columns);
-    if (part) query = query.eq('part', part);
-    const { data, error } = await query
+    const { data, error } = await supabase.from('songs')
+      .select('id,is_hot,title,part,level,version_id')
+      .eq('part', part)
       .eq('version_id', versionId)
       .order('id', { ascending: true })
       .range(from, from + pageSize - 1);
@@ -27,12 +28,14 @@ async function findSongRow(title, versionId, { part = null, columns }) {
   }
 }
 
-const findNormalizedSong = async (title, part, versionId = null) => part
-  ? findSongRow(title, versionId, { part, columns: 'id,is_hot,title,part,level,version_id' })
-  : null;
-
-const findCanonicalSongTitle = async (title, versionId = null) =>
-  (await findSongRow(title, versionId, { columns: 'id,title' }))?.title ?? null;
+// 読み込み済みの曲一覧から、表記ゆれを吸収して曲を探す。part を渡すと、その譜面がある曲だけを探す。
+async function findCatalogSong(title, versionId, part = null) {
+  if (!versionId) return null;
+  const normalized = normalizeSongTitle(title);
+  const songs = await getAdminSongCatalogCached(versionId);
+  return songs.find(song => normalizeSongTitle(song.title) === normalized
+    && (!part || song.levels[part] != null)) ?? null;
+}
 
 export async function searchSongTitles(keyword = '', instrument = 'GF', versionId = null) {
   const clean = String(keyword || '').trim();
@@ -70,20 +73,23 @@ export async function getSongByTitleAndPart(title, part, versionId = null) {
   const cleanTitle = normalizeSongTitle(title);
   if (!cleanTitle || !part) return null;
 
-  // まず従来の完全一致。通常ケースの速度は落とさない。
-  const { data, error } = await supabase
-    .from('songs')
-    .select('id,is_hot,title,part,level,version_id')
-    .eq('title', cleanTitle)
-    .eq('part', part)
-    .eq('version_id', versionId)
-    .maybeSingle();
+  const findExact = async exactTitle => {
+    const { data, error } = await supabase
+      .from('songs')
+      .select('id,is_hot,title,part,level,version_id')
+      .eq('title', exactTitle)
+      .eq('part', part)
+      .eq('version_id', versionId)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  };
 
-  if (error) throw error;
-  if (data) return data;
-
-  // 完全一致しないときだけ、曲名表記ゆれを吸収して再照合。
-  return findNormalizedSong(cleanTitle, part, versionId);
+  // まず完全一致。見つからないときだけ、曲名の表記ゆれを吸収して再照合する。
+  const exact = await findExact(cleanTitle);
+  if (exact) return exact;
+  const song = await findCatalogSong(cleanTitle, versionId, part);
+  return song && song.title !== cleanTitle ? findExact(song.title) : null;
 }
 
 export async function requestSongMaster({ title, part, proposedLevel, versionId }) {
@@ -113,7 +119,7 @@ export async function requestSongMaster({ title, part, proposedLevel, versionId 
   }
 
   // 同じ曲の別パートが既にある場合は、マスター側の正式表記を申請に使用。
-  const canonicalTitle = await findCanonicalSongTitle(cleanTitle, versionId);
+  const canonicalTitle = (await findCatalogSong(cleanTitle, versionId))?.title;
 
   const payload = {
     requester_id: userData.user.id,

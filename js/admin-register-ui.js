@@ -22,11 +22,31 @@ function jacketCandidates(supabase, row) {
   return urls;
 }
 
-export async function loadAdminRegisteredJackets(supabase) {
+// 1応答の上限(1,000件)ごとに分け、2ページずつ同時に取得する。
+async function fetchRegisteredJacketRows(supabase) {
+  const pageSize = 1000;
+  const fetchPage = async from => {
+    const { data, error } = await supabase.from('song_jackets')
+      .select('title,image_url,storage_path').order('title', { ascending:true })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    return data || [];
+  };
+  const rows = [];
+  for (let from = 0; ; from += pageSize * 2) {
+    const pages = await Promise.all([fetchPage(from), fetchPage(from + pageSize)]);
+    rows.push(...pages.flat());
+    if (pages[1].length < pageSize) return rows;
+  }
+}
+
+export async function loadAdminRegisteredJackets(supabase, { onManifestReady } = {}) {
   if (jacketsLoaded) return;
   if (jacketsPending) return jacketsPending;
   jacketsPending = (async () => {
     try {
+      const registeredRows = fetchRegisteredJacketRows(supabase);
+      registeredRows.catch(() => {});
       // The Pages manifest is read first; DB records are a fallback during migration.
       // A missing manifest is normal before any migration batch is published.
       try {
@@ -35,23 +55,16 @@ export async function loadAdminRegisteredJackets(supabase) {
           staticJacketTitles.add(key);
         }
       } catch (error) { console.warn('[admin jackets] Pages manifest unavailable:', error); }
+      if (staticJacketTitles.size) onManifestReady?.();
       const staged = new Map();
-      // Read all pages, including >1000 entries: Supabase defaults to 1000 rows per response.
-      for (let offset = 0; offset < 10000; offset += 500) {
-        const { data, error } = await supabase.from('song_jackets')
-          .select('title,image_url,storage_path').order('title', { ascending:true })
-          .range(offset, offset + 499);
-        if (error) throw error;
-        for (const row of data || []) {
-          const key = normalizeJacketTitle(row.title);
-          if (!key) continue;
-          const urls = jacketCandidates(supabase, row);
-          if (!urls.length) continue;
-          const prior = staged.get(key) || [];
-          // Preserve first candidate per title and keep uploaded storage URLs as priority.
-          staged.set(key, [...new Set([...prior, ...urls])]);
-        }
-        if (!data || data.length < 500) break;
+      for (const row of await registeredRows) {
+        const key = normalizeJacketTitle(row.title);
+        if (!key) continue;
+        const urls = jacketCandidates(supabase, row);
+        if (!urls.length) continue;
+        const prior = staged.get(key) || [];
+        // Preserve first candidate per title and keep uploaded storage URLs as priority.
+        staged.set(key, [...new Set([...prior, ...urls])]);
       }
       for (const [key, urls] of staged) {
         if (!staticJacketTitles.has(key)) jacketByTitle.set(key, urls);

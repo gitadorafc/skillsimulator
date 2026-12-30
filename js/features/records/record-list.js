@@ -58,7 +58,17 @@ export async function getPublicUserRegisteredScores(userId, instrument = activeI
   return rows;
 }
 
-export async function loadScores({ silent = false } = {}) {
+// 自分のスコアと、曲ごとのコメントを同時に取得してまとめる。
+export async function fetchMyScoreRows(versionId) {
+  const [loadedScores, commentMap] = await Promise.all([getMyScores(versionId), getMyPrivateScoreComments()]);
+  return loadedScores.map(row => ({
+    ...row,
+    private_comment: commentMap.get(row.score_id) || ''
+  }));
+}
+
+// prefetched: 起動時に先に取り始めたスコア。バージョンが一致するときだけ使う。
+export async function loadScores({ silent = false, prefetched = null } = {}) {
   const versionId = activeVersionId;
   const loadKey = String(versionId || '');
 
@@ -68,15 +78,11 @@ export async function loadScores({ silent = false } = {}) {
   const requestSeq = ++scoreLoadRequestSeq;
   const task = (async () => {
     try {
-      const loadedScores = await getMyScores(versionId);
-      const commentMap = await getMyPrivateScoreComments();
+      const rows = await (prefetched?.versionId === versionId ? prefetched.rows : fetchMyScoreRows(versionId));
 
       // バージョン切替前の遅い応答で現在画面を上書きしない。
       if (requestSeq !== scoreLoadRequestSeq || versionId !== activeVersionId) return;
-      appState.scores = loadedScores.map(row => ({
-        ...row,
-        private_comment: commentMap.get(row.score_id) || ''
-      }));
+      appState.scores = rows;
       render();
     } catch (e) {
       console.error(e);
