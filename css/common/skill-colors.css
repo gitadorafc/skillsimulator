@@ -12,12 +12,12 @@
   initial-value: .04;
 }
 
-@keyframes skill-sparkle-text-sweep {
-  0% {
-    background-position: 0 0,180% 0;
+@keyframes skill-sparkle-text-flow {
+  from {
+    background-position: 100% 0;
   }
-  100% {
-    background-position: 0 0,-80% 0;
+  to {
+    background-position: 0 0;
   }
 }
 
@@ -69,7 +69,7 @@
 @media (prefers-reduced-motion: reduce) {
   /* iPhoneの「視差効果を減らす」がONでも、9500帯の演出だけは維持する。 */
   body:not(.light-mode) .score-rank-sparkle-rainbow {
-    animation: skill-sparkle-text-sweep var(--skill-sparkle-cycle) linear infinite, skill-sparkle-text-glow var(--skill-sparkle-cycle) ease-in-out infinite !important;
+    animation: skill-sparkle-text-flow calc(var(--skill-sparkle-cycle) * 2) linear infinite, skill-sparkle-text-glow var(--skill-sparkle-cycle) ease-in-out infinite !important;
   }
 
   body:not(.light-mode) .skill-box-sparkle-rainbow {
