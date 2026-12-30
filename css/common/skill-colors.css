@@ -1,65 +1,11 @@
-/* スキルカラーの文字・帯と、その点滅アニメーション。 */
+/* スキルカラーの文字。色はjs/skill-colors.jsの表で決める。 */
 
-@property --skill-band-light-alpha {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: .03;
-}
-
-@property --skill-border-light-alpha {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: .04;
-}
-
-/* 虹のランクの文字を右へ流す。開始位置と速さはjs/skill-colors.jsがランクごとに決める。 */
 @keyframes skill-text-flow {
   from {
-    background-position: var(--skill-flow-from) 0;
+    background-position: 100% 0;
   }
   to {
     background-position: 0 0;
-  }
-}
-
-/* 9500帯だけの明滅。文字が暗い状態から、光をまとった明るい状態まで変わる。 */
-@keyframes skill-sparkle-text-glow {
-  0%, 100% {
-    filter: brightness(.8) drop-shadow(0 0 0 transparent);
-  }
-  50% {
-    filter: brightness(1.3) drop-shadow(0 0 1px rgba(255,255,255,.6)) drop-shadow(0 0 5px rgba(255,120,205,.9));
-  }
-}
-
-@keyframes skill-sparkle-text-glow-light {
-  0%, 100% {
-    filter: brightness(.85) drop-shadow(0 0 0 transparent);
-  }
-  50% {
-    filter: brightness(1.3) drop-shadow(0 0 2px rgba(255,150,0,.8)) drop-shadow(0 0 4px rgba(255,40,150,.6));
-  }
-}
-
-@keyframes skill-sparkle-border-pulse {
-  0%, 100% {
-    opacity: .78;
-    filter: brightness(1.05) drop-shadow(0 0 1px rgba(255,255,255,.5));
-  }
-  50% {
-    opacity: 1;
-    filter: brightness(1.85) drop-shadow(0 0 4px rgba(255,255,255,.95));
-  }
-}
-
-@keyframes skill-sparkle-band-pulse {
-  0%, 100% {
-    opacity: .78;
-    filter: brightness(.95);
-  }
-  50% {
-    opacity: 1;
-    filter: brightness(1.85);
   }
 }
 
@@ -77,11 +23,7 @@
   font-weight: 900;
 }
 
-/* ライトモードのスキルカラー文字は、明滅する9500帯のほかは無加工にする。 */
-body.light-mode [class*="score-rank-"]:not(.score-rank-sparkle-rainbow) {
-  filter: none !important;
-}
-
+/* ライトモードのスキルカラー文字は、影や縁取りをつけない。 */
 body.light-mode [class*="score-rank-"] {
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;

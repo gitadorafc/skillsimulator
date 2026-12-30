@@ -39,7 +39,6 @@ body {
 }
 
 :root {
-  --skill-sparkle-cycle: 1.6s;
   --app-accent: #276F86;
   --app-accent-pressed: #1b5265;
   --app-accent-soft: #e4f1f3;

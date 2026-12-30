@@ -1,7 +1,6 @@
 // 登録曲の読み込みと、登録曲タブの一覧・絞り込み。
 import { $ } from '../../utils/dom.js';
 import { showSiteDialog } from '../../core/dialogs.js';
-import { scheduleAdminPublicPulsePhase } from '../../core/pulse-animation.js';
 import { appState } from '../../core/state.js';
 import { render } from '../../core/tabs.js';
 import { activeInstrument, activeVersionId, isCurrentInstrumentPart } from '../../core/version-and-instrument.js';
@@ -212,7 +211,6 @@ export function renderManage() {
   requestAnimationFrame(() => {
     syncAdminTwoColumnViewport();
     clampAdminTwoColumnTitles();
-    scheduleAdminPublicPulsePhase();
   });
 }
 
