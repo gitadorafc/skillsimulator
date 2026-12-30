@@ -1,5 +1,15 @@
 /* スキルカラーの文字。色はjs/skill-colors.jsの表で決める。 */
 
+/* 曲カードの外枠用。帯は2周分の幅なので、半分動かすと1周する。 */
+@keyframes skill-frame-flow {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @keyframes skill-text-flow {
   from {
     background-position: 100% 0;

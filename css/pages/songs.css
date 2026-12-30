@@ -302,6 +302,43 @@ body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #
   color: #17243a;
 }
 
+/* 9500帯のカードは外枠の虹が流れる。スクロールが重くならないよう、
+   描き直しの要らないtransformで虹の帯(::before)を動かし、その上にカードの地(::after)を重ねる。 */
+body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record.skill-row-sparkle-rainbow {
+  isolation: isolate;
+  overflow: visible !important;
+}
+
+body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-flow-frame {
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  border-radius: 7px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-flow-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background: var(--skill-flow-paint);
+  animation: skill-frame-flow 2.2s linear infinite;
+}
+
+body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-flow-frame::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 5px;
+  background: linear-gradient(90deg,#112c55,#281531 15%,#0c1728 65%);
+}
+
+body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-flow-frame::after {
+  background: #fff;
+}
+
 body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) :is(.ar-song-name, .ar-level, .ar-rate),
 body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) :is(.ar-level, .ar-rate) strong {
   color: #17243a !important;

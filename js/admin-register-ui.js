@@ -180,6 +180,7 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
     </div>
     <div class="ar-skill"><span class="dc-skill-value score-rank-${skillRank}">${formatSkill(record.skill)}</span></div>
     ${readOnly ? '' : `<div class="ar-edit"><button type="button" data-edit="${escapeHtml(record.score_id)}" aria-label="${title} を編集" title="編集">✎</button></div>`}
+    ${skillRank === 'sparkle-rainbow' ? '<span class="ar-flow-frame" aria-hidden="true"></span>' : ''}
   </article>`;
 }
 
