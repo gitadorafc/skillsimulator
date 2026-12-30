@@ -12,7 +12,6 @@ import { scheduleAdminBoardHeaderAlignment } from '../board/board-list.js';
 const refreshAdminViewport = () => {
   if (isAppUi()) {
     syncAdminTwoColumnViewport();
-    clampAdminTwoColumnTitles();
     scheduleAdminBoardHeaderAlignment();
   }
 };
@@ -100,34 +99,6 @@ export function syncAdminTwoColumnViewport() {
     surface.style.setProperty('zoom', String(scale), 'important');
     surface.style.setProperty('width', `${logicalWidth}px`, 'important');
     surface.style.setProperty('height', `${Math.ceil(viewportHeight / scale)}px`, 'important');
-  }
-}
-
-// CSS line-clamp combined with an inline HOT badge stretches the badge in
-// iOS WebKit. Keep normal inline flow and truncate measured text to two lines.
-export function clampAdminTwoColumnTitles() {
-  if (!isAppUi() ||
-      !document.body.classList.contains('skill-target-columns')) return;
-  for (const title of document.querySelectorAll(
-      '#viewSkill .ar-title, #viewAllManage .ar-title, ' +
-      '#userDetailSkill .ar-title, #userDetailRecords .ar-title')) {
-    if (title.closest('.hidden')) continue;
-    const name = title.querySelector('.ar-song-name');
-    if (!name) continue;
-    const full = name.getAttribute('title') || name.textContent || '';
-    if (!full) continue;
-    name.textContent = full;
-    // scrollHeight includes clipped lines even when max-height is 30px.
-    if (title.scrollHeight <= title.clientHeight + 1) continue;
-    let lo = 0, hi = [...full].length;
-    const chars = [...full];
-    while (lo < hi) {
-      const mid = Math.ceil((lo + hi) / 2);
-      name.textContent = chars.slice(0, mid).join('') + '…';
-      if (title.scrollHeight <= title.clientHeight + 1) lo = mid;
-      else hi = mid - 1;
-    }
-    name.textContent = chars.slice(0, lo).join('') + '…';
   }
 }
 

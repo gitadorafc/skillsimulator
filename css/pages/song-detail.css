@@ -67,7 +67,7 @@
   align-items: center;
   border-bottom: 1px solid #1f2937;
   min-height: 40px !important;
-  padding: 3px 7px !important;
+  padding: 3px 10px !important;
   margin-top: 3px !important;
 }
 
@@ -182,7 +182,7 @@
 /* Rival comparison uses five stable columns even when FC or option is empty. */
 .rate-compare-dialog .rate-row.rate-rival-grid {
   display: grid !important;
-  grid-template-columns: minmax(0,1fr) 52px 60px 20px 70px !important;
+  grid-template-columns: minmax(0,1fr) 52px 60px 70px !important;
   column-gap: 5px !important;
 }
 
@@ -277,7 +277,6 @@ body.light-mode .rate-compare-dialog .rate-row.self {
   white-space: nowrap;
 }
 
-.rate-personal-best-badges .fc-unified-badge,
 .rate-personal-best-badges .opt-badge,
 .history-option-badge {
   width: auto !important;
@@ -521,7 +520,9 @@ body.light-mode .rate-compare-edit-button:active {
   align-items: center;
   gap: 10px;
   min-height: 34px;
-  padding: 6px 8px;
+  position: relative;
+  overflow: hidden;
+  padding: 6px 12px;
   border: 1px solid #334155;
   border-radius: 7px;
   background: #0f172a;
@@ -547,7 +548,7 @@ body.light-mode .rate-compare-edit-button:active {
 .rate-history-values {
   min-width: 0;
   display: grid;
-  grid-template-columns: 64px 48px 48px;
+  grid-template-columns: 64px 48px;
   align-items: center;
   justify-content: end;
   gap: 5px;
@@ -555,7 +556,7 @@ body.light-mode .rate-compare-edit-button:active {
   white-space: nowrap;
 }
 
-.rate-history-values :is(.fc-unified-badge, .opt-badge) {
+.rate-history-values .opt-badge {
   flex: 0 0 auto;
   display: inline-flex !important;
   align-items: center !important;
@@ -696,7 +697,7 @@ body.light-mode .song-history-empty {
 
 @media (max-width: 560px) {
   .rate-history-values {
-    grid-template-columns: 60px 48px 48px;
+    grid-template-columns: 60px 48px;
     gap: 4px;
   }
 
@@ -714,12 +715,12 @@ body.light-mode .song-history-empty {
   min-height: 1px;
 }
 
-.rate-history-badge-slot :is(.fc-unified-badge, .opt-badge) {
+.rate-history-badge-slot .opt-badge {
   margin: 0 !important;
 }
 
 /* 曲詳細ライバル比較：各列を独立した固定幅で管理。欠損時も詰めない。 */
-.rate-compare-dialog .rate-rival-grid > :not(.rate-user-name) {
+.rate-compare-dialog .rate-rival-grid > :not(.rate-user-name, .clear-line) {
   min-width: 0;
   justify-self: end;
 }
@@ -730,8 +731,7 @@ body.light-mode .song-history-empty {
   text-align: left;
 }
 
-.rate-compare-dialog .rate-rival-grid .rate-rival-option,
-.rate-compare-dialog .rate-rival-grid .rate-rival-fc {
+.rate-compare-dialog .rate-rival-grid .rate-rival-option {
   display: flex;
   width: 100%;
   height: 28px;
@@ -751,14 +751,6 @@ body.light-mode .song-history-empty {
   font-size: 9px;
 }
 
-.rate-compare-dialog .rate-rival-grid .rate-rival-fc .ar-bear-medal {
-  display: block;
-  width: 19px;
-  height: 19px;
-  flex: none;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,.3));
-}
-
 .rate-compare-dialog .rate-rival-grid .rate-value {
   width: 100%;
   white-space: nowrap;
@@ -770,13 +762,8 @@ body.light-mode .song-history-empty {
 
 @media (min-width: 640px) {
   .rate-compare-dialog .rate-row.rate-rival-grid {
-    grid-template-columns: minmax(0,1fr) 64px 76px 30px 72px !important;
+    grid-template-columns: minmax(0,1fr) 64px 76px 72px !important;
     column-gap: 8px !important;
-  }
-
-  .rate-compare-dialog .rate-rival-grid .rate-rival-fc .ar-bear-medal {
-    width: 22px;
-    height: 22px;
   }
 }
 

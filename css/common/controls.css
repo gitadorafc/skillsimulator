@@ -32,29 +32,36 @@
   color: #ffffff;
 }
 
-.fc-unified-badge {
-  display: inline-block;
-  width: 100%;
-  text-align: center;
-  font-size: 9px;
-  font-weight: 900;
-  padding: 1px 0;
-  border-radius: 2px;
-  line-height: 1.2;
-  flex-shrink: 0;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+/* フルコンボの印。カードや行の両端に、FCは銀、EXCは金の線を引く。親にはposition: relativeが要る。
+   HTMLはjs/card-renderer.jsのgetClearLineMarkup。 */
+.clear-line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.fc-unified-badge.fc {
-  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
-  color: #1e3a8a;
-  border: 1px solid #475569;
+.clear-line::before,
+.clear-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  background: linear-gradient(90deg,#0003,#fff6 35%,#0000 60%,#0004), var(--clear-metal);
 }
 
-.fc-unified-badge.exc {
-  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
-  color: #7f1d1d;
-  border: 1px solid #b45309;
+.clear-line::after {
+  left: auto;
+  right: 0;
+}
+
+.clear-line-fc {
+  --clear-metal: linear-gradient(#8d99a8,#f7fafc 22%,#a3aebb 45%,#eef2f6 62%,#7c8897 85%,#c9d1da);
+}
+
+.clear-line-exc {
+  --clear-metal: linear-gradient(#b57a08,#fff1a8 22%,#e0a21a 45%,#ffe680 62%,#a86c00 85%,#f2c33c);
 }
 
 /* オプションバッジの基本設定 */
@@ -712,8 +719,7 @@ body.admin-new-ui.light-mode #userListHeaderSlot .users-toolbar {
   background: transparent !important;
 }
 
-body.admin-new-ui.light-mode :is(#searchArea #btnAdminRecordFilters, .admin-filter-toggle-button),
-body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-edit button {
+body.admin-new-ui.light-mode :is(#searchArea #btnAdminRecordFilters, .admin-filter-toggle-button) {
   background: #fff !important;
   border-color: #94a3b8 !important;
   color: #1e293b !important;
