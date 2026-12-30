@@ -64,6 +64,9 @@
 .song-players-body {
   flex: 1 1 auto;
   min-height: 0;
+  /* Safariは右端を1pxほど切るので、内側に余白を取る。 */
+  margin: 0 -8px;
+  padding: 0 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -194,6 +197,10 @@
   color: #fff;
 }
 
+.song-players-parts button:disabled {
+  opacity: .5;
+}
+
 .song-players-parts small {
   font-size: 12px;
   font-weight: 700;
@@ -246,6 +253,7 @@
 
 .song-players-main > strong {
   display: block;
+  line-height: 22px;
   overflow: hidden;
   font-size: 15px;
   text-overflow: ellipsis;
@@ -254,10 +262,11 @@
 
 .song-players-meta {
   display: grid;
-  /* パート・達成率・オプション。空欄があっても各行の位置をそろえる。 */
-  grid-template-columns: 48px 54px 42px;
+  /* パート・達成率・オプション。空欄があっても各行の位置をそろえる。
+     達成率の幅は、Safariの広い書体の「100.00%」が収まる大きさにする。 */
+  grid-template-columns: 48px 64px 42px;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   margin-top: 4px;
   font-size: 13px;
 }
@@ -271,6 +280,7 @@
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .song-players-meta :is(.p-badge, .opt-badge) {
