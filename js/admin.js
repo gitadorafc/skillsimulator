@@ -213,10 +213,19 @@ export async function saveMasterSongRows(rows, versionId) {
   return Number(data) || 0;
 }
 
+// スキルの合計を含まない、すぐに返ってくる一覧。一度に返るのは ADMIN_ACCOUNT_LIMIT 人まで。
+export const ADMIN_ACCOUNT_LIMIT = 1000;
+
+export async function listAdminAccounts(keyword = '') {
+  const { data, error } = await supabase.rpc('admin_list_users', { p_search: String(keyword || '').trim() });
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function getAdminUsers(keyword = '', versionId = null) {
   const search = String(keyword || '').trim();
-  const [{ data: users, error: usersError }, { data: summaries, error: summariesError }, boardStates] = await Promise.all([
-    supabase.rpc('admin_list_users', { p_search: search }),
+  const [users, { data: summaries, error: summariesError }, boardStates] = await Promise.all([
+    listAdminAccounts(search),
     supabase.rpc('list_user_summaries', {
       p_search: search,
       p_instrument: 'GF',
@@ -224,12 +233,14 @@ export async function getAdminUsers(keyword = '', versionId = null) {
     }),
     listBoardUserStates()
   ]);
-  if (usersError) throw usersError;
   if (summariesError) throw summariesError;
+  return mergeAdminUsers(users, summaries, boardStates);
+}
 
+export function mergeAdminUsers(users, summaries, boardStates) {
   const skillByUserId = new Map((summaries ?? []).map(row => [row.user_id, row]));
   const boardStateByUserId = new Map((boardStates ?? []).map(row => [row.user_id, row]));
-  return (users ?? []).map(user => {
+  return users.map(user => {
     const skill = skillByUserId.get(user.id);
     const boardState = boardStateByUserId.get(user.id);
     return {

@@ -93,6 +93,10 @@
   color: var(--adm-sub);
 }
 
+.admin-user-skills .is-waiting {
+  visibility: hidden;
+}
+
 .admin-user .admin-chevron {
   transition: transform .15s;
 }

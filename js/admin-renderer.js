@@ -194,54 +194,62 @@ export function renderAdminRequestList({ requests, parts, formatLevel }) {
   }), '未処理の登録依頼はありません');
 }
 
-export function renderAdminUserList({ users, formatDate, selectedUserIds = new Set(), openUserIds = new Set() }) {
+// gf_skill が null の間は合計を集計中。幅が変わらないよう、見えない数字で場所だけ取る。
+export function renderAdminUserSkills(user) {
+  const value = skill => user.gf_skill == null
+    ? '<span class="is-waiting">0000.00</span>'
+    : `<span>${Number(skill || 0).toFixed(2)}</span>`;
+  return `<b>GF</b>${value(user.gf_skill)}<b>DM</b>${value(user.dm_skill)}`;
+}
+
+export function renderAdminUserCard(user, { formatDate, selectedUserIds, openUserIds }) {
+  const id = escapeHtml(user.id);
+  const name = escapeHtml(user.username);
+  const level = escapeHtml(user.activity_level || 'E');
+  const isOpen = openUserIds.has(user.id);
+  const lastOpen = formatDate(user.last_open_at);
+  return `
+    <article class="admin-card admin-user ${isOpen ? 'is-open' : ''}">
+      <div class="admin-user-head">
+        <label class="admin-user-select" aria-label="${name}を選択">
+          <input type="checkbox" data-admin-select-user="${id}" ${selectedUserIds.has(user.id) ? 'checked' : ''}>
+        </label>
+        <button type="button" class="admin-user-toggle" data-admin-toggle-user="${id}" aria-expanded="${isOpen}">
+          <span class="admin-activity-badge level-${level.toLowerCase()}">${level}</span>
+          <span class="admin-user-name">${name}${user.board_posting_blocked ? '<span class="admin-tag">投稿禁止</span>' : ''}
+            <small>アクセス ${lastOpen}</small></span>
+          <span class="admin-user-skills">${renderAdminUserSkills(user)}</span>
+          <span class="admin-chevron">›</span>
+        </button>
+      </div>
+      <div class="admin-user-detail">
+        <dl class="admin-user-dates">
+          <div><dt>最終アクセス</dt><dd>${lastOpen}</dd></div>
+          <div><dt>最終更新</dt><dd>${formatDate(user.last_update_at)}</dd></div>
+          <div><dt>最終ログイン</dt><dd>${formatDate(user.last_sign_in_at)}</dd></div>
+          <div><dt>登録日時</dt><dd>${formatDate(user.created_at)}</dd></div>
+          <div><dt>直近7日</dt><dd>アクセス${Number(user.open_days_7) || 0}日・更新${Number(user.update_days_7) || 0}日</dd></div>
+        </dl>
+        <div class="admin-card-actions">
+          <button type="button" class="admin-btn" data-user-open="${id}" data-user-name="${name}">スキル</button>
+          <button type="button" class="admin-btn" data-admin-reset-user="${id}">PW変更</button>
+          <button type="button" class="admin-btn" data-admin-board-block-user="${id}">${user.board_posting_blocked ? '禁止を解除' : '投稿禁止'}</button>
+          <button type="button" class="admin-btn admin-delete" data-admin-delete-user="${id}">削除</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+export function renderAdminUserList(cards) {
   return `
     <details class="admin-help">
-      <summary>${users.length.toLocaleString('ja-JP')}人　アクティブ度の見方</summary>
+      <summary>${cards.length.toLocaleString('ja-JP')}人　アクティブ度の見方</summary>
       <ul>
         <li>S：7日連続更新</li><li>A：7日連続アクセス</li><li>B：更新＋通常利用</li>
         <li>C：更新のみ</li><li>D：登録後に利用</li><li>E：登録のみ</li>
       </ul>
     </details>
-    ${renderList(users.map(user => {
-      const id = escapeHtml(user.id);
-      const name = escapeHtml(user.username);
-      const level = escapeHtml(user.activity_level || 'E');
-      const isOpen = openUserIds.has(user.id);
-      return `
-        <article class="admin-card admin-user ${isOpen ? 'is-open' : ''}">
-          <div class="admin-user-head">
-            <label class="admin-user-select" aria-label="${name}を選択">
-              <input type="checkbox" data-admin-select-user="${id}" ${selectedUserIds.has(user.id) ? 'checked' : ''}>
-            </label>
-            <button type="button" class="admin-user-toggle" data-admin-toggle-user="${id}" aria-expanded="${isOpen}">
-              <span class="admin-activity-badge level-${level.toLowerCase()}">${level}</span>
-              <span class="admin-user-name">${name}${user.board_posting_blocked ? '<span class="admin-tag">投稿禁止</span>' : ''}
-                <small>アクセス ${formatDate(user.last_open_at)}</small></span>
-              <span class="admin-user-skills">
-                <b>GF</b><span>${Number(user.gf_skill || 0).toFixed(2)}</span>
-                <b>DM</b><span>${Number(user.dm_skill || 0).toFixed(2)}</span>
-              </span>
-              <span class="admin-chevron">›</span>
-            </button>
-          </div>
-          <div class="admin-user-detail">
-            <dl class="admin-user-dates">
-              <div><dt>最終アクセス</dt><dd>${formatDate(user.last_open_at)}</dd></div>
-              <div><dt>最終更新</dt><dd>${formatDate(user.last_update_at)}</dd></div>
-              <div><dt>最終ログイン</dt><dd>${formatDate(user.last_sign_in_at)}</dd></div>
-              <div><dt>登録日時</dt><dd>${formatDate(user.created_at)}</dd></div>
-              <div><dt>直近7日</dt><dd>アクセス${Number(user.open_days_7) || 0}日・更新${Number(user.update_days_7) || 0}日</dd></div>
-            </dl>
-            <div class="admin-card-actions">
-              <button type="button" class="admin-btn" data-user-open="${id}" data-user-name="${name}">スキル</button>
-              <button type="button" class="admin-btn" data-admin-reset-user="${id}">PW変更</button>
-              <button type="button" class="admin-btn" data-admin-board-block-user="${id}">${user.board_posting_blocked ? '禁止を解除' : '投稿禁止'}</button>
-              <button type="button" class="admin-btn admin-delete" data-admin-delete-user="${id}">削除</button>
-            </div>
-          </div>
-        </article>`;
-    }), '該当するユーザーがいません', 'admin-user-list')}`;
+    ${renderList(cards, '該当するユーザーがいません', 'admin-user-list')}`;
 }
 
 function renderAdminUsageRow({ label, row }) {
