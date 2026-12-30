@@ -159,10 +159,12 @@ export async function renderAdminJacketSkillShareFile({
     if (image) {
       const rateLeft = x - numberWidth('100.00', size) - size * .72 - 2;
       const digits = c.measureText('0');
-      const h = digits.actualBoundingBoxAscent + digits.actualBoundingBoxDescent;
+      // 紺色のふちの分だけ大きくする（css/pages/song-card.cssの.clear-rankと同じ）。
+      const digitH = digits.actualBoundingBoxAscent + digits.actualBoundingBoxDescent;
+      const h = digitH * 1.1;
       const w = h * image.naturalWidth / image.naturalHeight;
       const slotCenter = rateLeft - size * .9;
-      c.drawImage(image, slotCenter - w / 2, y + size * .36 + digits.actualBoundingBoxDescent - h, w, h);
+      c.drawImage(image, slotCenter - w / 2, y + size * .36 + digits.actualBoundingBoxDescent + digitH * .05 - h, w, h);
     }
     setFont(size * .72, 600);
     const numberRight = x - c.measureText('%').width - 2;

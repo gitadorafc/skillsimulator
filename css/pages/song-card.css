@@ -154,7 +154,8 @@ body.skill-target-columns .ar-hot,
   font-weight: 700;
 }
 
-/* クリアランク（js/clear-rank.js）。達成率の数字と同じ高さで、下端も数字にそろえる。
+/* クリアランク（js/clear-rank.js）。画像の紺色のふちは背景に溶けて見えないため、
+   ふちを除いた文字の部分が、達成率の数字と同じ高さ・同じ位置になるようにする。
    SSとSで画像の幅が違っても、行ごとの位置がそろうよう枠の幅を決めておく。 */
 .clear-rank {
   display: inline-block;
@@ -164,9 +165,9 @@ body.skill-target-columns .ar-hot,
 }
 
 .clear-rank img {
-  height: .72em;
-  height: 1cap;
-  vertical-align: baseline;
+  height: .79em;
+  height: 1.1cap;
+  vertical-align: -.036em;
 }
 
 /* 100.00%の行でもランクの位置がずれないよう、達成率の幅を100.00%に合わせる。 */
