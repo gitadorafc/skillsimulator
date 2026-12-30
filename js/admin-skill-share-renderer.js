@@ -112,37 +112,45 @@ export async function renderAdminJacketSkillShareFile({
     const width = numberWidth(value, size);
     const cell = digitWidth();
     const start = align === 'right' ? x - width : align === 'center' ? x - width / 2 : x;
-    c.fillStyle = color;
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
-    const drawPass = () => {
+    const eachChar = draw => {
       let cursor = start;
       for (const char of value) {
         const charWidth = /\d/.test(char) ? cell : c.measureText(char).width;
-        c.fillText(char, cursor + charWidth / 2, y + size * .36);
+        draw(char, cursor + charWidth / 2, y + size * .36);
         cursor += charWidth;
       }
     };
     if (glow) {
-      // 光が隣の数字にかぶらないよう、光をつけて描いたあとに数字だけを重ねる。
+      // iPhoneのSafariでは、グラデーションの文字にshadowBlurを使うと影が下へずれる。
+      // 影は使わず、薄い縁取りを太さを変えて重ねて光に見せる。
       c.save();
-      c.shadowColor = glow;
-      c.shadowBlur = size * .2 * exportScale;
-      drawPass();
+      c.strokeStyle = glow;
+      c.lineJoin = 'round';
+      c.globalAlpha = .045;
+      for (let step = 1; step <= 9; step++) {
+        c.lineWidth = size * .04 * step;
+        eachChar((char, x1, y1) => c.strokeText(char, x1, y1));
+      }
       c.restore();
     }
-    drawPass();
+    c.fillStyle = color;
+    eachChar((char, x1, y1) => c.fillText(char, x1, y1));
     return width;
   };
   const drawSkill = (value, totalValue, x, y, size, align = 'right') => {
     const { fill, glow } = getSkillCanvasPaint(c, totalValue, y, size);
     drawNumber(value.toFixed(2), x, y, size, fill, { align, glow });
   };
+  // xは%の右端。
   const drawRate = (row, x, y, size, color) => {
-    const width = drawNumber(Number(row.achievement_rate || 0).toFixed(2), x, y, size, color);
+    setFont(size * .72, 600);
+    const numberRight = x - c.measureText('%').width - 2;
+    drawNumber(Number(row.achievement_rate || 0).toFixed(2), numberRight, y, size, color, { align: 'right' });
     c.save();
     c.globalAlpha = .75;
-    drawText('%', x + width + 2, y + size * .1, size * .72, color, { weight: 600 });
+    drawText('%', x, y + size * .1, size * .72, color, { align: 'right', weight: 600 });
     c.restore();
   };
   const fitText = (value, maxWidth, size) => {
@@ -340,7 +348,7 @@ export async function renderAdminJacketSkillShareFile({
   const titleColor = '#ddd6fe';
   const textColor = '#edf8ff';
 
-  // 曲カード。横並びオフのスマホと同じ並べ方（左にジャケットと難易度、右端にスキル値）。
+  // 曲カード。横並びオフのスマホと同じ並べ方（上に曲名、下にオプション・達成率・スキル値）。
   const drawTable = (section, rows, left) => {
     drawSectionHeading(section, `${section} Top25`, left, tableTop, columnW, 42);
     rows.forEach((row, index) => {
@@ -350,12 +358,12 @@ export async function renderAdminJacketSkillShareFile({
       const contentX = drawArtAndChart(row, left + 15, top + 7, cardH - 14, 60) + 13;
       const skillRight = left + columnW - 18;
       const skill = Number(row.skill || 0);
-      const skillSize = 26;
-      const titleW = skillRight - numberWidth('200.00', skillSize) - 14 - contentX;
-      drawText(fitText(row.title, titleW, 20), contentX, top + 21, 20, titleColor);
-      drawRate(row, contentX, top + 47, 19, textColor);
-      drawOption(row, contentX + numberWidth('100.00', 19) + 32, top + 47, 54, 23);
-      drawSkill(skill, skill * 50, skillRight, top + cardH / 2, skillSize);
+      const skillSize = 25;
+      const lineY = top + 46;
+      drawText(fitText(row.title, skillRight - contentX, 20), contentX, top + 20, 20, titleColor);
+      drawOption(row, contentX, lineY, 54, 23);
+      drawRate(row, skillRight - numberWidth('200.00', skillSize) - 16, lineY, 19, textColor);
+      drawSkill(skill, skill * 50, skillRight, lineY, skillSize);
     });
   };
 
@@ -370,20 +378,20 @@ export async function renderAdminJacketSkillShareFile({
       drawText(fitText(row.title, cardRight - contentX, 22), contentX, top + 25, 22, titleColor);
       const size = 19;
       const skillSize = 22;
-      const rateX = contentX + 50;
-      const clearCenter = rateX + numberWidth('100.00', size) + 16 + 32;
-      const optionX = clearCenter + 28;
-      const skillRight = optionX + 56 + 12 + numberWidth('200.00', skillSize);
+      const optionX = contentX + 48;
+      const clearCenter = optionX + 56 + 26;
+      const rateRight = clearCenter + 24 + numberWidth('100.00', size) + 18;
+      const skillRight = rateRight + 14 + numberWidth('200.00', skillSize);
       const lastX = skillRight + 14;
       const lastW = cardRight - lastX;
       const previous = matches.get(row) || null;
       const drawLine = (entry, label, y, color) => {
         drawText(label, contentX, y, 18, color);
         if (!entry) {
-          drawText('—', rateX, y, size, color);
+          drawText('—', optionX, y, size, color);
           return;
         }
-        drawRate(entry, rateX, y, size, color);
+        drawRate(entry, rateRight, y, size, color);
         // 現在と前回で違うことがあるため、両端の線とは別に行ごとの文字でも出す。
         const clearType = getClearType(entry);
         if (clearType) {
