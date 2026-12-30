@@ -31,19 +31,47 @@ export function isSameSkillTarget(a, b) {
   return signature(a) === signature(b);
 }
 
-export function renderSkillHistoryRows(rows, getTotalSkillRank) {
+export const CURRENT_HISTORY_ID = 'current';
+
+const skillValue = (total, getTotalSkillRank) =>
+  `<strong class="skill-history-value score-rank-${getTotalSkillRank(total)}">${Number(total).toFixed(2)}</strong>`;
+
+// 行の左側。全体が、比較するものを選ぶボタンになる。
+const selectButton = (id, content) => `
+      <button type="button" class="skill-history-select" role="checkbox" aria-checked="false" data-select-skill-history="${escapeHtml(id)}">
+        <span class="skill-history-check" aria-hidden="true"></span>
+        <span class="skill-history-summary">${content}</span>
+      </button>`;
+
+// 「現在」の行。entriesが2件（GFとDM）のときは、比較の選択はできない。
+export function renderCurrentSkillRow(entries, getTotalSkillRank) {
+  const summary = entries.length === 1
+    ? selectButton(CURRENT_HISTORY_ID, `
+          <span class="skill-history-date">現在</span>
+          ${skillValue(entries[0].total, getTotalSkillRank)}`)
+    : `
+      <div class="skill-history-both">${entries.map(({ instrument, total }) => `
+        <span class="skill-history-date">${instrument} 現在</span>${skillValue(total, getTotalSkillRank)}`).join('')}
+      </div>`;
+  return `
+    <div class="skill-history-row skill-history-current">${summary}
+      <button type="button" data-current-skill-action="save">保存</button>
+      <button type="button" class="skill-history-share" data-current-skill-action="share">共有</button>
+    </div>`;
+}
+
+// 参照中のバージョンと違う履歴にだけ、バージョン名を添える。
+export function renderSkillHistoryRows(rows, getTotalSkillRank, activeVersionName) {
   if (!rows.length) {
     return '<div class="skill-history-empty">保存した履歴はありません。</div>';
   }
 
   return rows.map(row => `
-    <div class="skill-history-row">
-      <div class="skill-history-summary">
-        <span class="skill-history-date">${escapeHtml(formatSkillHistoryDate(row.saved_at))}</span>
-        <strong class="skill-history-value score-rank-${getTotalSkillRank(row.total_skill)}">${Number(row.total_skill).toFixed(2)}</strong>
-      </div>
+    <div class="skill-history-row">${selectButton(row.snapshot_id, `
+          <span class="skill-history-date">${escapeHtml(formatSkillHistoryDate(row.saved_at))}</span>
+          ${skillValue(row.total_skill, getTotalSkillRank)}
+          ${row.version_name === activeVersionName ? '' : `<span class="skill-history-version">${escapeHtml(row.version_name)}</span>`}`)}
       <button type="button" data-open-skill-history="${escapeHtml(row.snapshot_id)}">表示</button>
-      <button type="button" data-compare-skill-history="${escapeHtml(row.snapshot_id)}">比較</button>
       <button type="button" class="skill-history-delete" data-delete-skill-history="${escapeHtml(row.snapshot_id)}">削除</button>
     </div>
   `).join('');
