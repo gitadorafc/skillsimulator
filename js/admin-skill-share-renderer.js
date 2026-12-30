@@ -47,20 +47,22 @@ export async function renderAdminJacketSkillShareFile({
   const otherRows = (target.otherRows || []).slice(0, 25);
   const comparisonHotRows = comparisonRows.filter(entry => entry.section === 'HOT');
   const comparisonOtherRows = comparisonRows.filter(entry => entry.section === 'OTHER');
-  const tableTop = 240;
+  // 更新曲がHOTかOTHERの片方だけなら、比較画像は1列の縦長にする。
+  const isSingleColumn = isComparison && !(comparisonHotRows.length && comparisonOtherRows.length);
+  const tableTop = isSingleColumn ? 388 : 240;
   const comparisonCardH = 118;
   const comparisonCardGap = 10;
   const comparisonSectionTop = tableTop + 52;
   const comparisonCardsTop = comparisonSectionTop + 46;
   const comparisonVisibleRows = Math.max(comparisonHotRows.length, comparisonOtherRows.length, 1);
   const comparisonCardsBottom = comparisonCardsTop + comparisonVisibleRows * comparisonCardH + Math.max(0, comparisonVisibleRows - 1) * comparisonCardGap;
-  const H = isComparison ? Math.max(580, comparisonCardsBottom + 96) : 2180;
+  const H = isComparison ? comparisonCardsBottom + 96 : 2180;
   // 横幅は曲カードの中身がちょうど収まる幅。広げると、スマホで見たときに文字が小さくなる。
-  const W = isComparison ? 1390 : 1080;
+  const W = isSingleColumn ? 620 : isComparison ? 1120 : 1080;
   const rowH = 72;
   // Export at higher pixel density so small jackets, and labels
   // remain sharp when viewing the full saved PNG. Logical layout is unchanged.
-  const exportScale = isComparison ? 1.5 : 1.8;
+  const exportScale = isSingleColumn ? 2.4 : 1.8;
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * exportScale);
   canvas.height = Math.round(H * exportScale);
@@ -162,12 +164,27 @@ export async function renderAdminJacketSkillShareFile({
     while (chars.length > 1 && c.measureText(chars.join('') + '…').width > maxWidth) chars.pop();
     return chars.join('') + '…';
   };
-  // 長い曲名は、まず文字を小さくして収め、それでも入らないときだけ末尾を省く。
-  const drawTitle = (value, x, y, maxWidth, size) => {
+  // 長い文字は、まず小さくして1行に収める。それでも入らないときは、2行にするか末尾を省く。
+  const drawFitted = (value, x, y, maxWidth, size, color, { align = 'left', minScale = .78, twoLines = false } = {}) => {
+    const text = String(value || '');
     setFont(size);
-    const width = c.measureText(String(value || '')).width;
-    const fitted = Math.max(size * .78, Math.min(size, size * maxWidth / width));
-    drawText(fitText(value, maxWidth, fitted), x, y, fitted, '#ddd6fe');
+    const scale = maxWidth / c.measureText(text).width;
+    const fitted = Math.max(size * minScale, Math.min(size, size * scale));
+    if (!twoLines || scale >= minScale) {
+      drawText(fitText(text, maxWidth, fitted), x, y, fitted, color, { align });
+      return;
+    }
+    const lineSize = size * .73;
+    setFont(lineSize);
+    const chars = [...text];
+    let count = chars.length;
+    while (count > 1 && c.measureText(chars.slice(0, count).join('')).width > maxWidth) count--;
+    // 英単語の途中では折り返さない。
+    const space = chars.lastIndexOf(' ', count);
+    if (space > count / 2 && /[A-Za-z0-9]/.test(chars[count] || '')) count = space + 1;
+    const [first, second] = [chars.slice(0, count), chars.slice(count)].map(part => part.join('').trim());
+    drawText(first, x, y - lineSize * .57, lineSize, color, { align });
+    drawText(fitText(second, maxWidth, lineSize), x, y + lineSize * .57, lineSize, color, { align });
   };
   const drawBox = (left, top, width, height, radius, bg, border = '', lineWidth = 1.5) => {
     c.beginPath();
@@ -225,7 +242,9 @@ export async function renderAdminJacketSkillShareFile({
     return { part, bg: partColors[part] || '#64748b', fg: part.startsWith('ADV') ? '#111827' : '#ffffff' };
   };
   // ジャケットと、その右に続く難易度。戻り値は難易度の右端。
-  const drawArtAndChart = (row, left, top, size, chartWidth) => {
+  // previousは難易度が変わった曲の前回の記録で、難易度の下の段に出す。
+  const drawArtAndChart = (row, left, top, size, chartWidth, previous = null) => {
+    const previousH = previous ? 26 : 0;
     c.save();
     c.beginPath();
     c.roundRect(left, top, size + chartWidth, size, 7);
@@ -243,11 +262,21 @@ export async function renderAdminJacketSkillShareFile({
     }
     const { part, bg, fg } = getPart(row);
     c.fillStyle = bg;
-    c.fillRect(left + size, top, chartWidth, size);
+    c.fillRect(left + size, top, chartWidth, size - previousH);
+    if (previous) {
+      c.fillStyle = getPart(previous).bg;
+      c.fillRect(left + size, top + size - previousH + 2, chartWidth, previousH - 2);
+    }
     c.restore();
     const centerX = left + size + chartWidth / 2;
-    drawText(part, centerX, top + size / 2 - chartWidth * .18, chartWidth * .235, fg, { align: 'center' });
-    drawNumber(Number(row.level || 0).toFixed(2), centerX, top + size / 2 + chartWidth * .17, chartWidth * .3, fg, { align: 'center' });
+    const centerY = top + (size - previousH) / 2;
+    if (previous) {
+      const before = getPart(previous);
+      drawText(`${before.part} ${Number(previous.level || 0).toFixed(2)}`, centerX, top + size - previousH / 2 + 1, 12,
+        before.fg, { align: 'center', maxWidth: chartWidth - 6 });
+    }
+    drawText(part, centerX, centerY - chartWidth * .18, chartWidth * .235, fg, { align: 'center' });
+    drawNumber(Number(row.level || 0).toFixed(2), centerX, centerY + chartWidth * .17, chartWidth * .3, fg, { align: 'center' });
     return left + size + chartWidth;
   };
   // オプションの色はcss/pages/song-detail.cssの--admin-optionと同じ。
@@ -258,13 +287,15 @@ export async function renderAdminJacketSkillShareFile({
     'SRA+': ['#fecdd3', 'rgba(136,19,55,.22)', '#be123c'],
     BASS_MIRROR: ['#c4b5fd', 'rgba(76,29,149,.28)', '#7c3aed']
   };
+  // 戻り値はオプションを描いたかどうか。
   const drawOption = (row, left, centerY, width, height) => {
     const option = String(row.play_option || 'NORMAL').toUpperCase();
     const colors = optionColors[option];
-    if (!colors || (String(row.part || '').endsWith('-D') && option !== 'BASS_MIRROR')) return;
+    if (!colors || (String(row.part || '').endsWith('-D') && option !== 'BASS_MIRROR')) return false;
     const [fg, bg, border] = colors;
     drawBox(left, centerY - height / 2, width, height, 4, bg, border);
     drawText(option === 'BASS_MIRROR' ? 'B-MIR' : option, left + width / 2, centerY, height * .58, fg, { align: 'center' });
+    return true;
   };
   const drawSectionHeading = (section, label, left, top, width, height) => {
     const [bg, fg, border] = section === 'HOT'
@@ -293,13 +324,17 @@ export async function renderAdminJacketSkillShareFile({
   const headline = isGuitar ? 'GITADORA GuitarFreaks' : 'GITADORA DrumMania';
   drawText(headline, margin + 102, 56, 28, '#f8fafc');
   drawText(validSnapshot?.versionName || currentVersionName, margin + 102, 87, 21, '#94a3b8');
-  setFont(28);
-  const nameWidth = right - (margin + 102 + c.measureText(headline).width + 40);
   const name = String(validSnapshot?.username || username || 'USER').trim() || 'USER';
-  drawText(fitText(name, nameWidth, 38), right, 70, 38, '#f8fafc', { align: 'right' });
+  if (isSingleColumn) {
+    drawFitted(name, margin, 130, right - margin, 34, '#f8fafc');
+  } else {
+    setFont(28);
+    const nameWidth = right - (margin + 102 + c.measureText(headline).width + 40);
+    drawFitted(name, right, 70, nameWidth, 38, '#f8fafc', { align: 'right', minScale: .6 });
+  }
 
-  // 下段: サイト上部と同じTOTAL / HOT / OTHER。比較画像では右に前回との比較を置く。
-  const summaryTop = 120;
+  // 下段: サイト上部と同じTOTAL / HOT / OTHER。比較画像では右（1列のときは下）に前回との比較を置く。
+  const summaryTop = isSingleColumn ? 160 : 120;
   const summaryH = 98;
   let summaryRight = right;
   if (isComparison) {
@@ -317,42 +352,45 @@ export async function renderAdminJacketSkillShareFile({
     const skillW = Math.max(...lines.map(([, , value]) => numberWidth(value.toFixed(2), size)));
     const changeW = Math.max(numberWidth(changeText, size), 60);
     const infoGap = 22;
-    const infoW = 36 + labelW + dateW + skillW + changeW + infoGap * 3;
+    const infoTop = isSingleColumn ? summaryTop + summaryH + 12 : summaryTop;
+    const infoW = isSingleColumn ? right - margin : 36 + labelW + dateW + skillW + changeW + infoGap * 3;
     const infoX = right - infoW;
     const dateX = infoX + 18 + labelW + infoGap;
-    const skillRight = dateX + dateW + infoGap + skillW;
     const changeRight = right - 18;
-    drawBox(infoX, summaryTop, infoW, summaryH, 10, '#0f172a', '#334155');
-    drawText('日時', dateX, summaryTop + 20, 17, '#94a3b8');
-    drawText('スキル', skillRight, summaryTop + 20, 17, '#94a3b8', { align: 'right' });
-    drawText('上昇値', changeRight, summaryTop + 20, 17, '#94a3b8', { align: 'right' });
+    const skillRight = changeRight - changeW - infoGap;
+    drawBox(infoX, infoTop, infoW, summaryH, 10, '#0f172a', '#334155');
+    drawText('日時', dateX, infoTop + 20, 17, '#94a3b8');
+    drawText('スキル', skillRight, infoTop + 20, 17, '#94a3b8', { align: 'right' });
+    drawText('上昇値', changeRight, infoTop + 20, 17, '#94a3b8', { align: 'right' });
     lines.forEach(([label, date, value], index) => {
-      const y = summaryTop + 48 + index * 30;
+      const y = infoTop + 48 + index * 30;
       drawText(label, infoX + 18, y, size, index ? '#94a3b8' : '#f8fafc');
       drawNumber(date, dateX, y, size, index ? '#94a3b8' : '#f8fafc');
       drawSkill(value, value, skillRight, y, size);
     });
-    drawNumber(changeText, changeRight, summaryTop + 48, size, change >= 0 ? '#60a5fa' : '#fca5a5', { align: 'right' });
-    summaryRight = infoX - 18;
+    drawNumber(changeText, changeRight, infoTop + 48, size, change >= 0 ? '#60a5fa' : '#fca5a5', { align: 'right' });
+    if (!isSingleColumn) summaryRight = infoX - 14;
   }
   const summaryW = summaryRight - margin;
   drawBox(margin, summaryTop, summaryW, summaryH, 10, '#0f172a', '#334155');
   // サイトと同じく、HOTとOTHERもTOTALのスキルカラーで出す。
+  const cellW = summaryW / 3;
+  const totalSize = Math.min(isComparison ? 36 : 42, 36 * (cellW - 24) / numberWidth(total.toFixed(2), 36));
   [['TOTAL', total], ['HOT', Number(target.hot || 0)], ['OTHER', Number(target.other || 0)]]
     .forEach(([label, value], index) => {
-      const cellW = summaryW / 3;
       const centerX = margin + cellW * (index + .5);
       if (index) {
         c.fillStyle = '#334155';
         c.fillRect(margin + cellW * index, summaryTop, 1.5, summaryH);
       }
       drawText(label, centerX, summaryTop + 25, 20, '#e2e8f0', { align: 'center' });
-      drawSkill(value, total, centerX, summaryTop + 65, 42, 'center');
+      drawSkill(value, total, centerX, summaryTop + 65, totalSize, 'center');
     });
 
   const columnGap = 14;
-  const columnW = (W - margin * 2 - columnGap) / 2;
+  const columnW = isSingleColumn ? right - margin : (W - margin * 2 - columnGap) / 2;
   const otherLeft = margin + columnW + columnGap;
+  const titleColor = '#ddd6fe';
   const textColor = '#edf8ff';
 
   // 曲カード。横並びオフのスマホと同じ並べ方（上に曲名、下にオプション・達成率・スキル値）。
@@ -367,75 +405,64 @@ export async function renderAdminJacketSkillShareFile({
       const skill = Number(row.skill || 0);
       const skillSize = 25;
       const lineY = top + 46;
-      drawTitle(row.title, contentX, top + 20, skillRight - contentX, 20);
+      drawFitted(row.title, contentX, top + 20, skillRight - contentX, 20, titleColor);
       drawOption(row, contentX, lineY, 54, 23);
       drawRate(row, skillRight - numberWidth('200.00', skillSize) - 16, lineY, 19, textColor);
       drawSkill(skill, skill * 50, skillRight, lineY, skillSize);
     });
   };
 
-  // 比較画像の曲カード。難易度は現在のもので、前回と違うときだけ前回の行の右端に前回の難易度を出す。
+  // 比較画像の曲カード。上昇値は曲名の右、現在と前回の値はその下に2行で並べる。
   const drawComparisonColumn = (section, rows, left) => {
     drawSectionHeading(section, section, left, comparisonSectionTop, columnW, 36);
     rows.forEach(({ row }, index) => {
       const top = comparisonCardsTop + index * (comparisonCardH + comparisonCardGap);
+      const previous = matches.get(row) || null;
+      const chartChanged = previous && (getPart(previous).part !== getPart(row).part
+        || Number(previous.level || 0).toFixed(2) !== Number(row.level || 0).toFixed(2));
       drawCard(row, left, top, columnW, comparisonCardH);
-      const contentX = drawArtAndChart(row, left + 16, top + 16, comparisonCardH - 32, 70) + 14;
+      const contentX = drawArtAndChart(row, left + 14, top + 17, comparisonCardH - 34, 72, chartChanged ? previous : null) + 12;
       const cardRight = left + columnW - 18;
-      drawTitle(row.title, contentX, top + 25, cardRight - contentX, 22);
       const size = 19;
       const skillSize = 22;
-      const optionX = contentX + 48;
-      const clearCenter = optionX + 56 + 26;
-      const rateRight = clearCenter + 24 + numberWidth('100.00', size) + 18;
-      const skillRight = rateRight + 14 + numberWidth('200.00', skillSize);
-      const lastX = skillRight + 14;
-      const lastW = cardRight - lastX;
-      const previous = matches.get(row) || null;
+
+      const delta = previous ? Number(row.skill || 0) - Number(previous.skill || 0) : null;
+      const deltaText = previous ? `${delta > 0 ? '+' : ''}${delta.toFixed(2)}` : 'NEW';
+      const deltaColor = !previous ? '#fdba74' : delta >= 0 ? '#60a5fa' : '#fca5a5';
+      const deltaW = drawNumber(deltaText, cardRight, top + 27, size, deltaColor, { align: 'right' });
+      drawFitted(row.title, contentX, top + 27, cardRight - deltaW - 12 - contentX, 22, titleColor, { twoLines: true });
+
+      const optionX = contentX + 43;
+      const rateRight = cardRight - numberWidth('200.00', skillSize) - 12;
       const drawLine = (entry, label, y, color) => {
         drawText(label, contentX, y, 18, color);
         if (!entry) {
           drawText('—', optionX, y, size, color);
           return;
         }
-        drawRate(entry, rateRight, y, size, color);
+        const hasOption = drawOption(entry, optionX, y, 50, 23);
         // 現在と前回で違うことがあるため、両端の線とは別に行ごとの文字でも出す。
         const clearType = getClearType(entry);
         if (clearType) {
-          drawText(clearType, clearCenter, y, 17,
-            gradientPaint(clearMetals[clearType], 0, y - 9, 0, y + 9), { align: 'center' });
+          drawText(clearType, optionX + (hasOption ? 56 : 0), y, 17,
+            gradientPaint(clearMetals[clearType], 0, y - 9, 0, y + 9));
         }
-        drawOption(entry, optionX, y, 56, 23);
+        drawRate(entry, rateRight, y, size, color);
         const skill = Number(entry.skill || 0);
-        drawSkill(skill, skill * 50, skillRight, y, skillSize);
+        drawSkill(skill, skill * 50, cardRight, y, skillSize);
       };
-      drawLine(row, '現在', top + 60, textColor);
-      drawLine(previous, '前回', top + 90, '#94a3b8');
-      if (!previous) {
-        drawText('NEW', cardRight, top + 60, 18, '#fdba74', { align: 'right' });
-        return;
-      }
-      const delta = Number(row.skill || 0) - Number(previous.skill || 0);
-      drawNumber(`${delta > 0 ? '+' : ''}${delta.toFixed(2)}`, cardRight, top + 60, 18,
-        delta >= 0 ? '#60a5fa' : '#fca5a5', { align: 'right' });
-      const before = getPart(previous);
-      const levelText = Number(previous.level || 0).toFixed(2);
-      if (before.part !== getPart(row).part || levelText !== Number(row.level || 0).toFixed(2)) {
-        const pillW = Math.min(lastW, 84);
-        drawBox(cardRight - pillW, top + 79, pillW, 22, 4, before.bg);
-        drawText(`${before.part} ${levelText}`, cardRight - pillW / 2, top + 90, 12.5, before.fg,
-          { align: 'center', maxWidth: pillW - 8 });
-      }
+      drawLine(row, '現在', top + 62, textColor);
+      drawLine(previous, '前回', top + 91, '#94a3b8');
     });
   };
 
   if (isComparison) {
     drawBox(margin, tableTop, W - margin * 2, 44, 6, '#1f2937', '#334155');
     drawText(`スキル更新曲  ${comparisonRows.length}曲`, margin + 20, tableTop + 22, 22, '#f8fafc');
-    drawComparisonColumn('HOT', comparisonHotRows, margin);
-    drawComparisonColumn('OTHER', comparisonOtherRows, otherLeft);
+    if (comparisonHotRows.length) drawComparisonColumn('HOT', comparisonHotRows, margin);
+    if (comparisonOtherRows.length) drawComparisonColumn('OTHER', comparisonOtherRows, isSingleColumn ? margin : otherLeft);
     if (!comparisonRows.length) {
-      drawText('スキル値が上昇した曲・新規対象入りした曲はありません', W / 2, comparisonCardsTop + 50, 23, '#cbd5e1', { align: 'center' });
+      drawText('スキル値が上昇した曲・新規対象入りした曲はありません', W / 2, comparisonSectionTop + 60, 20, '#cbd5e1', { align: 'center' });
     }
   } else {
     drawTable('HOT', hotRows, margin);
