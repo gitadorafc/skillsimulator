@@ -17,8 +17,6 @@ export function renderAdminSongPickerOptions(rows) {
     ${rows.map(row => `<option value="${escapeHtml(row.title)}">${escapeHtml(row.title)}</option>`).join('')}`;
 }
 
-const hasJacket = row => Boolean(row.jacket_image_url || row.jacket_storage_path);
-
 const renderDragHandle = canDrag =>
   `<span class="admin-drag-handle ${canDrag ? '' : 'is-disabled'}" aria-hidden="true"></span>`;
 
@@ -31,9 +29,9 @@ function renderMasterRowInputs(row, index, parts, formatLevel, canDrag) {
       <div class="master-title-controls">
         ${renderDragHandle(canDrag && hasPosition(row))}
         <input type="text" data-master-title aria-label="曲名" value="${title}" placeholder="曲名">
-        <button type="button" class="admin-btn ${hasJacket(row) ? '' : 'is-missing'}"
+        <button type="button" class="admin-btn ${row.has_jacket ? '' : 'is-missing'}"
           data-admin-jacket-open="${index}" aria-label="${title}のジャケット画像を編集"
-          >${hasJacket(row) ? '画像' : '画像なし'}</button>
+          >${row.has_jacket ? '画像' : '画像なし'}</button>
       </div>
     </td>
     <td><input type="checkbox" data-master-hot aria-label="HOT" ${row.is_hot ? 'checked' : ''}></td>
@@ -74,7 +72,7 @@ export function renderAdminMasterTable({
           <span class="admin-master-mobile-title">${escapeHtml(row.title)}</span>
           ${row.is_hot ? '<span class="admin-tag hot">HOT</span>' : ''}
           ${hasPosition(row) ? '' : '<span class="admin-master-missing">位置なし</span>'}
-          ${hasJacket(row) ? '' : '<span class="admin-master-missing">画像なし</span>'}
+          ${row.has_jacket ? '' : '<span class="admin-master-missing">画像なし</span>'}
           <span class="admin-chevron">›</span>
         </button>
         </div>`).join('')}

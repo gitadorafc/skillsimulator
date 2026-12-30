@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
 import { normalizeSongTitle } from './song-title.js';
+import { getJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
 import { listBoardUserStates } from './admin-board.js';
 
 export async function isAdmin() {
@@ -17,31 +18,25 @@ export async function getAdminSongMasterPage(
   imageFilter = '',
   initialFilter = ''
 ) {
-  const selectedInitial = String(initialFilter || '').trim();
-  // Existing DB RPC has no exact initial-group argument. For this admin-only
-  // filter, fetch the filtered catalog in 200-row batches before paginating.
-  // This keeps counts and pages exact without changing the database function.
-  if (selectedInitial) {
+  // 頭文字と画像の有無は一覧取得のRPCでは絞り込めないので、200曲ずつすべて読んでからページに分ける。
+  if (initialFilter || imageFilter) {
     const requestedPage = Math.max(0, Number(page) || 0);
     const requestedSize = Math.min(200, Math.max(25, Number(pageSize) || 100));
     const fetchSize = 200;
-    const firstPage = await getAdminSongMasterPage(
-      keyword, 0, fetchSize, versionId, typeFilter, imageFilter
-    );
+    const fetchPage = index => getAdminSongMasterPage(keyword, index, fetchSize, versionId, typeFilter);
+    const firstPage = await fetchPage(0);
     const catalogRows = [...firstPage.rows];
     const pageCount = Math.ceil(firstPage.total / fetchSize);
     // Bound parallel calls to avoid excessive database connections.
     for (let start = 1; start < pageCount; start += 4) {
       const pages = await Promise.all(
-        Array.from({ length: Math.min(4, pageCount - start) }, (_, index) =>
-          getAdminSongMasterPage(
-            keyword, start + index, fetchSize, versionId, typeFilter, imageFilter
-          )
-        )
+        Array.from({ length: Math.min(4, pageCount - start) }, (_, index) => fetchPage(start + index))
       );
       for (const result of pages) catalogRows.push(...result.rows);
     }
-    const matches = catalogRows.filter(row => row.initial_group === selectedInitial);
+    const matches = catalogRows.filter(row =>
+      (!initialFilter || row.initial_group === initialFilter) &&
+      (!imageFilter || row.has_jacket === (imageFilter === 'WITH')));
     return {
       rows: matches.slice(requestedPage * requestedSize, (requestedPage + 1) * requestedSize),
       total: matches.length,
@@ -53,14 +48,14 @@ export async function getAdminSongMasterPage(
   const safePage = Math.max(0, Number(page) || 0);
   const safeSize = Math.min(200, Math.max(25, Number(pageSize) || 100));
 
-  const { data, error } = await supabase.rpc('admin_list_song_master_jackets', {
+  const [manifest, { data, error }] = await Promise.all([getJacketManifest(), supabase.rpc('admin_list_song_master_jackets', {
     p_search: String(keyword || '').trim(),
     p_limit: safeSize,
     p_offset: safePage * safeSize,
     p_version_id: versionId,
     p_type_filter: String(typeFilter || '').trim().toUpperCase(),
-    p_image_filter: String(imageFilter || '').trim().toUpperCase()
-  });
+    p_image_filter: ''
+  })]);
 
   if (error) throw error;
 
@@ -70,8 +65,8 @@ export async function getAdminSongMasterPage(
     official_order: row.official_order == null ? null : Number(row.official_order),
     is_hot: Boolean(row.is_hot),
     levels: row.levels ?? {},
-    jacket_image_url: row.jacket_image_url || '',
     jacket_storage_path: row.jacket_storage_path || '',
+    has_jacket: Boolean(row.jacket_storage_path) || manifest.has(normalizeJacketTitle(row.title)),
     total_count: Number(row.total_count) || 0
   }));
 
