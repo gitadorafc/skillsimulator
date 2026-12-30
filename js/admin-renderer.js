@@ -133,44 +133,57 @@ const renderList = (cards, emptyMessage, className = 'admin-list') => cards.leng
   ? `<div class="${className}">${cards.join('')}</div>`
   : `<div class="empty-state">${emptyMessage}</div>`;
 
+const REQUEST_KIND_LABELS = { new: '新規曲', level: '難易度の違い', hot: 'HOT / OTHERの違い' };
+const hotLabel = isHot => isHot ? 'HOT' : 'OTHER';
+const REPORTER_NAMES_SHOWN = 5;
+
+function renderRequestReporters({ reporters, waiting_count: waiting }) {
+  const names = reporters.slice(0, REPORTER_NAMES_SHOWN).map(escapeHtml).join('、');
+  const more = reporters.length > REPORTER_NAMES_SHOWN ? ' ほか' : '';
+  return `<span>${reporters.length}人から：${names}${more}</span>
+    ${waiting ? `<span>保留中のスコア ${waiting}人</span>` : ''}`;
+}
+
 export function renderAdminRequestList({ requests, parts, formatLevel }) {
   return renderList(requests.map(request => {
-    const isNewSong = request.request_type !== 'level_correction';
+    const { id, kind, levels } = request;
+    const hotDiffers = request.proposed_is_hot != null;
+    const field = (label, name, control, className = '') => `
+      <div class="${className}"><label for="request${name}_${id}">${label}</label>${control}</div>`;
+    const fields = [
+      kind === 'new' ? field('登録する曲名', 'Title', `<input id="requestTitle_${id}" type="text" autocomplete="off" maxlength="255" value="${escapeHtml(request.title)}">`, 'request-title-field') : '',
+      kind === 'new' ? field('パート', 'Part', `<select id="requestPart_${id}">
+        ${parts.map(part => `<option value="${part}"${part === request.part ? ' selected' : ''}>${part}</option>`).join('')}
+      </select>`) : '',
+      kind !== 'hot' ? field('難易度', 'Level', `<input id="requestLevel_${id}" type="text" inputmode="decimal" autocomplete="off" value="${formatLevel(levels[0].level)}">`) : '',
+      hotDiffers ? field('HOT / OTHER', 'Hot', `<select id="requestHot_${id}">
+        ${[true, false].map(isHot => `<option value="${isHot}"${isHot === request.proposed_is_hot ? ' selected' : ''}>${hotLabel(isHot)}</option>`).join('')}
+      </select>`) : ''
+    ].join('');
+    // 曲データの値 → 公式の値
+    const compare = (label, current, official) => `
+      <div class="request-difference"><small>${label}</small>
+        <span>曲データ <b>${current}</b></span><span aria-hidden="true">→</span><span>公式 <b>${official}</b></span></div>`;
     return `
       <article class="admin-card">
         <div class="admin-card-top">
           <div class="admin-card-title">${escapeHtml(request.title)}</div>
-          <span class="admin-tag">${isNewSong ? '新規曲' : '難易度修正'}</span>
+          <span class="admin-tag">${REQUEST_KIND_LABELS[kind]}</span>
         </div>
+        ${kind === 'level' ? compare('難易度', formatLevel(request.current_level), formatLevel(levels[0].level)) : ''}
+        ${hotDiffers ? compare('区分', hotLabel(request.current_is_hot), hotLabel(request.proposed_is_hot)) : ''}
         <div class="admin-card-meta">
-          <span>${escapeHtml(request.part)}　${isNewSong
-            ? formatLevel(request.proposed_level)
-            : `${request.current_level == null ? '不明' : formatLevel(request.current_level)} → ${formatLevel(request.proposed_level)}`}</span>
-          <span>${escapeHtml(request.game_versions?.name || request.version_id || 'バージョン不明')}</span>
-          <span>${escapeHtml(request.profiles?.username || '依頼者不明')}</span>
+          <span>${request.parts.map(escapeHtml).join('、')}${kind === 'new' ? `　${formatLevel(levels[0].level)}` : ''}</span>
+          <span>${escapeHtml(request.version_name)}</span>
           <span>${new Date(request.created_at).toLocaleString('ja-JP')}</span>
+          ${renderRequestReporters(request)}
+          ${levels.length > 1 ? `<span>届いた難易度：${levels.map(({ level, count }) => `${formatLevel(level)}（${count}人）`).join('、')}</span>` : ''}
         </div>
-        <div class="request-edit-fields">
-          ${isNewSong ? `
-            <div class="request-title-field">
-              <label for="requestTitle_${request.id}">登録する曲名</label>
-              <input id="requestTitle_${request.id}" type="text" autocomplete="off" maxlength="255" value="${escapeHtml(request.title)}">
-            </div>
-            <div>
-              <label for="requestPart_${request.id}">パート</label>
-              <select id="requestPart_${request.id}">
-                ${parts.map(part => `<option value="${part}"${part === request.part ? ' selected' : ''}>${part}</option>`).join('')}
-              </select>
-            </div>` : ''}
-          <div>
-            <label for="requestLevel_${request.id}">難易度</label>
-            <input id="requestLevel_${request.id}" type="text" inputmode="decimal" autocomplete="off" value="${formatLevel(request.proposed_level)}">
-          </div>
-        </div>
+        <div class="request-edit-fields">${fields}</div>
         <div class="admin-card-actions">
-          <button type="button" class="admin-btn primary" data-admin-approve-request="${request.id}">承認</button>
-          <button type="button" class="admin-btn" data-admin-hot-request="${request.id}">HOTで承認</button>
-          <button type="button" class="admin-btn admin-delete" data-admin-reject-request="${request.id}">却下</button>
+          <button type="button" class="admin-btn primary" data-admin-approve-request="${id}">承認</button>
+          ${kind === 'new' ? `<button type="button" class="admin-btn" data-admin-hot-request="${id}">HOTで承認</button>` : ''}
+          <button type="button" class="admin-btn admin-delete" data-admin-reject-request="${id}">却下</button>
         </div>
       </article>`;
   }), '未処理の登録依頼はありません');

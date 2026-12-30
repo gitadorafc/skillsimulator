@@ -10,6 +10,7 @@ import { loadAdminRegisteredJackets } from '../../admin-register-ui.js';
 import { isAdmin } from '../../admin.js';
 import { supabase } from '../../supabase.js';
 import { rememberAdminAccountSession } from '../account/account-switch.js';
+import { refreshTabCounts } from './admin-screen.js';
 import { fetchAdminUserListCached } from './users.js';
 import { renderManage } from '../records/record-list.js';
 import { loadTagData } from '../records/tags.js';
@@ -68,6 +69,7 @@ export async function checkAdminAccess({ adminCheck = isAdmin(), tagData } = {})
 
   primaryAdminEnabled = false;
   if (appState.adminEnabled) {
+    void refreshTabCounts();
     try {
       const { data, error } = await supabase.rpc('is_primary_admin');
       if (error) throw error;

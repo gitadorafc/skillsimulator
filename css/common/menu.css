@@ -11,6 +11,20 @@
   margin-left: auto;
 }
 
+/* 対応が必要な件数の合計。 */
+.admin-open-count {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+
 @media (max-width: 520px) {
   .admin-entry {
     padding-left: 7px !important;

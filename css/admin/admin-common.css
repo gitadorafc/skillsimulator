@@ -344,7 +344,30 @@ body.light-mode :is(.admin-modal, .admin-dialog) select {
   padding-left: 18px;
 }
 
-/* 登録依頼 */
+/* 登録依頼と、同期で見つかった違い */
+.request-difference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.request-difference small {
+  min-width: 3em;
+  color: var(--adm-sub);
+  font-size: 12px;
+}
+
+.request-difference b {
+  font-size: 17px;
+}
+
+.request-difference span:last-child b {
+  color: var(--adm-warn);
+}
+
 .request-edit-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
