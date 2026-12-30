@@ -51,7 +51,9 @@ export async function renderAdminJacketSkillShareFile({
   const comparisonOtherRows = comparisonRows.filter(entry => entry.section === 'OTHER');
   // 更新曲がHOTかOTHERの片方だけなら、比較画像は1列の縦長にする。
   const isSingleColumn = isComparison && !(comparisonHotRows.length && comparisonOtherRows.length);
-  const tableTop = isSingleColumn ? 388 : 240;
+  const summaryTop = isSingleColumn ? 160 : 120;
+  const summaryH = isSingleColumn ? 126 : isComparison ? 112 : 98;
+  const tableTop = summaryTop + summaryH + (isSingleColumn ? 20 : 22);
   const comparisonCardH = 118;
   const comparisonCardGap = 10;
   const comparisonSectionTop = tableTop + 52;
@@ -335,59 +337,48 @@ export async function renderAdminJacketSkillShareFile({
     drawFitted(name, right, 70, nameWidth, 38, '#f8fafc', { align: 'right', minScale: .6 });
   }
 
-  // 下段: サイト上部と同じTOTAL / HOT / OTHER。比較画像では右（1列のときは下）に前回との比較を置く。
-  const summaryTop = isSingleColumn ? 160 : 120;
-  const summaryH = 98;
-  let summaryRight = right;
+  // 下段: 3つに区切った帯。通常はサイト上部と同じTOTAL / HOT / OTHER、比較画像では前・後・上昇値を出す。
+  const cellW = (right - margin) / 3;
+  drawBox(margin, summaryTop, right - margin, summaryH, 10, '#0f172a', '#334155');
+  c.fillStyle = '#334155';
+  for (const index of [1, 2]) c.fillRect(margin + cellW * index, summaryTop, 1.5, summaryH);
+  const summaryCenter = index => margin + cellW * (index + .5);
+  // 3つの数字が同じ大きさで、どれも枠に収まるようにする。
+  const summarySize = (values, size) => size * Math.min(1, (cellW - 24) / Math.max(...values.map(value => numberWidth(value, size))));
   if (isComparison) {
     const formatDate = value => formatSkillHistoryDate(value || new Date().toISOString());
     const base = Number(comparisonBaseline.total || 0);
     const change = total - base;
-    const lines = [
-      [newLabel, formatDate(validSnapshot?.savedAt), total],
-      [oldLabel, formatDate(comparisonBaseline.savedAt), base]
-    ];
     const changeText = `${change > 0 ? '+' : ''}${change.toFixed(2)}`;
-    const size = 20;
-    const labelW = 40;
-    const dateW = Math.max(...lines.map(([, date]) => numberWidth(date, size)));
-    const skillW = Math.max(...lines.map(([, , value]) => numberWidth(value.toFixed(2), size)));
-    const changeW = Math.max(numberWidth(changeText, size), 60);
-    const infoGap = 22;
-    const infoTop = isSingleColumn ? summaryTop + summaryH + 12 : summaryTop;
-    const infoW = isSingleColumn ? right - margin : 36 + labelW + dateW + skillW + changeW + infoGap * 3;
-    const infoX = right - infoW;
-    const dateX = infoX + 18 + labelW + infoGap;
-    const changeRight = right - 18;
-    const skillRight = changeRight - changeW - infoGap;
-    drawBox(infoX, infoTop, infoW, summaryH, 10, '#0f172a', '#334155');
-    drawText('日時', dateX, infoTop + 20, 17, '#94a3b8');
-    drawText('スキル', skillRight, infoTop + 20, 17, '#94a3b8', { align: 'right' });
-    drawText('上昇値', changeRight, infoTop + 20, 17, '#94a3b8', { align: 'right' });
-    lines.forEach(([label, date, value], index) => {
-      const y = infoTop + 48 + index * 30;
-      drawText(label, infoX + 18, y, size, index ? '#94a3b8' : '#f8fafc');
-      drawNumber(date, dateX, y, size, index ? '#94a3b8' : '#f8fafc');
-      drawSkill(value, value, skillRight, y, size);
-    });
-    drawNumber(changeText, changeRight, infoTop + 48, size, change >= 0 ? '#60a5fa' : '#fca5a5', { align: 'right' });
-    if (!isSingleColumn) summaryRight = infoX - 14;
+    const size = summarySize([total.toFixed(2), base.toFixed(2), changeText], isSingleColumn ? 38 : 48);
+    const valueY = summaryTop + (isSingleColumn ? 94 : 74);
+    [[oldLabel, comparisonBaseline.savedAt, base], [newLabel, validSnapshot?.savedAt, total]]
+      .forEach(([label, savedAt, value], index) => {
+        const centerX = summaryCenter(index);
+        const date = formatDate(savedAt);
+        if (isSingleColumn) {
+          drawText(label, centerX, summaryTop + 24, 20, '#e2e8f0', { align: 'center' });
+          drawNumber(date, centerX, summaryTop + 52, 18, '#cbd5e1', { align: 'center' });
+        } else {
+          setFont(22);
+          const labelW = c.measureText(label).width + 14;
+          const left = centerX - (labelW + numberWidth(date, 22)) / 2;
+          drawText(label, left, summaryTop + 27, 22, '#e2e8f0');
+          drawNumber(date, left + labelW, summaryTop + 27, 22, '#cbd5e1');
+        }
+        drawSkill(value, value, centerX, valueY, size, 'center');
+      });
+    drawText('上昇値', summaryCenter(2), summaryTop + (isSingleColumn ? 24 : 27), isSingleColumn ? 20 : 22, '#e2e8f0', { align: 'center' });
+    drawNumber(changeText, summaryCenter(2), valueY, size, change >= 0 ? '#60a5fa' : '#fca5a5', { align: 'center' });
+  } else {
+    // サイトと同じく、HOTとOTHERもTOTALのスキルカラーで出す。
+    const totalSize = summarySize([total.toFixed(2)], 42);
+    [['TOTAL', total], ['HOT', Number(target.hot || 0)], ['OTHER', Number(target.other || 0)]]
+      .forEach(([label, value], index) => {
+        drawText(label, summaryCenter(index), summaryTop + 25, 20, '#e2e8f0', { align: 'center' });
+        drawSkill(value, total, summaryCenter(index), summaryTop + 65, totalSize, 'center');
+      });
   }
-  const summaryW = summaryRight - margin;
-  drawBox(margin, summaryTop, summaryW, summaryH, 10, '#0f172a', '#334155');
-  // サイトと同じく、HOTとOTHERもTOTALのスキルカラーで出す。
-  const cellW = summaryW / 3;
-  const totalSize = Math.min(isComparison ? 36 : 42, 36 * (cellW - 24) / numberWidth(total.toFixed(2), 36));
-  [['TOTAL', total], ['HOT', Number(target.hot || 0)], ['OTHER', Number(target.other || 0)]]
-    .forEach(([label, value], index) => {
-      const centerX = margin + cellW * (index + .5);
-      if (index) {
-        c.fillStyle = '#334155';
-        c.fillRect(margin + cellW * index, summaryTop, 1.5, summaryH);
-      }
-      drawText(label, centerX, summaryTop + 25, 20, '#e2e8f0', { align: 'center' });
-      drawSkill(value, total, centerX, summaryTop + 65, totalSize, 'center');
-    });
 
   const columnGap = 14;
   const columnW = isSingleColumn ? right - margin : (W - margin * 2 - columnGap) / 2;

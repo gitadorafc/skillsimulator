@@ -19,6 +19,26 @@ function downloadSkillShareFiles(files) {
   });
 }
 
+// iPhone / iPad。iPadのSafariはMacと名乗るので、タッチ操作の有無でも見分ける。
+export const isAppleMobile = () => /iP(?:hone|ad|od)/.test(navigator.userAgent)
+  || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+// 画像を端末に保存する。戻り値は、続けて画面に出す案内（不要なら空）。
+export async function saveGeneratedSkillFile(file) {
+  if (!isAppleMobile()) {
+    downloadSkillShareFiles([file]);
+    return '画像をダウンロードしました。';
+  }
+  // iPhoneのダウンロードは写真アプリに入らない。画像だけを共有メニューに渡すと「画像を保存」が出る。
+  if (!navigator.canShare?.({ files: [file] })) return '下の画像を長押しして、「写真に保存」を選んでください。';
+  try {
+    await navigator.share({ files: [file] });
+  } catch (error) {
+    if (error?.name !== 'AbortError') throw error;
+  }
+  return '';
+}
+
 export async function shareGeneratedSkillFiles(files, skillLines, showDialog) {
   const text = buildSkillShareText(skillLines);
 
