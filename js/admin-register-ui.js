@@ -98,7 +98,7 @@ if (typeof document !== 'undefined') document.addEventListener('error', event =>
   }));
 }, true);
 
-function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
+function recordCard(record, readOnly = false) {
   const title = escapeHtml(record.title);
   const compareAttributes = record.song_id
     ? ` data-compare-song="${escapeHtml(record.song_id)}" data-compare-title="${title}" data-compare-part="${escapeHtml(record.part)}"`
@@ -125,7 +125,6 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
   const part = escapeHtml(record.part);
   return `<article class="ar-record" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}${editAttribute}>
     ${getClearLineMarkup(record.fc)}
-    <div class="ar-no">${String(index + 1).padStart(3,'0')}</div>
     <div class="ar-art">${artwork}</div>
     <div class="ar-chart" data-part="${part}"><span>${part}</span><strong>${formatLevel(record.level)}</strong></div>
     <div class="ar-title">${record.is_hot ? '<span class="ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span>${pendingBadge}</div>
@@ -141,8 +140,7 @@ export function getAdminJacketUrls(title) {
   return jacketByTitle.get(normalizeJacketTitle(title)) || [];
 }
 
-export function renderAdminRegisteredRecords(rows, mode = 'RECORDS', readOnly = false) {
+export function renderAdminRegisteredRecords(rows, readOnly = false) {
   if (!rows.length) return '';
-  const header = `<div class="ar-table-head" aria-hidden="true"><span>No.</span><span>難易度</span><span>曲名</span><span>オプション</span><span>達成率</span><span>スキル</span></div>`;
-  return `<div class="ar-register-view${readOnly ? ' ar-readonly' : ''}">${header}<div class="ar-record-grid">${rows.map((row,index) => recordCard(row,index,mode,readOnly)).join('')}</div></div>`;
+  return `<div class="ar-register-view${readOnly ? ' ar-readonly' : ''}"><div class="ar-record-grid">${rows.map(row => recordCard(row,readOnly)).join('')}</div></div>`;
 }

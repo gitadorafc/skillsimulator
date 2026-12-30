@@ -235,8 +235,13 @@ body :is(#appScreen > .p-header, #appScreen > .p-container, .p-tabs, .search-bar
 
 body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record-grid {
   display: grid;
+  grid-template-columns: var(--list-columns,minmax(0,1fr));
+  gap: 5px 10px;
+}
+
+/* 横並びオンは、HOTとOTHERで左右に分かれているので1列のまま。 */
+body.admin-new-ui.skill-target-columns :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record-grid {
   grid-template-columns: minmax(0,1fr);
-  gap: 5px;
 }
 
 /* Existing admin-only filter interaction; keep this separate from responsive layout. */

@@ -248,19 +248,3 @@ body.light-mode :is(.skill-history-choices button:not(.active), .skill-history-a
   background: #fff;
   color: #1e293b;
 }
-
-@media (min-width: 1100px) {
-  .skill-history-choices,
-  .skill-history-compare,
-  .skill-history-actions {
-    max-width: 520px;
-  }
-
-  /* PCでは右側の作業領域全体がスクロールする。中の枠で止めない。 */
-  body.admin-new-ui :is(#howToMask .howto-body, #songCatalogMask .song-catalog-body, #skillRankingMask .skill-ranking-body, #officialSkillRankingMask .official-ranking-body, #skillHistoryMask .skill-history-body) {
-    flex: 0 0 auto;
-    overflow: visible;
-    overscroll-behavior: auto;
-    scrollbar-gutter: auto;
-  }
-}

@@ -368,9 +368,3 @@ body.light-mode .song-players-song :is(img, i) {
 }
 
 /* PCでは右側の作業領域全体がスクロールする。 */
-@media (min-width: 1100px) {
-  body.admin-new-ui #songPlayersMask .song-players-body {
-    flex: 0 0 auto;
-    overflow: visible;
-  }
-}

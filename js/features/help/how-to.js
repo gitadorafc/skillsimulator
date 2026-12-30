@@ -1,5 +1,5 @@
 // 使い方画面。
-import { $, isAppUi, isDesktopWidth } from '../../utils/dom.js';
+import { $ } from '../../utils/dom.js';
 import { closeMenu, openMenu } from '../../core/menu.js';
 import { songCatalogState } from '../songs/song-catalog.js';
 
@@ -32,10 +32,7 @@ function openHowTo(sectionId = null) {
     section.classList.toggle('howto-active', contextualHowTo && section.id === sectionId);
   });
   mask.style.display = 'flex';
-  // The desktop admin workspace scrolls on the mask; compact dialogs
-  // retain their own scrollable help body.
   mask.querySelector('.howto-body').scrollTop = 0;
-  mask.scrollTop = 0;
 }
 
 function closeHowTo(returnToMenu = false) {
@@ -65,10 +62,7 @@ export function bindHowToEvents() {
     event.preventDefault();
     const section = document.getElementById(link.getAttribute('href').slice(1));
     if (!section) return;
-    const mask = $('howToMask');
-    const body = mask.querySelector('.howto-body');
-    const scroller = isAppUi()
-      && isDesktopWidth() ? mask : body;
+    const scroller = $('howToMask').querySelector('.howto-body');
     scroller.scrollTo({
       top: scroller.scrollTop + section.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8,
       behavior: 'smooth'

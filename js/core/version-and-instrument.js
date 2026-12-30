@@ -5,7 +5,6 @@ import { appState } from './state.js';
 import { activeTabName, render } from './tabs.js';
 import { getGameVersions } from '../versions.js';
 import { adminTab } from '../features/admin/admin-screen.js';
-import { syncAdminDesktopVersion } from '../features/admin/desktop-workspace.js';
 import { loadAdminSongs } from '../features/admin/song-master.js';
 import { loadScores } from '../features/records/record-list.js';
 import { closeModal } from '../features/records/score-form.js';
@@ -36,7 +35,6 @@ export async function loadGameVersionOptions() {
     .join('');
   $('versionSelect').value = activeVersionId;
   updateActiveVersionLabel();
-  syncAdminDesktopVersion();
 }
 
 function updateActiveVersionLabel() {
@@ -55,7 +53,6 @@ export async function switchGameVersion(versionId) {
   activeVersionId = next.id;
   localStorage.setItem('gitadora_version_id', activeVersionId);
   updateActiveVersionLabel();
-  syncAdminDesktopVersion();
 
   appState.selectedSong = null;
   appState.editingScoreId = null;

@@ -1,5 +1,5 @@
 /* 曲カード（スキル対象・登録・ユーザー詳細で共通）。HTMLはjs/admin-register-ui.jsのrecordCard。
-   並べ方は3通り。横並びオフ、横並びオン（body.skill-target-columns）、横並びオフのPC幅の表。 */
+   並べ方は、横並びオフと横並びオン（body.skill-target-columns）の2通り。PC幅の横並びオフは、同じカードを複数列に並べる。 */
 .ar-record {
   position: relative;
   display: grid;
@@ -20,11 +20,6 @@ body.light-mode .ar-record {
   border-color: #d5dbe4;
   background: #fff;
   color: #17243a;
-}
-
-.ar-no,
-.ar-table-head {
-  display: none;
 }
 
 .ar-art {
@@ -308,62 +303,5 @@ body.skill-target-columns .ar-skill {
 
   body.skill-target-columns .ar-skill {
     font-size: 16px;
-  }
-}
-
-/* 横並びオフのPC幅は、1曲1行の表にする。 */
-@media (width >= 1100px) {
-  body:not(.skill-target-columns) :is(.ar-record, .ar-table-head) {
-    grid-template: "no art chart title option rate skill" auto / 40px 46px 48px minmax(0,1fr) 96px 80px 94px;
-    padding: 3px 14px 3px 9px;
-  }
-
-  body:not(.skill-target-columns) .ar-no {
-    display: block;
-    color: #84b5d0;
-    font-size: 12px;
-  }
-
-  body.light-mode:not(.skill-target-columns) .ar-no {
-    color: #536780;
-  }
-
-  body:not(.skill-target-columns) .ar-option {
-    justify-self: center;
-    padding: 0;
-  }
-
-  body:not(.skill-target-columns) #viewAllManage .ar-table-head {
-    display: grid;
-    margin-bottom: 5px;
-    padding-block: 7px;
-    border: 1px solid #1b678a;
-    border-radius: 7px;
-    background: #09324f;
-    color: #9be9fc;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  body.light-mode:not(.skill-target-columns) #viewAllManage .ar-table-head {
-    border-color: #83bdd6;
-    background: #e8f3fa;
-    color: #184c68;
-  }
-
-  .ar-table-head span:nth-child(2) {
-    grid-column: art / chart;
-  }
-
-  .ar-table-head span:nth-child(3) {
-    padding-left: 9px;
-  }
-
-  .ar-table-head :is(span:nth-child(5), span:nth-child(6)) {
-    text-align: right;
-  }
-
-  .ar-table-head span:nth-child(4) {
-    text-align: center;
   }
 }

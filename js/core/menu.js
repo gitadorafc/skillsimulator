@@ -13,8 +13,7 @@ export function showMenuSaveStatus(elementId, message) {
 }
 
 export function openMenu() {
-  // On desktop admin, the permanent sidebar is the menu. Never reopen the legacy menu modal
-  // when a child dialog's Back button requests return-to-menu. Preserve its expanded group.
+  // PC幅では、メニューは左に出したまま（css/common/menu.css）。
   if (isAppUi() && isDesktopWidth()) return;
   $('menuOfuseSupport')?.classList.remove('hidden');
   $('menuMask').style.display = 'flex';
@@ -25,6 +24,7 @@ export function closeMenu() { $('menuMask').style.display = 'none'; }
 
 export function bindMenuEvents() {
   $('btnRefreshApp').addEventListener('click', () => window.location.reload());
+  $('btnMenu').addEventListener('click', openMenu);
   $('btnCloseMenu').addEventListener('click', closeMenu);
   $('menuMask').addEventListener('click', e => { if (e.target === $('menuMask')) closeMenu(); });
 }

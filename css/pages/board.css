@@ -251,9 +251,9 @@ body.light-mode .admin-board-editor-sheet label {
 }
 
 .admin-board-thread-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: var(--list-columns,minmax(0,1fr));
+  gap: 8px 10px;
 }
 
 .admin-board-thread-card {

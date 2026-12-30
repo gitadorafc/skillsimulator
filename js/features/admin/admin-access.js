@@ -10,7 +10,6 @@ import { loadAdminRegisteredJackets } from '../../admin-register-ui.js';
 import { isAdmin } from '../../admin.js';
 import { supabase } from '../../supabase.js';
 import { rememberAdminAccountSession } from '../account/account-switch.js';
-import { ensureDesktopMenuTree } from './desktop-workspace.js';
 import { fetchAdminUserListCached } from './users.js';
 import { renderManage } from '../records/record-list.js';
 import { loadTagData } from '../records/tags.js';
@@ -91,9 +90,6 @@ export async function checkAdminAccess({ adminCheck = isAdmin(), tagData } = {})
   }
   $('btnMenuOfficialSkillRanking')?.classList.remove('hidden');
   $('officialRankingAdminControls')?.classList.toggle('hidden', !appState.adminEnabled);
-  // Build the PC menu only after all source entries have their final visibility.
-  // Otherwise the initially-hidden official ranking entry is omitted from the cloned tree.
-  requestAnimationFrame(ensureDesktopMenuTree);
 
   try {
     await loadTagData(tagData);

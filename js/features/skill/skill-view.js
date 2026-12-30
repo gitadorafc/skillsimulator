@@ -107,8 +107,8 @@ export function renderSkill() {
 
   // Own and viewed skill pages use the same HTML wrapper and section headings.
   $('viewSkill').innerHTML = renderUserDetailSkillSections({
-    hotCards: renderAdminRegisteredRecords(target.hotRows, 'SKILL'),
-    otherCards: renderAdminRegisteredRecords(target.otherRows, 'SKILL'),
+    hotCards: renderAdminRegisteredRecords(target.hotRows),
+    otherCards: renderAdminRegisteredRecords(target.otherRows),
     hotCount: target.hotRows.length,
     otherCount: target.otherRows.length,
     currentTab: $('viewSkill').dataset.songTab,

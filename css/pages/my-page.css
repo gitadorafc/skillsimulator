@@ -257,13 +257,3 @@ body.admin-new-ui #mypageModal .mypage-name-row > .btn-name-change {
 body.light-mode .mypage-account-actions {
   border-top-color: #cbd5e1;
 }
-
-@media (min-width: 1100px) {
-  .mypage-account-actions {
-    max-width: 420px;
-  }
-
-  .mypage-delete {
-    text-align: left;
-  }
-}

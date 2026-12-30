@@ -833,15 +833,13 @@ body.admin-new-ui #searchArea #btnHeaderAdd {
   -webkit-text-fill-color: white;
 }
 
-@media (width < 1100px) {
-  body.admin-new-ui #rateCompareMask > .rate-compare-dialog,
-  body.admin-new-ui #domModal > .mdl-sheet {
-    width: 100% !important;
-    max-width: 520px !important;
-    margin: 0 auto !important;
-    border-radius: 14px !important;
-    max-height: calc(100dvh - 32px) !important;
-  }
+body.admin-new-ui #rateCompareMask > .rate-compare-dialog,
+body.admin-new-ui #domModal > .mdl-sheet {
+  width: 100% !important;
+  max-width: 520px !important;
+  margin: 0 auto !important;
+  border-radius: 14px !important;
+  max-height: calc(100dvh - 32px) !important;
 }
 
 @media (max-width: 600px) {
@@ -849,14 +847,6 @@ body.admin-new-ui #searchArea #btnHeaderAdd {
   body.admin-new-ui #domModal > .mdl-sheet {
     max-width: 460px !important;
     max-height: calc(100dvh - 24px) !important;
-  }
-}
-
-@media (min-width: 1100px) {
-  body.admin-new-ui #rateCompareMask > .rate-compare-dialog,
-  body.admin-new-ui #domModal > .mdl-sheet {
-    width: 100% !important;
-    max-width: 520px !important;
   }
 }
 
