@@ -14,7 +14,7 @@ const WORKSPACE_IDS = [
   'mypageModal','featureSettingsMask','tagSettingsMask',
   'skillSyncMask','skillHistoryMask',
   'skillRankingMask','officialSkillRankingMask','rivalManageMask',
-  'songPlayersMask','songCatalogMask','howToMask','feedbackMask','supportMask',
+  'songPlayersMask','songCatalogMask','howToMask','feedbackMask','supportMask','policyMask',
   'accountSwitchMask'
 ];
 // 閉じるときに片付けがいる画面は、その画面の閉じる処理を使う。

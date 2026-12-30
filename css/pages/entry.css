@@ -103,6 +103,26 @@
   overflow-wrap: anywhere;
 }
 
+.auth-policy-notice {
+  margin-top: 14px;
+  color: var(--entry-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.policy-link {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--entry-link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .auth-switch {
   margin-top: 12px;
   text-align: center;

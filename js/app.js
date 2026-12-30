@@ -31,6 +31,7 @@ import { bindBoardModerationEvents } from './features/board/board-moderation.js'
 import { bindBoardThreadEvents } from './features/board/board-thread.js';
 import { bindFeedbackEvents } from './features/help/feedback.js';
 import { bindHowToEvents } from './features/help/how-to.js';
+import { bindPolicyEvents } from './features/help/policy.js';
 import { bindTutorialEvents } from './features/help/tutorial.js';
 import { bindOfficialRankingEvents } from './features/ranking/official-ranking.js';
 import { bindSkillTargetRankingEvents } from './features/ranking/skill-target-ranking.js';
@@ -55,6 +56,7 @@ import { bindUserListEvents } from './features/users/user-list.js';
 bindOfficialSyncEvents();
 bindSessionEvents();
 bindHowToEvents();
+bindPolicyEvents();
 bindAdminJacketsEvents();
 bindRegistrationNoticeEvents();
 bindAuthScreenEvents();

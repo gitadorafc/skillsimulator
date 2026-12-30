@@ -1,6 +1,6 @@
 // スマホの「戻る」（スワイプ・戻るボタン）で、開いている画面だけを1つ閉じる。
 // 画面の深さと同じ数だけ履歴を積み、戻る操作で減った分だけ各画面の「戻る」ボタンを押す。
-import { $, isDesktopWidth } from '../utils/dom.js';
+import { $, isAppUi, isDesktopWidth } from '../utils/dom.js';
 import { isOverlayVisible } from './scroll.js';
 import { appState } from './state.js';
 
@@ -40,6 +40,8 @@ const SCREENS = [
   ['songCatalogMask', 'btnCloseSongCatalog', fromMenu],
   ['feedbackMask', 'btnCloseFeedback', fromMenu],
   ['supportMask', 'btnCloseSupport', fromMenu],
+  // ログイン前の画面からも開く。そのときはメニューを通らない。
+  ['policyMask', 'btnClosePolicy', () => isAppUi() ? fromMenu() : 1],
   ['menuMask', 'btnCloseMenu', 1]
 ];
 

@@ -211,3 +211,42 @@ body.light-mode .howto-body section {
 body.light-mode .howto-body section :is(p, li) {
   color: #334155;
 }
+
+/* プライバシーポリシー・利用規約。本文の見た目は使い方と同じ。 */
+.howto-body section a {
+  color: #93c5fd;
+  text-decoration: underline;
+}
+
+body.light-mode .howto-body section a {
+  color: #1d4ed8;
+}
+
+#policyMask {
+  z-index: 3300;
+}
+
+#policyMask .howto-body > section:first-child {
+  padding-top: 4px;
+}
+
+#policyMask .howto-body > section:last-child {
+  border-bottom: 0;
+}
+
+/* ログイン前に開いたとき。ログイン後の枠と見出しは css/common/menu.css が決める。 */
+body:not(.admin-new-ui) #policyMask {
+  align-items: stretch;
+  padding: 12px;
+}
+
+body:not(.admin-new-ui) #btnClosePolicy {
+  min-width: 60px;
+  height: 40px;
+  border: 1px solid #64748b;
+  border-radius: 7px;
+  background: #111827;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 700;
+}
