@@ -197,7 +197,7 @@ body.light-mode .app-loading-stats {
 
 .app-loading-cards > div > i {
   height: 46px;
-  background: linear-gradient(90deg,#34607f 51%,#7634cf 51%);
+  background: linear-gradient(90deg,#34607f 51%,#c51edd 51%);
 }
 
 .app-loading-cards span i {

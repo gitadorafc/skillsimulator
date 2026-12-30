@@ -122,12 +122,12 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
     : originalOption;
   // カードを押すと曲の詳細が開き、そこから編集へ進む。曲データの申請中は詳細がないため、編集を直接開く。
   const editAttribute = !readOnly && !record.song_id ? ` data-edit="${escapeHtml(record.score_id)}"` : '';
-  const part = String(record.part || '');
+  const part = escapeHtml(record.part);
   return `<article class="ar-record" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}${editAttribute}>
     ${getClearLineMarkup(record.fc)}
     <div class="ar-no">${String(index + 1).padStart(3,'0')}</div>
     <div class="ar-art">${artwork}</div>
-    <div class="ar-chart ar-chart-${escapeHtml(part.slice(0, 3).toLowerCase())}"><span>${escapeHtml(part)}</span><strong>${formatLevel(record.level)}</strong></div>
+    <div class="ar-chart" data-part="${part}"><span>${part}</span><strong>${formatLevel(record.level)}</strong></div>
     <div class="ar-title">${record.is_hot ? '<span class="ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span>${pendingBadge}</div>
     <div class="ar-rate"><strong>${formatRate(record.achievement_rate)}</strong><small>%</small></div>
     <div class="ar-option">${option}</div>
