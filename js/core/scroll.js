@@ -13,6 +13,7 @@ const GLOBAL_SCROLL_LOCK_OVERLAYS = [
   '#feedbackMask',
   '#supportMask',
   '#howToMask',
+  '#policyMask',
   '#rivalManageMask',
   '#mypageModal',
   '#skillSyncMask',

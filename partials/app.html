@@ -65,7 +65,7 @@
     </div>
     <p class="intro-free">無料で使えます。メールアドレスの登録はいりません。</p>
   </div>
-  <div class="intro-note">画面は見本です。曲名・レベル・ジャケットは実際の曲データ、成績とプレイヤー名は例です。<br>GITADORA公式サービスではありません。</div>
+  <div class="intro-note">画面は見本です。曲名・レベル・ジャケットは実際の曲データ、成績とプレイヤー名は例です。<br>GITADORA公式サービスではありません。<br><button type="button" class="policy-link" data-open-policy="policyTerms">利用規約</button>　<button type="button" class="policy-link" data-open-policy="policyPrivacy">プライバシーポリシー</button></div>
 </div>
 
 <div id="authScreen" class="auth-screen hidden">
@@ -87,7 +87,7 @@
       </div>
       <div id="authRegisterNotice" class="auth-register-notice hidden">
         <strong>パスワードについての重要なお知らせ</strong>
-        このサイトではメールアドレスなどの個人情報を取得していないため、通常のパスワード再発行はできません。<br>
+        このサイトではメールアドレスを登録しないため、通常のパスワード再発行はできません。<br>
         パスワードは忘れないように保管してください。原則、パスワードを忘れた場合は再登録が必要です。<br>
         どうしてもパスワードの再発行が必要な場合は、管理者の <a href="https://x.com/fizz_rky" target="_blank" rel="noopener noreferrer">X（旧Twitter）</a> へ直接ご連絡ください。
       </div>
@@ -97,6 +97,7 @@
           <div id="authCaptchaStatus" class="auth-captcha-status" aria-live="polite"></div>
         </div>
       </div>
+      <p id="authPolicyNotice" class="auth-policy-notice hidden">登録すると、<button type="button" class="policy-link" data-open-policy="policyTerms">利用規約</button>と<button type="button" class="policy-link" data-open-policy="policyPrivacy">プライバシーポリシー</button>に同意したことになります。</p>
       <button id="authSubmit" type="submit">ログイン</button>
     </form>
     <div id="authSwitch" class="auth-switch" data-mode="register">新規登録はこちら</div>

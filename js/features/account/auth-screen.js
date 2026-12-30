@@ -34,6 +34,7 @@ export async function showAuth(mode = 'login') {
   $('authPasswordConfirm').value = '';
   $('authUsernamePrivacyNotice').classList.toggle('hidden', isLogin);
   $('authRegisterNotice').classList.toggle('hidden', isLogin);
+  $('authPolicyNotice').classList.toggle('hidden', isLogin);
 
   // 認証画面を開くたびにTurnstileを1回だけ準備する。
   // prepareAuthCaptcha() 側が、既に描画済みなら reset を1回だけ実行する。

@@ -6,6 +6,7 @@ const PARTIAL_URLS = [
   '../partials/app.html',
   '../partials/menu.html',
   '../partials/dialogs.html',
+  '../partials/policy.html',
   '../partials/admin.html',
   '../partials/board.html',
   '../partials/tutorial.html'

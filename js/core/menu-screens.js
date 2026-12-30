@@ -17,6 +17,7 @@ const ADMIN_UNIFIED_MENU_SCREENS = [
   ['howToMask', 'app-menu-head', 'btnCloseHowTo'],
   ['feedbackMask', 'app-menu-head', 'btnCloseFeedback'],
   ['supportMask', 'app-menu-head', 'btnCloseSupport'],
+  ['policyMask', 'app-menu-head', 'btnClosePolicy'],
   ['accountSwitchMask', 'app-menu-head', 'btnCloseAccountSwitch']
 ];
 
