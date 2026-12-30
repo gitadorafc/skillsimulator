@@ -696,7 +696,9 @@ body.light-mode #viewUsers .user-list-row {
 
   body #viewUsers .user-list-skill {
     height: 20px !important;
+    align-items: baseline !important;
     justify-content: flex-start !important;
+    padding-top: 3px;
   }
 
   body #viewUsers .user-list-skill::before {
@@ -709,6 +711,8 @@ body.light-mode #viewUsers .user-list-row {
     color: #94a3b8;
     font-size: 12px;
     font-weight: 600;
+    /* 漢字と英字で書体が違っても、行の中の高さを同じにする。 */
+    line-height: 1;
   }
 
   body.light-mode #viewUsers .user-list-skill::before {
@@ -717,23 +721,40 @@ body.light-mode #viewUsers .user-list-row {
   }
 
   body #viewUsers .user-list-skill-value {
+    align-self: baseline !important;
     font-size: 12.5px !important;
     font-weight: 600 !important;
   }
 
-  :is([data-main="dm"], [data-main="total"]) .user-list-gf,
+  /* 名前順は番号も大きい数字も無く、2段目にGF・DM・合計を並べる。 */
+  body #viewUsers [data-main="name"] .user-list-row {
+    grid-template: "name name name star" 25px "sub1 sub2 sub3 star" 20px / 90px 90px minmax(0,1fr) 38px !important;
+    padding-left: 10px !important;
+  }
+
+  [data-main="name"] .user-list-position {
+    display: none;
+  }
+
+  [data-main="name"] .user-list-total {
+    grid-area: sub3 !important;
+  }
+
+  :is([data-main="dm"], [data-main="total"], [data-main="name"]) .user-list-gf,
   [data-main="gf"] .user-list-dm {
     grid-area: sub1 !important;
   }
 
   :is([data-main="gf"], [data-main="dm"]) .user-list-total,
-  [data-main="total"] .user-list-dm {
+  :is([data-main="total"], [data-main="name"]) .user-list-dm {
     grid-area: sub2 !important;
   }
 
   body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total) {
     grid-area: main !important;
+    align-items: center !important;
     height: auto !important;
+    padding-top: 0;
   }
 
   body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total)::before {
@@ -741,7 +762,7 @@ body.light-mode #viewUsers .user-list-row {
   }
 
   body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total) .user-list-skill-value {
-    font-size: 20px !important;
+    font-size: 16px !important;
     font-weight: 700 !important;
   }
 
