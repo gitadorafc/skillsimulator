@@ -1,5 +1,5 @@
 import { formatLevel, formatRate, formatSkill } from './scores.js';
-import { getSongSkillRank, getOptionBadgeMarkup } from './card-renderer.js';
+import { getClearLineMarkup, getOptionBadgeMarkup, getSongSkillRank } from './card-renderer.js';
 import { escapeHtml } from './utils/dom.js';
 import { fetchJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
 const jacketByTitle = new Map();
@@ -98,49 +98,6 @@ if (typeof document !== 'undefined') document.addEventListener('error', event =>
   }));
 }, true);
 
-let bearMedalId = 0;
-export function bearMedal(type) {
-  const cls = type === 'EXC' ? 'ar-exc' : 'ar-fc';
-  bearMedalId += 1;
-  const gradientId = `ar-bear-grad-${cls}-${bearMedalId}`;
-  const shineId = `ar-bear-shine-${cls}-${bearMedalId}`;
-  const ringId = `ar-bear-ring-${cls}-${bearMedalId}`;
-  const palette = type === 'EXC'
-    ? { outer:'#7a4300', ring:'#ffe18c', dark:'#a45d08', mid:'#f1b536', light:'#fff6c5', shine:'#fffbe6' }
-    : { outer:'#4f607e', ring:'#eef5ff', dark:'#7a8ca9', mid:'#b9c8de', light:'#ffffff', shine:'#ffffff' };
-  return `<svg class="ar-bear-medal ${cls}" viewBox="0 0 64 64" role="img" aria-label="${type}" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="${gradientId}" cx="30%" cy="25%" r="80%">
-        <stop offset="0" stop-color="${palette.light}"/>
-        <stop offset=".36" stop-color="${palette.mid}"/>
-        <stop offset=".72" stop-color="${palette.dark}"/>
-        <stop offset="1" stop-color="${palette.outer}"/>
-      </radialGradient>
-      <radialGradient id="${shineId}" cx="24%" cy="18%" r="50%">
-        <stop offset="0" stop-color="${palette.shine}" stop-opacity=".95"/>
-        <stop offset=".65" stop-color="${palette.shine}" stop-opacity=".2"/>
-        <stop offset="1" stop-color="${palette.shine}" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="${ringId}" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="${palette.ring}"/>
-        <stop offset=".5" stop-color="${palette.light}"/>
-        <stop offset="1" stop-color="${palette.dark}"/>
-      </linearGradient>
-    </defs>
-    <circle cx="18" cy="14" r="10" fill="url(#${gradientId})" stroke="url(#${ringId})" stroke-width="2.2"/>
-    <circle cx="46" cy="14" r="10" fill="url(#${gradientId})" stroke="url(#${ringId})" stroke-width="2.2"/>
-    <circle cx="32" cy="34" r="23" fill="url(#${gradientId})" stroke="url(#${ringId})" stroke-width="2.8"/>
-    <circle cx="32" cy="34" r="17" fill="none" stroke="${palette.ring}" stroke-opacity=".9" stroke-width="2.4"/>
-    <ellipse cx="32" cy="34" rx="19" ry="16" fill="url(#${shineId})"/>
-    <ellipse cx="26" cy="24" rx="11" ry="5" fill="${palette.shine}" opacity=".27" transform="rotate(-27 26 24)"/>
-  </svg>`;
-}
-// フルコンボの印。FCは銀、EXCは金の線をカードの両端に引く（css/pages/song-card.css）。
-function clearLine(record) {
-  const type = String(record.fc || '').toUpperCase();
-  if (type !== 'FC' && type !== 'EXC') return '';
-  return `<span class="ar-clear ar-clear-${type.toLowerCase()}" role="img" aria-label="${type}"></span>`;
-}
 function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
   const title = escapeHtml(record.title);
   const compareAttributes = record.song_id
@@ -167,7 +124,7 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
   const editAttribute = !readOnly && !record.song_id ? ` data-edit="${escapeHtml(record.score_id)}"` : '';
   const part = String(record.part || '');
   return `<article class="ar-record" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}${editAttribute}>
-    ${clearLine(record)}
+    ${getClearLineMarkup(record.fc)}
     <div class="ar-no">${String(index + 1).padStart(3,'0')}</div>
     <div class="ar-art">${artwork}</div>
     <div class="ar-chart ar-chart-${escapeHtml(part.slice(0, 3).toLowerCase())}"><span>${escapeHtml(part)}</span><strong>${formatLevel(record.level)}</strong></div>
