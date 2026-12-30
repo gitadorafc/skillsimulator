@@ -1,3 +1,4 @@
+import { getClearRank, loadClearRankImages } from './clear-rank.js';
 import { getSkillCanvasPaint } from './skill-colors.js';
 import { formatSkillHistoryDate } from './skill-history.js';
 import { normalizeSongTitle } from './song-title.js';
@@ -97,6 +98,8 @@ export async function renderAdminJacketSkillShareFile({
     }
   }));
 
+  const clearRankImages = await loadClearRankImages();
+
   // 背景・文字・カードの色と形は、サイトのダークモードにそろえる（css/pages/song-card.css、css/common/layout.css）。
   const FONT = getComputedStyle(document.body).fontFamily || 'sans-serif';
   const setFont = (size, weight = 700) => { c.font = `${weight} ${size}px ${FONT}`; };
@@ -150,8 +153,19 @@ export async function renderAdminJacketSkillShareFile({
     const { fill, glow } = getSkillCanvasPaint(c, totalValue, y, size);
     drawNumber(value.toFixed(2), x, y, size, fill, { align, glow });
   };
-  // xは%の右端。
-  const drawRate = (row, x, y, size, color) => {
+  // xは%の右端。クリアランクは、サイトの曲カードと同じく達成率の左に、数字と同じ高さで出す。
+  const drawRate = (row, x, y, size, color, { showRank = false } = {}) => {
+    const image = showRank && clearRankImages.get(getClearRank(row.achievement_rate));
+    if (image) {
+      const rateLeft = x - numberWidth('100.00', size) - size * .72 - 2;
+      const digits = c.measureText('0');
+      // 画像の中の文字は縦26のうち18で、下の余白が4（css/pages/song-card.cssの.clear-rankと同じ）。
+      const digitH = digits.actualBoundingBoxAscent + digits.actualBoundingBoxDescent;
+      const h = digitH * 26 / 18;
+      const w = h * image.naturalWidth / image.naturalHeight;
+      const slotCenter = rateLeft - size * .9;
+      c.drawImage(image, slotCenter - w / 2, y + size * .36 + digits.actualBoundingBoxDescent + digitH * 4 / 18 - h, w, h);
+    }
     setFont(size * .72, 600);
     const numberRight = x - c.measureText('%').width - 2;
     drawNumber(Number(row.achievement_rate || 0).toFixed(2), numberRight, y, size, color, { align: 'right' });
@@ -400,7 +414,7 @@ export async function renderAdminJacketSkillShareFile({
       const lineY = top + 46;
       drawFitted(row.title, contentX, top + 20, skillRight - contentX, 20, titleColor);
       drawOption(row, contentX, lineY, 54, 23);
-      drawRate(row, skillRight - numberWidth('200.00', skillSize) - 16, lineY, 19, textColor);
+      drawRate(row, skillRight - numberWidth('200.00', skillSize) - 16, lineY, 19, textColor, { showRank: true });
       drawSkill(skill, skill * 50, skillRight, lineY, skillSize);
     });
   };
@@ -440,6 +454,7 @@ export async function renderAdminJacketSkillShareFile({
           drawText(clearType, optionX + (hasOption ? 56 : 0), y, 17,
             gradientPaint(clearMetals[clearType], 0, y - 9, 0, y + 9));
         }
+        // FC・EXCの文字と重なるため、比較画像にはクリアランクを出さない。
         drawRate(entry, rateRight, y, size, color);
         const skill = Number(entry.skill || 0);
         drawSkill(skill, skill * 50, cardRight, y, skillSize);
