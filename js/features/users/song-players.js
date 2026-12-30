@@ -139,8 +139,8 @@ function renderPlayerRow(row, index) {
         <strong>${escapeHtml(row.username)}${row.is_self ? '（自分）' : ''}</strong>
         <span class="song-players-meta">
           <span class="p-badge ${getPartColorClass(row.part)}">${escapeHtml(row.part)}</span>
-          <b>${Number(row.achievement_rate).toFixed(2)}%</b>
           <span>${getOptionBadgeMarkup(row.play_option)}</span>
+          <b>${Number(row.achievement_rate).toFixed(2)}%</b>
         </span>
       </span>
       <span class="song-players-values">

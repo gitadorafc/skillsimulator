@@ -261,9 +261,9 @@
 
 .song-players-meta {
   display: grid;
-  /* パート・達成率・オプション。空欄があっても各行の位置をそろえる。
+  /* パート・オプション・達成率。空欄があっても各行の位置をそろえる。
      達成率の幅は、Safariの広い書体の「100.00%」が収まる大きさにする。 */
-  grid-template-columns: 48px 64px 42px;
+  grid-template-columns: 48px 42px 64px;
   align-items: center;
   gap: 6px;
   margin-top: 4px;
