@@ -1,4 +1,4 @@
-const $ = id => document.getElementById(id);
+import { $ } from './utils/dom.js';
 
 function nextFrame() {
   return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -229,7 +229,6 @@ export function createTutorialController({
     } catch (error) {
       onError('チュートリアル完了状態を保存できませんでした:', error);
     }
-    if (skipped) return;
   }
 
   async function start({ force = false } = {}) {

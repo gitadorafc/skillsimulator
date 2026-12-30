@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=17_0';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 const USERNAME_DOMAIN = 'users.gd-pocket-board.local';
 
@@ -60,18 +60,18 @@ async function persistAuthSession(payload) {
   };
 }
 
-export function normalizeUsername(username) {
+function normalizeUsername(username) {
   return String(username ?? '').trim();
 }
 
 // 新規登録・ユーザー名変更に共通のユーザー名ポリシー。
 // ログイン時は従来のvalidateUsernameを使用し、既存アカウントの互換性を維持する。
-export function isEmailLikeUsername(username) {
+function isEmailLikeUsername(username) {
   const normalized = normalizeUsername(username).normalize('NFKC').replace(/。/g, '.');
   return /^[^\s@]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(normalized);
 }
 
-export function validateUsername(username) {
+function validateUsername(username) {
   const clean = normalizeUsername(username);
   const length = Array.from(clean).length;
   if (length < 1 || length > 32) return false;
@@ -191,66 +191,48 @@ export async function register(username, password, captchaToken) {
   return await persistAuthSession(payload);
 }
 
-export async function login(username, password, getCaptchaToken, resetCaptcha) {
-  const clean = normalizeUsername(username);
-  if (!validateUsername(clean)) {
+const isCaptchaError = error =>
+  `${error?.message || ''} ${error?.code || ''}`.toLowerCase().includes('captcha');
+
+// ユーザー名とパスワードで認証し、セッション情報を返す。
+// 過去の登録方式で作られたアカウントも、同じ手順の中で順に試す。
+async function signInWithUsername(username, password, getCaptchaToken, resetCaptcha) {
+  if (!validateUsername(username)) {
     throw new Error('アカウント名を入力してください。');
   }
 
-  const isCaptchaError = error => {
-    const text = `${error?.message || ''} ${error?.code || ''}`.toLowerCase();
-    return text.includes('captcha');
-  };
+  const emails = [
+    // v15.3以降: 大文字小文字を区別したアカウント
+    await hashedUsernameToEmail(username),
+    // v13〜v15.2で作成した「大文字小文字を区別しないhash」アカウントとの互換性
+    await hashedUsernameToEmail(username.toLowerCase())
+  ];
+  // v9以前に作った半角英数字ユーザーとの互換性
+  if (/^[A-Za-z0-9_]{3,32}$/.test(username)) emails.push(legacyUsernameToEmail(username));
 
-  const signIn = async email => {
+  let firstError = null;
+  for (const email of new Set(emails)) {
     const captchaToken = await getCaptchaToken();
-
     try {
-      const payload = await authRequest('token?grant_type=password', {
+      return await authRequest('token?grant_type=password', {
         email,
         password,
         gotrue_meta_security: captchaSecurity(captchaToken)
       });
-      const data = await persistAuthSession(payload);
-      return { data, error: null };
     } catch (error) {
       if (resetCaptcha) await resetCaptcha();
-      return { data: null, error };
+      if (isCaptchaError(error)) throw error;
+      firstError ??= error;
     }
-  };
-
-  // v15.3以降: 大文字小文字を区別したアカウント
-  const hashedEmail = await hashedUsernameToEmail(clean);
-  let result = await signIn(hashedEmail);
-  if (!result.error) return result.data;
-  if (isCaptchaError(result.error)) throw result.error;
-
-  const firstError = result.error;
-
-  // v13〜v15.2で作成した「大文字小文字を区別しないhash」アカウントとの互換性
-  const oldCaseInsensitive = normalizeUsername(clean).toLowerCase();
-  const bytes = new TextEncoder().encode(oldCaseInsensitive);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  const hex = Array.from(new Uint8Array(digest))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-  const oldHashedEmail = `u_${hex}@${USERNAME_DOMAIN}`;
-
-  if (oldHashedEmail !== hashedEmail) {
-    result = await signIn(oldHashedEmail);
-    if (!result.error) return result.data;
-    if (isCaptchaError(result.error)) throw result.error;
   }
-
-  // v9以前に作った半角英数字ユーザーとの互換性
-  if (/^[A-Za-z0-9_]{3,32}$/.test(clean)) {
-    const legacyEmail = legacyUsernameToEmail(clean);
-    result = await signIn(legacyEmail);
-    if (!result.error) return result.data;
-    if (isCaptchaError(result.error)) throw result.error;
-  }
-
   throw firstError;
+}
+
+export async function login(username, password, getCaptchaToken, resetCaptcha) {
+  const payload = await signInWithUsername(
+    normalizeUsername(username), password, getCaptchaToken, resetCaptcha
+  );
+  return persistAuthSession(payload);
 }
 
 // アカウント切り替え用。現在のSupabaseセッションは変更せずに認証し、
@@ -258,64 +240,14 @@ export async function login(username, password, getCaptchaToken, resetCaptcha) {
 // パスワードは保存しない。
 export async function loginForAccountSwitch(username, password, getCaptchaToken, resetCaptcha) {
   const clean = normalizeUsername(username);
-  if (!validateUsername(clean)) {
-    throw new Error('アカウント名を入力してください。');
-  }
-
-  const isCaptchaError = error => {
-    const text = `${error?.message || ''} ${error?.code || ''}`.toLowerCase();
-    return text.includes('captcha');
-  };
-
-  const signIn = async email => {
-    const captchaToken = await getCaptchaToken();
-    try {
-      const payload = await authRequest('token?grant_type=password', {
-        email,
-        password,
-        gotrue_meta_security: captchaSecurity(captchaToken)
-      });
-      return { payload, error: null };
-    } catch (error) {
-      if (resetCaptcha) await resetCaptcha();
-      return { payload: null, error };
-    }
-  };
-
-  const hashedEmail = await hashedUsernameToEmail(clean);
-  let result = await signIn(hashedEmail);
-  if (result.error && isCaptchaError(result.error)) throw result.error;
-  const firstError = result.error;
-
-  if (result.error) {
-    const oldCaseInsensitive = normalizeUsername(clean).toLowerCase();
-    const bytes = new TextEncoder().encode(oldCaseInsensitive);
-    const digest = await crypto.subtle.digest('SHA-256', bytes);
-    const hex = Array.from(new Uint8Array(digest))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-    const oldHashedEmail = `u_${hex}@${USERNAME_DOMAIN}`;
-
-    if (oldHashedEmail !== hashedEmail) {
-      result = await signIn(oldHashedEmail);
-      if (result.error && isCaptchaError(result.error)) throw result.error;
-    }
-  }
-
-  if (result.error && /^[A-Za-z0-9_]{3,32}$/.test(clean)) {
-    result = await signIn(legacyUsernameToEmail(clean));
-    if (result.error && isCaptchaError(result.error)) throw result.error;
-  }
-
-  if (result.error || !result.payload?.access_token || !result.payload?.refresh_token) {
-    throw firstError || result.error || new Error('ログインに失敗しました。');
-  }
+  const payload = await signInWithUsername(clean, password, getCaptchaToken, resetCaptcha);
+  if (!payload?.access_token || !payload?.refresh_token) throw new Error('ログインに失敗しました。');
 
   return {
     username: clean,
-    access_token: result.payload.access_token,
-    refresh_token: result.payload.refresh_token,
-    user: result.payload.user || null
+    access_token: payload.access_token,
+    refresh_token: payload.refresh_token,
+    user: payload.user || null
   };
 }
 

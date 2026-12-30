@@ -60,7 +60,6 @@
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   let totalSongs = 0;
   let totalRecords = 0;
-  let sentRecords = 0;
   let failedSongs = 0;
   let seq = 0;
   const processedTitles = new Set();
@@ -395,8 +394,7 @@
       const response = waitForAck(currentSeq);
       targetWindow.postMessage(payload, APP_ORIGIN);
       try {
-        const saveResult = await response;
-        sentRecords += records.length;
+        await response;
         return;
       } catch (error) {
         if (error?.message !== '応答待ちタイムアウト') throw error;

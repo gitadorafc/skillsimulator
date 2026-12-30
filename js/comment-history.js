@@ -1,20 +1,17 @@
-import { getMySongCommentHistory } from './score-comments.js?v=4_16_6';
-import { getFcBadgeMarkup, getOptionBadgeMarkup } from './card-renderer.js?v=4_16_6';
-
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[c]));
+import { getMySongCommentHistory } from './score-comments.js';
+import { getFcBadgeMarkup, getOptionBadgeMarkup } from './card-renderer.js';
+import { escapeHtml } from './utils/dom.js';
 
 function renderEmpty(message) {
-  return `<div class="song-history-empty">${esc(message)}</div>`;
+  return `<div class="song-history-empty">${escapeHtml(message)}</div>`;
 }
 
 function renderCommentRows(rows) {
   if (!rows.length) return renderEmpty('コメントはありません');
   return `<div class="song-history-list">${rows.map(row => `
     <div class="song-history-row comment-history-row">
-      <div class="song-history-version">${esc(row.version_name)}</div>
-      <div class="comment-history-text">${esc(String(row.private_comment || '').trim())}</div>
+      <div class="song-history-version">${escapeHtml(row.version_name)}</div>
+      <div class="comment-history-text">${escapeHtml(String(row.private_comment || '').trim())}</div>
     </div>`).join('')}</div>`;
 }
 
@@ -28,7 +25,7 @@ function renderRateRows(rows, currentRate) {
       : '';
     return `
       <div class="song-history-row rate-history-row">
-        <div class="song-history-version">${esc(row.version_name)}</div>
+        <div class="song-history-version">${escapeHtml(row.version_name)}</div>
         <div class="rate-history-values">
           <span class="rate-history-rate-wrap">
             <strong class="comment-history-rate">${Number.isFinite(rate) ? rate.toFixed(2) + '%' : '—'}</strong>
@@ -45,7 +42,7 @@ function renderDetails(title, rowsMarkup, count) {
   return `
     <details class="song-history-details">
       <summary>
-        <span>${esc(title)}</span>
+        <span>${escapeHtml(title)}</span>
         <span class="song-history-count">${count}</span>
       </summary>
       <div class="song-history-content">${rowsMarkup}</div>

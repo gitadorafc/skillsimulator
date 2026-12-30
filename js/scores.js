@@ -1,5 +1,5 @@
-import { compareSkillRows } from './skill-targets.js?v=4_36_2';
-import { supabase, getSessionUserWithRetry } from './supabase.js?v=4_19_1';
+import { compareSkillRows } from './skill-targets.js';
+import { supabase, getSessionUserWithRetry } from './supabase.js';
 
 export function calcSkill(level, achievementRate) {
   const value = Number(level) * 20 * Number(achievementRate) / 100;
@@ -104,144 +104,39 @@ export async function saveScore({
 
   const sessionUser = await getSessionUserWithRetry();
 
-  if (scoreId) {
-    // 編集先の譜面がすでに登録済みの場合は、
-    // 編集中レコードをそのままUPDATEすると (user_id, song_id) UNIQUE に衝突する。
-    // その場合は「編集内容で既存レコードを上書き → 元レコードを削除」する。
-    if (songId) {
-      const { data: existingRows, error: existingError } = await supabase
-        .from('user_scores')
-        .select('id')
-        .eq('user_id', sessionUser.id)
-        .eq('song_id', songId)
-        .limit(2);
-
-      if (existingError) throw existingError;
-
-      const collision = (existingRows ?? []).find(row => row.id !== scoreId);
-      if (collision?.id) {
-        const { data: targetSong, error: targetSongError } = await supabase
-          .from('songs')
-          .select('title,part')
-          .eq('id', songId)
-          .single();
-
-        if (targetSongError) throw targetSongError;
-
-        const displayPart = targetSong?.part || '選択したパート';
-        throw new Error(`この曲の${displayPart}は既に登録されています`);
-      }
-    }
-
-    if (requestId) {
-      const { data: existingRows, error: existingError } = await supabase
-        .from('user_scores')
-        .select('id')
-        .eq('user_id', sessionUser.id)
-        .eq('song_request_id', requestId)
-        .limit(2);
-
-      if (existingError) throw existingError;
-
-      const collision = (existingRows ?? []).find(row => row.id !== scoreId);
-      if (collision?.id) {
-        const { data: targetRequest, error: targetRequestError } = await supabase
-          .from('song_requests')
-          .select('title,part')
-          .eq('id', requestId)
-          .single();
-
-        if (targetRequestError) throw targetRequestError;
-
-        const displayPart = targetRequest?.part || '選択したパート';
-        throw new Error(`この曲の${displayPart}は既に登録されています`);
-      }
-    }
-
-    const { data, error } = await supabase
-      .from('user_scores')
-      .update(payload)
-      .eq('id', scoreId)
-      .select('id')
-      .single();
-
-    if (error) throw error;
-    return data.id;
-  }
-
-  const row = {
-    user_id: sessionUser.id,
-    ...payload
-  };
-
-  if (songId) {
-    // 新規登録時に同じ曲・同じパートがすでに登録済みなら上書きしない。
-    // 既存レコードは保持し、サイト共通モーダルで明確にエラー表示する。
-    const { data: existing, error: existingError } = await supabase
-      .from('user_scores')
-      .select('id')
-      .eq('user_id', sessionUser.id)
-      .eq('song_id', songId)
-      .maybeSingle();
-
-    if (existingError) throw existingError;
-
-    if (existing?.id) {
-      const { data: targetSong, error: targetSongError } = await supabase
-        .from('songs')
-        .select('part')
-        .eq('id', songId)
-        .single();
-
-      if (targetSongError) throw targetSongError;
-
-      const displayPart = targetSong?.part || '選択したパート';
-      throw new Error(`この曲の${displayPart}は既に登録されています`);
-    }
-
-    const { data, error } = await supabase
-      .from('user_scores')
-      .insert(row)
-      .select('id')
-      .single();
-
-    if (error) throw error;
-    return data.id;
-  }
-
-  // 申請中の曲:
+  // 同じ譜面がすでに登録済みなら上書きせず、既存レコードを残してエラーを表示する。
   // DBに (user_id, song_request_id) のUNIQUE制約が無い環境でも保存できるよう、
   // upsert(onConflict) は使わず、既存確認 → update / insert を明示的に行う。
-  const { data: existingRequestScore, error: existingRequestError } = await supabase
-    .from('user_scores')
-    .select('id')
-    .eq('user_id', sessionUser.id)
-    .eq('song_request_id', requestId)
-    .maybeSingle();
+  if (songId) await assertChartNotRegistered(sessionUser.id, scoreId, 'song_id', songId, 'songs');
+  if (requestId) await assertChartNotRegistered(sessionUser.id, scoreId, 'song_request_id', requestId, 'song_requests');
 
-  if (existingRequestError) throw existingRequestError;
-
-  if (existingRequestScore?.id) {
-    const { data: targetRequest, error: targetRequestError } = await supabase
-      .from('song_requests')
-      .select('part')
-      .eq('id', requestId)
-      .single();
-
-    if (targetRequestError) throw targetRequestError;
-
-    const displayPart = targetRequest?.part || '選択したパート';
-    throw new Error(`この曲の${displayPart}は既に登録されています`);
-  }
-
-  const { data, error } = await supabase
-    .from('user_scores')
-    .insert(row)
-    .select('id')
-    .single();
+  const query = scoreId
+    ? supabase.from('user_scores').update(payload).eq('id', scoreId)
+    : supabase.from('user_scores').insert({ user_id: sessionUser.id, ...payload });
+  const { data, error } = await query.select('id').single();
 
   if (error) throw error;
   return data.id;
+}
+
+// 編集中のレコード（scoreId）以外に同じ譜面の登録があればエラーにする。
+async function assertChartNotRegistered(userId, scoreId, column, chartId, chartTable) {
+  const { data: existingRows, error: existingError } = await supabase
+    .from('user_scores')
+    .select('id')
+    .eq('user_id', userId)
+    .eq(column, chartId)
+    .limit(2);
+  if (existingError) throw existingError;
+  if (!(existingRows ?? []).some(row => row.id !== scoreId)) return;
+
+  const { data: chart, error: chartError } = await supabase
+    .from(chartTable)
+    .select('part')
+    .eq('id', chartId)
+    .single();
+  if (chartError) throw chartError;
+  throw new Error(`この曲の${chart?.part || '選択したパート'}は既に登録されています`);
 }
 
 export async function deleteScore(scoreId) {

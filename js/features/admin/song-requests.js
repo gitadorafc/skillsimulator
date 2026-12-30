@@ -1,0 +1,145 @@
+// 管理画面の登録依頼の承認・却下。
+import { $, escapeHtml } from '../../utils/dom.js';
+import { PARTS } from '../../utils/song-constants.js';
+import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
+import { renderAdminRequestList } from '../../admin-renderer.js';
+import { approveSongRequest, getPendingSongRequests, rejectSongRequest } from '../../admin.js';
+import { formatLevel } from '../../scores.js';
+import { supabase } from '../../supabase.js';
+
+let adminRequests = [];
+let adminRequestSearchTimer = null;
+
+export async function loadAdminRequests() {
+  $('adminBody').classList.remove('admin-body-table');
+  $('adminBody').innerHTML = '<div class="empty-state">読み込み中...</div>';
+  try {
+    adminRequests = await getPendingSongRequests($('adminRequestSearch').value);
+    for (const req of adminRequests) {
+      if (req.request_type === 'level_correction' && req.current_song_id) {
+        const { data: currentSong } = await supabase
+          .from('songs')
+          .select('level')
+          .eq('id', req.current_song_id)
+          .maybeSingle();
+        req.current_level = currentSong?.level ?? null;
+      }
+    }
+    $('adminBody').innerHTML = renderAdminRequestList({
+      requests: adminRequests,
+      parts: PARTS,
+      formatLevel
+    });
+  } catch (e) {
+    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function approveEditedNewSongRequest(requestId, req, title, part, level, isHot) {
+  const partChanged = part !== req.part;
+
+  if (partChanged) {
+    const { data, error } = await supabase
+      .from('song_requests')
+      .update({ part })
+      .eq('id', requestId)
+      .eq('status', 'pending')
+      .select('id')
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('対象の登録依頼が見つかりません。');
+  }
+
+  try {
+    const { error } = await supabase.rpc('approve_song_request_with_title', {
+      p_request_id: requestId,
+      p_title: title,
+      p_level: level,
+      p_is_hot: isHot
+    });
+    if (error) throw error;
+  } catch (error) {
+    if (partChanged) {
+      await supabase
+        .from('song_requests')
+        .update({ part: req.part })
+        .eq('id', requestId)
+        .eq('status', 'pending');
+    }
+    throw error;
+  }
+}
+
+// 「修正して承認」と「HOTで承認」の共通処理。
+async function approveAdminRequest(requestId, isHot) {
+  try {
+    const req = adminRequests.find(r => r.id === requestId);
+    const isLevelCorrection = req?.request_type === 'level_correction';
+    const level = $(`requestLevel_${requestId}`).value;
+    const title = isLevelCorrection
+      ? req.title
+      : ($(`requestTitle_${requestId}`)?.value || '').trim();
+    const part = isLevelCorrection
+      ? req.part
+      : ($(`requestPart_${requestId}`)?.value || '');
+
+    const numericLevel = Number(level);
+    if (!title) throw new Error('承認する曲名を入力してください。');
+    if (!PARTS.includes(part)) throw new Error('承認するパートを選択してください。');
+    if (!Number.isFinite(numericLevel) || numericLevel <= 0 || numericLevel > 9.99) {
+      throw new Error('難易度は0.01～9.99の範囲で入力してください。');
+    }
+
+    const changes = [];
+    if (req && title !== req.title) changes.push(`曲名を「${req.title}」から「${title}」へ`);
+    if (req && part !== req.part) changes.push(`パートを「${req.part}」から「${part}」へ`);
+    const category = isHot ? 'HOT曲' : 'OTHER';
+    const confirmText = changes.length
+      ? `${changes.join('、')}修正して、${category}として承認しますか？`
+      : `この登録依頼を${category}として承認しますか？`;
+    if (!await showSiteConfirm(confirmText, isHot ? 'HOT承認' : '登録依頼の承認', '承認する')) return;
+
+    if (isLevelCorrection) {
+      await approveSongRequest(requestId, level, isHot);
+    } else {
+      await approveEditedNewSongRequest(requestId, req, title, part, numericLevel, isHot);
+    }
+    await loadAdminRequests();
+  } catch (e) {
+    await showSiteDialog(`${isHot ? 'HOT承認' : '承認'}に失敗しました: ` + e.message, 'エラー');
+  }
+}
+
+// 登録依頼の「承認」「HOTで承認」「却下」。
+async function handleRequestClick(e) {
+  const adminApproveRequest = e.target.closest('[data-admin-approve-request]');
+  const adminHotRequest = e.target.closest('[data-admin-hot-request]');
+  const adminRejectRequest = e.target.closest('[data-admin-reject-request]');
+
+  if (adminApproveRequest) {
+    await approveAdminRequest(adminApproveRequest.dataset.adminApproveRequest, false);
+  }
+
+  if (adminHotRequest) {
+    await approveAdminRequest(adminHotRequest.dataset.adminHotRequest, true);
+  }
+
+  if (adminRejectRequest) {
+    if (!await showSiteConfirm('この登録依頼を却下しますか？', '登録依頼の却下', '却下する')) return;
+    try {
+      await rejectSongRequest(adminRejectRequest.dataset.adminRejectRequest);
+      await loadAdminRequests();
+    } catch (e) {
+      await showSiteDialog('却下に失敗しました: ' + e.message, 'エラー');
+    }
+  }
+}
+
+export function bindAdminSongRequestsEvents() {
+  $('adminRequestSearch').addEventListener('input', () => {
+    clearTimeout(adminRequestSearchTimer);
+    adminRequestSearchTimer = setTimeout(loadAdminRequests,250);
+  });
+
+  document.addEventListener('click', handleRequestClick);
+}

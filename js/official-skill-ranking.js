@@ -1,7 +1,6 @@
-import { supabase } from './supabase.js?v=21_57';
+import { supabase } from './supabase.js';
 
 const SCRAPER_URL = new URL('./eamusement-official-ranking.js', import.meta.url).href;
-const APP_URL = new URL('../', import.meta.url).href;
 
 export function buildOfficialRankingBookmarklet() {
   // ポップアップはブラウザのブロックを避けるため、クリック直後に開く必要がある。

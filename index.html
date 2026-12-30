@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="GITADORA Skill Simulator">
 <meta name="twitter:description" content="GITADORAのスキル登録・管理・同期・ライバル比較に対応した非公式ツール。">
-<meta name="app-version" content="4.37.95">
+<meta name="app-version" content="4.37.96">
 <meta name="admin-ui-version" content="4.40.137">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=21_7">
 <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48x48.png?v=21_7">
@@ -49,81 +49,144 @@
   })();
 </script>
 
-<link rel="stylesheet" href="./css/app.css?v=4_37_64">
-<link rel="stylesheet" href="./css/common/modal-and-version.css?v=4_37_65">
-<template data-admin-stylesheet="./css/admin/bulk-delete.css?v=4_37_65"></template>
-<link rel="stylesheet" href="./css/common/controls-and-menu.css?v=4_37_65">
-<!-- Score-entry and record-tag styles retain their original order before the remaining overrides. -->
-<link rel="stylesheet" href="./css/pages/score-entry.css?v=4_37_66">
-<link rel="stylesheet" href="./css/pages/record-tags-and-corrections.css?v=4_37_66">
-<link rel="stylesheet" href="./css/pages/song-detail-comparison.css?v=4_37_67">
-<link rel="stylesheet" href="./css/pages/sync-visual-guide.css?v=4_37_67">
-<!-- Extracted from the start of app-overrides.css; preserve the original cascade order. -->
-<link rel="stylesheet" href="./css/common/user-detail-sticky.css?v=4_37_69">
-<link rel="stylesheet" href="./css/pages/skill-ranking.css?v=4_37_68">
-<link rel="stylesheet" href="./css/pages/official-ranking-dialog-base.css?v=4_37_73">
-<link rel="stylesheet" href="./css/pages/song-catalog-and-context-help.css?v=4_37_73">
-<link rel="stylesheet" href="./css/pages/official-ranking.css?v=4_37_73">
-<link rel="stylesheet" href="./css/common/select-arrow-controls.css?v=4_37_75">
-<link rel="stylesheet" href="./css/pages/skill-tier-light-effects.css?v=4_37_75">
-<link rel="stylesheet" href="./css/pages/record-edit-actions.css?v=4_37_75">
-<template data-admin-stylesheet="./css/admin/admin-light-theme.css?v=4_37_75"></template>
-<link rel="stylesheet" href="./css/pages/record-edit-and-rate-compare.css?v=4_37_76">
-<link rel="stylesheet" href="./css/pages/share-target-dialog.css?v=4_37_76">
-<link rel="stylesheet" href="./css/common/account-controls.css?v=4_37_76">
-<link rel="stylesheet" href="./css/pages/account-switch.css?v=4_37_76">
-<template data-admin-stylesheet="./css/admin/user-usage-and-versions.css?v=4_37_77"></template>
-<link rel="stylesheet" href="./css/pages/skill-history-dialog.css?v=4_37_78">
-<link rel="stylesheet" href="./css/common/menu-groups.css?v=4_37_80">
-<template data-admin-stylesheet="./css/admin/song-master-pickers-and-pager.css?v=4_37_80"></template>
-<link rel="stylesheet" href="./css/pages/record-filter-layout.css?v=4_37_80">
-<link rel="stylesheet" href="./css/common/pager-status.css?v=4_37_80">
-<template data-admin-stylesheet="./css/admin/master-filters-and-activity.css?v=4_37_82"></template>
-<link rel="stylesheet" href="./css/pages/tab-spacing.css?v=4_37_80">
-<template data-admin-stylesheet="./css/admin/master-csv-dialog.css?v=4_37_80"></template>
-<template data-admin-stylesheet="./css/admin/song-candidate-placeholder.css?v=4_37_83"></template>
-<link rel="stylesheet" href="./css/pages/skill-box-visuals.css?v=4_37_83">
-<link rel="stylesheet" href="./css/common/light-theme-surfaces.css?v=4_37_83">
-<link rel="stylesheet" href="./css/common/accent-and-actions.css?v=4_37_90">
-<link rel="stylesheet" href="./css/pages/records-progressive-display.css?v=4_37_85">
-<link rel="stylesheet" href="./css/pages/user-list-surfaces.css?v=4_37_85">
-<link rel="stylesheet" href="./css/pages/user-details-and-page-spacing.css?v=4_37_85">
-<link rel="stylesheet" href="./css/common/loading-screen.css?v=4_37_85">
-<link rel="stylesheet" href="./css/pages/howto-text.css?v=4_37_85">
-<template data-admin-stylesheet="./css/admin/user-list-actions.css?v=4_37_85"></template>
-<link rel="stylesheet" href="./css/pages/song-history-details.css?v=4_37_85">
-<template data-admin-stylesheet="./css/admin/user-toolbar-layout.css?v=4_37_92"></template>
-<link rel="stylesheet" href="./css/pages/rate-history-layout.css?v=4_37_92">
-<link rel="stylesheet" href="./css/common/menu-sticky-header.css?v=4_37_92">
-<link rel="stylesheet" href="./css/pages/rate-compare-badges.css?v=4_37_92">
-<link rel="stylesheet" href="./css/app-overrides.css?v=4_37_92">
-  <link rel="stylesheet" href="./css/layout-canonical.css?v=4_37_86">
-  <link rel="stylesheet" href="./css/tutorial.css?v=4_37_1">
-  <link rel="stylesheet" href="./css/admin-app.css?v=4_37_72">
-  <link rel="stylesheet" href="./css/admin-score-editor.css?v=4_40_132">
-  <link rel="stylesheet" href="./css/admin-theme-colors.css?v=4_40_110">
+<link rel="stylesheet" href="./css/common/base.css?v=4.37.96">
+<link rel="stylesheet" href="./css/common/layout.css?v=4.37.96">
+<link rel="stylesheet" href="./css/common/skill-colors.css?v=4.37.96">
+<link rel="stylesheet" href="./css/common/loading-screen.css?v=4.37.96">
+<link rel="stylesheet" href="./css/common/site-dialog.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/entry.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/registration-notice.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/record-filters.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/score-form.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/user-list.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/user-detail.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/rivals.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/settings.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/skill-history.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/skill-ranking.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/official-ranking.css?v=4.37.96">
+<link rel="stylesheet" href="./css/common/menu.css?v=4.37.96">
+<link rel="stylesheet" href="./css/common/controls.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/my-page.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/songs.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/account-switch.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/song-detail.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/song-catalog.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/skill-sync.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/howto.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/feedback-and-support.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/tutorial.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/admin-screen.css?v=4.37.96">
+<link rel="stylesheet" href="./css/pages/board.css?v=4.37.96">
+<!-- 管理画面用。開いたときに js/admin-style-loader.js が読み込む。 -->
+<template data-admin-stylesheet="./css/admin/admin-common.css?v=4.37.96"></template>
+<template data-admin-stylesheet="./css/admin/song-master.css?v=4.37.96"></template>
+<template data-admin-stylesheet="./css/admin/users-and-versions.css?v=4.37.96"></template>
   <link rel="preconnect" href="https://challenges.cloudflare.com">
-<!-- Canonicalize Supabase imports across public/admin modules; one auth client per page. -->
+<!-- importの読み込み先。tools/update-version.mjs が作るので手で編集しない。 -->
 <script type="importmap">
 {
   "imports": {
-    "./js/supabase.js": "./js/supabase.js?v=4_40_114",
-    "./js/supabase.js?v=21_57": "./js/supabase.js?v=4_40_114",
-    "./js/supabase.js?v=4_19_1": "./js/supabase.js?v=4_40_114",
-    "./js/admin-register-ui.js?v=4_40_38": "./js/admin-register-ui.js?v=4_40_115",
-    "./js/admin-board.js?v=4_31_2": "./js/admin-board.js?v=4_37_95",
-    "./js/admin-board.js?v=4_36_3": "./js/admin-board.js?v=4_37_95",
-    "./js/card-renderer.js?v=4_14_34": "./js/card-renderer.js?v=4_37_95",
-    "./js/card-renderer.js?v=4_16_6": "./js/card-renderer.js?v=4_37_95",
-    "./js/card-renderer.js?v=4_40_41": "./js/card-renderer.js?v=4_37_95",
-    "./js/scores.js?v=3_18_4": "./js/scores.js?v=4_37_95",
-    "./js/scores.js?v=4_19_1": "./js/scores.js?v=4_37_95",
-    "./js/scores.js?v=4_37_84": "./js/scores.js?v=4_37_95",
-    "./js/skill-history.js?v=4_14_45": "./js/skill-history.js?v=4_37_95",
-    "./js/skill-history.js?v=4_37_8": "./js/skill-history.js?v=4_37_95",
-    "./js/skill-history.js?v=4_40_93": "./js/skill-history.js?v=4_37_95",
-    "./js/songs.js?v=4_15_6": "./js/songs.js?v=4_37_95",
-    "./js/songs.js?v=4_37_0": "./js/songs.js?v=4_37_95"
+    "./js/admin-board.js": "./js/admin-board.js?v=4.37.96",
+    "./js/admin-catalog-filters.js": "./js/admin-catalog-filters.js?v=4.37.96",
+    "./js/admin-color-theme.js": "./js/admin-color-theme.js?v=4.37.96",
+    "./js/admin-csv.js": "./js/admin-csv.js?v=4.37.96",
+    "./js/admin-menu-behavior.js": "./js/admin-menu-behavior.js?v=4.37.96",
+    "./js/admin-register-ui.js": "./js/admin-register-ui.js?v=4.37.96",
+    "./js/admin-renderer.js": "./js/admin-renderer.js?v=4.37.96",
+    "./js/admin-score-editor.js": "./js/admin-score-editor.js?v=4.37.96",
+    "./js/admin-skill-share-renderer.js": "./js/admin-skill-share-renderer.js?v=4.37.96",
+    "./js/admin-song-utils.js": "./js/admin-song-utils.js?v=4.37.96",
+    "./js/admin-style-loader.js": "./js/admin-style-loader.js?v=4.37.96",
+    "./js/admin.js": "./js/admin.js?v=4.37.96",
+    "./js/app.js": "./js/app.js?v=4.37.96",
+    "./js/auth.js": "./js/auth.js?v=4.37.96",
+    "./js/captcha.js": "./js/captcha.js?v=4.37.96",
+    "./js/card-renderer.js": "./js/card-renderer.js?v=4.37.96",
+    "./js/comment-history.js": "./js/comment-history.js?v=4.37.96",
+    "./js/config.js": "./js/config.js?v=4.37.96",
+    "./js/core/dialogs.js": "./js/core/dialogs.js?v=4.37.96",
+    "./js/core/loading-screen.js": "./js/core/loading-screen.js?v=4.37.96",
+    "./js/core/menu-screens.js": "./js/core/menu-screens.js?v=4.37.96",
+    "./js/core/menu.js": "./js/core/menu.js?v=4.37.96",
+    "./js/core/profile.js": "./js/core/profile.js?v=4.37.96",
+    "./js/core/pulse-animation.js": "./js/core/pulse-animation.js?v=4.37.96",
+    "./js/core/scroll.js": "./js/core/scroll.js?v=4.37.96",
+    "./js/core/session.js": "./js/core/session.js?v=4.37.96",
+    "./js/core/state.js": "./js/core/state.js?v=4.37.96",
+    "./js/core/tabs.js": "./js/core/tabs.js?v=4.37.96",
+    "./js/core/version-and-instrument.js": "./js/core/version-and-instrument.js?v=4.37.96",
+    "./js/features/account/account-switch.js": "./js/features/account/account-switch.js?v=4.37.96",
+    "./js/features/account/auth-screen.js": "./js/features/account/auth-screen.js?v=4.37.96",
+    "./js/features/account/my-page.js": "./js/features/account/my-page.js?v=4.37.96",
+    "./js/features/account/registration-notice.js": "./js/features/account/registration-notice.js?v=4.37.96",
+    "./js/features/admin/admin-access.js": "./js/features/admin/admin-access.js?v=4.37.96",
+    "./js/features/admin/admin-screen.js": "./js/features/admin/admin-screen.js?v=4.37.96",
+    "./js/features/admin/bulk-delete.js": "./js/features/admin/bulk-delete.js?v=4.37.96",
+    "./js/features/admin/csv.js": "./js/features/admin/csv.js?v=4.37.96",
+    "./js/features/admin/desktop-workspace.js": "./js/features/admin/desktop-workspace.js?v=4.37.96",
+    "./js/features/admin/feedback.js": "./js/features/admin/feedback.js?v=4.37.96",
+    "./js/features/admin/jackets.js": "./js/features/admin/jackets.js?v=4.37.96",
+    "./js/features/admin/setting-usage.js": "./js/features/admin/setting-usage.js?v=4.37.96",
+    "./js/features/admin/song-master-mobile.js": "./js/features/admin/song-master-mobile.js?v=4.37.96",
+    "./js/features/admin/song-master.js": "./js/features/admin/song-master.js?v=4.37.96",
+    "./js/features/admin/song-picker.js": "./js/features/admin/song-picker.js?v=4.37.96",
+    "./js/features/admin/song-requests.js": "./js/features/admin/song-requests.js?v=4.37.96",
+    "./js/features/admin/users.js": "./js/features/admin/users.js?v=4.37.96",
+    "./js/features/admin/versions.js": "./js/features/admin/versions.js?v=4.37.96",
+    "./js/features/board/board-editor.js": "./js/features/board/board-editor.js?v=4.37.96",
+    "./js/features/board/board-image-viewer.js": "./js/features/board/board-image-viewer.js?v=4.37.96",
+    "./js/features/board/board-list.js": "./js/features/board/board-list.js?v=4.37.96",
+    "./js/features/board/board-moderation.js": "./js/features/board/board-moderation.js?v=4.37.96",
+    "./js/features/board/board-thread.js": "./js/features/board/board-thread.js?v=4.37.96",
+    "./js/features/help/feedback.js": "./js/features/help/feedback.js?v=4.37.96",
+    "./js/features/help/how-to.js": "./js/features/help/how-to.js?v=4.37.96",
+    "./js/features/help/tutorial.js": "./js/features/help/tutorial.js?v=4.37.96",
+    "./js/features/ranking/official-ranking.js": "./js/features/ranking/official-ranking.js?v=4.37.96",
+    "./js/features/ranking/skill-target-ranking.js": "./js/features/ranking/skill-target-ranking.js?v=4.37.96",
+    "./js/features/records/record-list.js": "./js/features/records/record-list.js?v=4.37.96",
+    "./js/features/records/score-form.js": "./js/features/records/score-form.js?v=4.37.96",
+    "./js/features/records/song-suggest.js": "./js/features/records/song-suggest.js?v=4.37.96",
+    "./js/features/records/tags.js": "./js/features/records/tags.js?v=4.37.96",
+    "./js/features/settings/display-settings.js": "./js/features/settings/display-settings.js?v=4.37.96",
+    "./js/features/settings/feature-settings.js": "./js/features/settings/feature-settings.js?v=4.37.96",
+    "./js/features/skill/skill-history.js": "./js/features/skill/skill-history.js?v=4.37.96",
+    "./js/features/skill/skill-share-actions.js": "./js/features/skill/skill-share-actions.js?v=4.37.96",
+    "./js/features/skill/skill-view.js": "./js/features/skill/skill-view.js?v=4.37.96",
+    "./js/features/songs/song-catalog.js": "./js/features/songs/song-catalog.js?v=4.37.96",
+    "./js/features/sync/official-sync.js": "./js/features/sync/official-sync.js?v=4.37.96",
+    "./js/features/sync/skill-sync.js": "./js/features/sync/skill-sync.js?v=4.37.96",
+    "./js/features/sync/sync-common.js": "./js/features/sync/sync-common.js?v=4.37.96",
+    "./js/features/users/rate-comparison.js": "./js/features/users/rate-comparison.js?v=4.37.96",
+    "./js/features/users/rivals.js": "./js/features/users/rivals.js?v=4.37.96",
+    "./js/features/users/user-detail.js": "./js/features/users/user-detail.js?v=4.37.96",
+    "./js/features/users/user-list.js": "./js/features/users/user-list.js?v=4.37.96",
+    "./js/official-skill-ranking.js": "./js/official-skill-ranking.js?v=4.37.96",
+    "./js/ranking-renderer.js": "./js/ranking-renderer.js?v=4.37.96",
+    "./js/score-comments.js": "./js/score-comments.js?v=4.37.96",
+    "./js/score-detail-renderer.js": "./js/score-detail-renderer.js?v=4.37.96",
+    "./js/score-form-renderer.js": "./js/score-form-renderer.js?v=4.37.96",
+    "./js/score-tags.js": "./js/score-tags.js?v=4.37.96",
+    "./js/scores.js": "./js/scores.js?v=4.37.96",
+    "./js/site-dialog.js": "./js/site-dialog.js?v=4.37.96",
+    "./js/skill-colors.js": "./js/skill-colors.js?v=4.37.96",
+    "./js/skill-history.js": "./js/skill-history.js?v=4.37.96",
+    "./js/skill-share.js": "./js/skill-share.js?v=4.37.96",
+    "./js/skill-sync-data.js": "./js/skill-sync-data.js?v=4.37.96",
+    "./js/skill-sync-guide.js": "./js/skill-sync-guide.js?v=4.37.96",
+    "./js/skill-targets.js": "./js/skill-targets.js?v=4.37.96",
+    "./js/song-catalog.js": "./js/song-catalog.js?v=4.37.96",
+    "./js/song-title.js": "./js/song-title.js?v=4.37.96",
+    "./js/songs.js": "./js/songs.js?v=4.37.96",
+    "./js/supabase.js": "./js/supabase.js?v=4.37.96",
+    "./js/tutorial.js": "./js/tutorial.js?v=4.37.96",
+    "./js/user-renderer.js": "./js/user-renderer.js?v=4.37.96",
+    "./js/users.js": "./js/users.js?v=4.37.96",
+    "./js/utils/dom.js": "./js/utils/dom.js?v=4.37.96",
+    "./js/utils/jacket-manifest.js": "./js/utils/jacket-manifest.js?v=4.37.96",
+    "./js/utils/pager.js": "./js/utils/pager.js?v=4.37.96",
+    "./js/utils/song-constants.js": "./js/utils/song-constants.js?v=4.37.96",
+    "./js/versions.js": "./js/versions.js?v=4.37.96"
   }
 }
 </script>
@@ -134,7 +197,7 @@
   document.body.classList.toggle('light-mode', document.documentElement.classList.contains('light-mode'));
 </script>
 <div id="appRoot"></div>
-<script type="module" src="./js/bootstrap.js?v=4_37_95"></script>
+<script type="module" src="./js/bootstrap.js?v=4.37.96"></script>
 </body>
 </html>
 

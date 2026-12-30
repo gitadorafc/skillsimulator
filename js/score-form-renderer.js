@@ -1,6 +1,4 @@
-const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[character]));
+import { escapeHtml } from './utils/dom.js';
 
 export function renderPartOptions(parts, instrument) {
   const optionHtml = part => `<option value="${part}">${part}</option>`;
@@ -25,17 +23,17 @@ export function renderSongSuggestions(rows, title, exactCurrentSong) {
 
     const suggestionHtml = sortedRows.map(r => `
       <button class="suggestion"
-        data-title="${esc(r.title)}"
+        data-title="${escapeHtml(r.title)}"
         data-is-hot="${r.is_hot ? '1':'0'}">
-        <span>${r.is_hot ? '[HOT] ' : ''}${esc(r.title)}</span>
+        <span>${r.is_hot ? '[HOT] ' : ''}${escapeHtml(r.title)}</span>
       </button>`).join('');
 
     // 現在の「曲名 + Part」がマスターに完全一致している場合は
     // 新規登録依頼を絶対に表示しない。
     const requestHtml = exactCurrentSong ? '' : `
       <button class="suggestion request-suggestion"
-        data-request-title="${esc(title)}">
-        <span>＋「${esc(title)}」を曲マスターへ登録依頼</span>
+        data-request-title="${escapeHtml(title)}">
+        <span>＋「${escapeHtml(title)}」を曲マスターへ登録依頼</span>
       </button>`;
 
     return suggestionHtml + requestHtml;

@@ -1,17 +1,14 @@
-import { supabase } from './supabase.js?v=21_57';
+import { supabase } from './supabase.js';
+import { escapeHtml } from './utils/dom.js';
 
-export const BOARD_BUCKET = 'board-images';
-export const BOARD_TITLE_MAX = 30;
-export const BOARD_BODY_MAX = 1000;
+const BOARD_BUCKET = 'board-images';
+const BOARD_TITLE_MAX = 30;
+const BOARD_BODY_MAX = 1000;
 export const BOARD_IMAGE_MAX_COUNT = 1;
-export const BOARD_SOURCE_MAX_BYTES = 12 * 1024 * 1024;
-export const BOARD_IMAGE_MAX_EDGE = 960;
+const BOARD_SOURCE_MAX_BYTES = 12 * 1024 * 1024;
+const BOARD_IMAGE_MAX_EDGE = 960;
 export const BOARD_THREAD_PAGE_SIZE = 10;
 export const BOARD_REPLY_PAGE_SIZE = 100;
-
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[c]));
 
 function formatDate(value) {
   return value ? new Date(value).toLocaleString('ja-JP') : '';
@@ -42,13 +39,23 @@ export async function getAdminBoardThread(threadId) {
   return data ?? null;
 }
 
-export async function createAdminBoardThread(title, body) {
+function requireBoardTitle(title) {
   const cleanTitle = String(title || '').trim();
-  const cleanBody = String(body || '').trim();
   if (!cleanTitle) throw new Error('タイトルを入力してください。');
   if (cleanTitle.length > BOARD_TITLE_MAX) throw new Error(`タイトルは${BOARD_TITLE_MAX}文字以内です。`);
+  return cleanTitle;
+}
+
+function requireBoardBody(body) {
+  const cleanBody = String(body || '').trim();
   if (!cleanBody) throw new Error('本文を入力してください。');
   if (cleanBody.length > BOARD_BODY_MAX) throw new Error(`本文は${BOARD_BODY_MAX}文字以内です。`);
+  return cleanBody;
+}
+
+export async function createAdminBoardThread(title, body) {
+  const cleanTitle = requireBoardTitle(title);
+  const cleanBody = requireBoardBody(body);
   const { data, error } = await supabase.rpc('admin_board_create_thread', {
     p_title: cleanTitle,
     p_body: cleanBody
@@ -58,12 +65,8 @@ export async function createAdminBoardThread(title, body) {
 }
 
 export async function updateAdminBoardThread(threadId, title, body) {
-  const cleanTitle = String(title || '').trim();
-  const cleanBody = String(body || '').trim();
-  if (!cleanTitle) throw new Error('タイトルを入力してください。');
-  if (cleanTitle.length > BOARD_TITLE_MAX) throw new Error(`タイトルは${BOARD_TITLE_MAX}文字以内です。`);
-  if (!cleanBody) throw new Error('本文を入力してください。');
-  if (cleanBody.length > BOARD_BODY_MAX) throw new Error(`本文は${BOARD_BODY_MAX}文字以内です。`);
+  const cleanTitle = requireBoardTitle(title);
+  const cleanBody = requireBoardBody(body);
   const { error } = await supabase.rpc('admin_board_update_thread', {
     p_thread_id: threadId,
     p_title: cleanTitle,
@@ -73,9 +76,7 @@ export async function updateAdminBoardThread(threadId, title, body) {
 }
 
 export async function createAdminBoardReply(threadId, body) {
-  const cleanBody = String(body || '').trim();
-  if (!cleanBody) throw new Error('本文を入力してください。');
-  if (cleanBody.length > BOARD_BODY_MAX) throw new Error(`本文は${BOARD_BODY_MAX}文字以内です。`);
+  const cleanBody = requireBoardBody(body);
   const { data, error } = await supabase.rpc('admin_board_create_reply', {
     p_thread_id: threadId,
     p_body: cleanBody
@@ -85,9 +86,7 @@ export async function createAdminBoardReply(threadId, body) {
 }
 
 export async function updateAdminBoardReply(postId, body) {
-  const cleanBody = String(body || '').trim();
-  if (!cleanBody) throw new Error('本文を入力してください。');
-  if (cleanBody.length > BOARD_BODY_MAX) throw new Error(`本文は${BOARD_BODY_MAX}文字以内です。`);
+  const cleanBody = requireBoardBody(body);
   const { error } = await supabase.rpc('admin_board_update_reply', {
     p_post_id: postId,
     p_body: cleanBody
@@ -181,7 +180,7 @@ function canvasBlob(canvas, type, quality) {
   return new Promise(resolve => canvas.toBlob(resolve, type, quality));
 }
 
-export async function compressBoardImage(file) {
+async function compressBoardImage(file) {
   if (!file || !String(file.type || '').startsWith('image/')) {
     throw new Error('画像ファイルのみ添付できます。');
   }
@@ -325,13 +324,13 @@ export async function signedBoardImageUrls(images) {
 }
 
 export function renderAdminBoardThreadList(threads, { page = 1, totalPages = 1, emptyMessage = 'スレッドはまだありません。' } = {}) {
-  if (!threads.length) return `<div class="empty-state">${esc(emptyMessage)}</div>`;
+  if (!threads.length) return `<div class="empty-state">${escapeHtml(emptyMessage)}</div>`;
   const rows = threads.map(thread => `
     <button type="button" class="admin-board-thread-card" data-board-open-thread="${thread.id}">
-      <div class="admin-board-thread-title" title="${esc(thread.title)}">${esc(thread.title)}</div>
+      <div class="admin-board-thread-title" title="${escapeHtml(thread.title)}">${escapeHtml(thread.title)}</div>
       <div class="admin-board-thread-info admin-board-thread-info-primary">
         <span class="admin-board-thread-author-label">投稿者</span>
-        <span class="admin-board-thread-author" data-board-open-user="${thread.author_id}" data-board-open-user-name="${esc(thread.username)}">${esc(thread.username)}</span>
+        <span class="admin-board-thread-author" data-board-open-user="${thread.author_id}" data-board-open-user-name="${escapeHtml(thread.username)}">${escapeHtml(thread.username)}</span>
       </div>
       <div class="admin-board-thread-summary">
         <span>投稿 ${Math.max(1, (Number(thread.reply_count) || 0) + 1)}</span>
@@ -352,24 +351,16 @@ function renderPager(kind, page, totalPages) {
   </div>`;
 }
 
-function renderImageGrid(images) {
-  if (!images?.length) return '';
-  return `<div class="admin-board-image-grid">${images.map((image, index) => `
-    <button type="button" class="admin-board-image-thumb" data-board-image-url="${esc(image.signed_url)}" data-board-image-index="${index}">
-      <img src="${esc(image.signed_url)}" alt="投稿画像 ${index + 1}" loading="lazy">
-    </button>`).join('')}</div>`;
-}
-
 function renderPostBody(body) {
-  const safe = esc(body).replace(/\n/g, '<br>');
+  const safe = escapeHtml(body).replace(/\n/g, '<br>');
   return safe.replace(/&gt;(\d+)/g, '<button type="button" class="admin-board-quote-link" data-board-jump-post="$1">&gt;$1</button>');
 }
 
-function renderPostImages(images, imageIndex, altPrefix = '投稿画像') {
+function renderPostImages(images, altPrefix = '投稿画像') {
   if (!images?.length) return '';
   return `<div class="admin-board-image-grid">${images.map((image, index) => `
     <button type="button" class="admin-board-image-thumb" data-board-image-id="${image.id}">
-      <img src="${esc(image.signed_url)}" alt="${altPrefix} ${index + 1}" loading="lazy" decoding="async" fetchpriority="low">
+      <img src="${escapeHtml(image.signed_url)}" alt="${altPrefix} ${index + 1}" loading="lazy" decoding="async" fetchpriority="low">
     </button>`).join('')}</div>`;
 }
 
@@ -378,21 +369,16 @@ export function renderAdminBoardThreadDetail(data, { replyPage = 1, replyTotalPa
   const thread = data.thread;
   const allReplies = data.replies || [];
   const replies = allReplies.slice(replyStart, replyEnd ?? allReplies.length);
-  const allImages = [
-    ...(thread.images || []),
-    ...allReplies.flatMap(reply => reply.images || [])
-  ];
-  const imageIndex = image => allImages.findIndex(item => item.id === image.id);
-  const threadImageGrid = renderPostImages(thread.images || [], imageIndex, '投稿画像');
+  const threadImageGrid = renderPostImages(thread.images || [], '投稿画像');
   const threadIsOwn = String(thread.author_id || '') === String(viewerUserId || '');
   const replyHtml = replies.map((reply, localIndex) => {
     const globalNumber = Number(reply.post_number) || (replyStart + localIndex + 2);
-    const replyImages = renderPostImages(reply.images || [], imageIndex, '投稿画像');
+    const replyImages = renderPostImages(reply.images || [], '投稿画像');
     const isOwn = String(reply.author_id || '') === String(viewerUserId || '');
     return `
       <article class="admin-board-reply ${reply.deleted_at ? 'is-deleted' : ''}" data-board-post-number="${globalNumber}">
         ${!isOwn ? `<button type="button" class="admin-board-report-top" data-board-report-post="${reply.id}">通報</button>` : ''}
-        <div class="admin-board-post-heading"><span class="admin-board-post-number">${globalNumber}.</span><button type="button" class="admin-board-author" data-board-open-user="${reply.author_id}" data-board-open-user-name="${esc(reply.username)}">${esc(reply.username)}</button></div>
+        <div class="admin-board-post-heading"><span class="admin-board-post-number">${globalNumber}.</span><button type="button" class="admin-board-author" data-board-open-user="${reply.author_id}" data-board-open-user-name="${escapeHtml(reply.username)}">${escapeHtml(reply.username)}</button></div>
         <div class="admin-board-post-date">${formatDate(reply.created_at)}${reply.updated_at !== reply.created_at ? ' ・ 編集済み ' + formatDate(reply.updated_at) : ''}</div>
         <div class="admin-board-post-body">${renderPostBody(reply.body)}</div>
         ${replyImages}
@@ -406,8 +392,8 @@ export function renderAdminBoardThreadDetail(data, { replyPage = 1, replyTotalPa
   return `
     <article class="admin-board-main-post ${thread.deleted_at ? 'is-deleted' : ''}" data-board-post-number="1">
       ${!threadIsOwn ? `<button type="button" class="admin-board-report-top" data-board-report-thread="${thread.id}">通報</button>` : ''}
-      <h3>${esc(thread.title)}</h3>
-      <div class="admin-board-post-heading"><span class="admin-board-post-number">1.</span><button type="button" class="admin-board-author" data-board-open-user="${thread.author_id}" data-board-open-user-name="${esc(thread.username)}">${esc(thread.username)}</button></div>
+      <h3>${escapeHtml(thread.title)}</h3>
+      <div class="admin-board-post-heading"><span class="admin-board-post-number">1.</span><button type="button" class="admin-board-author" data-board-open-user="${thread.author_id}" data-board-open-user-name="${escapeHtml(thread.username)}">${escapeHtml(thread.username)}</button></div>
       <div class="admin-board-post-date">${formatDate(thread.created_at)}${thread.updated_at !== thread.created_at ? ' ・ 編集済み ' + formatDate(thread.updated_at) : ''}</div>
       <div class="admin-board-post-body">${renderPostBody(thread.body)}</div>
       ${threadImageGrid}
@@ -454,7 +440,7 @@ export function renderSelectedFilePreview(files) {
     <div class="admin-board-selected-grid">${rows.map((file, index) => `
       <div class="admin-board-selected-item">
         <img data-board-local-preview="${index}" alt="添付予定画像 ${index + 1}">
-        <span>${esc(file.name || `画像${index + 1}`)}</span>
+        <span>${escapeHtml(file.name || `画像${index + 1}`)}</span>
       </div>`).join('')}</div>`;
 }
 
@@ -464,9 +450,9 @@ export function renderAdminBoardBlockedUsers(users) {
   return `<div class="admin-board-blocked-list">${rows.map(user => `
     <article class="admin-card admin-board-blocked-card">
       <div class="admin-card-meta">ユーザー</div>
-      <button type="button" class="admin-board-report-user" data-board-open-user="${user.id}" data-board-open-user-name="${esc(user.username || '')}">${esc(user.username || '不明')}</button>
+      <button type="button" class="admin-board-report-user" data-board-open-user="${user.id}" data-board-open-user-name="${escapeHtml(user.username || '')}">${escapeHtml(user.username || '不明')}</button>
       <div class="admin-card-meta admin-board-blocked-reason-label">理由</div>
-      <div class="admin-board-blocked-reason">${esc(user.board_blocked_reason || '理由なし')}</div>
+      <div class="admin-board-blocked-reason">${escapeHtml(user.board_blocked_reason || '理由なし')}</div>
       <button type="button" class="admin-board-unblock" data-board-unblock-user="${user.id}">解除</button>
     </article>`).join('')}</div>`;
 }
@@ -475,10 +461,10 @@ export function renderAdminBoardReports(reports) {
   if (!reports.length) return '<div class="empty-state">未対応の通報はありません。</div>';
   return `<div class="admin-board-report-list">${reports.map(report => `
     <article class="admin-card admin-board-report-card" data-board-report-open="1" data-board-report-thread-id="${report.target_thread_id || report.thread_id || ''}" data-board-report-post-id="${report.target_post_id || report.post_id || ''}">
-      <div class="admin-card-meta">通報されたユーザー <button type="button" class="admin-board-report-user" data-board-open-user="${report.target_author_id || ''}" data-board-open-user-name="${esc(report.target_username || '')}">${esc(report.target_username || '不明')}</button></div>
-      <strong>${esc(report.reason)}</strong>
-      ${report.details ? `<div class="admin-board-report-details">${esc(report.details)}</div>` : '<div class="admin-board-report-details is-empty">詳細なし</div>'}
-      <div class="admin-card-meta">通報者 ${esc(report.reporter_username)} / ${formatDate(report.created_at)}</div>
+      <div class="admin-card-meta">通報されたユーザー <button type="button" class="admin-board-report-user" data-board-open-user="${report.target_author_id || ''}" data-board-open-user-name="${escapeHtml(report.target_username || '')}">${escapeHtml(report.target_username || '不明')}</button></div>
+      <strong>${escapeHtml(report.reason)}</strong>
+      ${report.details ? `<div class="admin-board-report-details">${escapeHtml(report.details)}</div>` : '<div class="admin-board-report-details is-empty">詳細なし</div>'}
+      <div class="admin-card-meta">通報者 ${escapeHtml(report.reporter_username)} / ${formatDate(report.created_at)}</div>
       <button type="button" data-board-resolve-report="${report.id}">対応済みにする</button>
     </article>`).join('')}</div>`;
 }

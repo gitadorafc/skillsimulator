@@ -1,6 +1,5 @@
-/* Admin-only song catalog/favorites filter control. */
+/* 曲データ一覧・お気に入りリストのフィルタ開閉ボタン。 */
 export function setupAdminCatalogFilters(favorite) {
-  if (!document.body.classList.contains('admin-new-ui')) return;
   const controls = document.querySelector('#songCatalogMask .song-catalog-controls');
   const favoriteName = document.getElementById('songCatalogFavoriteName');
   if (!controls || !favoriteName) return;

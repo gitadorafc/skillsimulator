@@ -29,10 +29,6 @@
     RETRY_WAIT_MS: 300
   };
 
-  const detailAnchor = document.querySelector('a[href*="music_detail.html"]');
-  const DETAIL_TEMPLATE_URL = detailAnchor
-    ? new URL(detailAnchor.getAttribute('href'), location.href)
-    : new URL(`${ORIGIN}/game/gfdm/${encodeURIComponent(slug)}/p/music_detail.html`);
   const songs = [];
   const titleSet = new Set();
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

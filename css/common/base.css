@@ -1,0 +1,93 @@
+/* 色の変数と、サイト全体に共通する土台。 */
+
+html,
+body {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-color: #111827;
+  color: #f8fafc;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.light-mode,
+html.light-mode body {
+  background-color: #f8fafc;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hidden {
+  display: none !important;
+}
+
+body {
+  background: #0b1220;
+  --cleanup-page-dark: #0b1220;
+  --cleanup-control-dark: #111827;
+  --cleanup-card-dark: #1f2937;
+  --cleanup-card-light: #f3f4f6;
+}
+
+:root {
+  --skill-sparkle-cycle: 1.6s;
+  --app-accent: #276F86;
+  --app-accent-pressed: #1b5265;
+  --app-accent-soft: #e4f1f3;
+  --app-page-bottom-space: calc(72px + env(safe-area-inset-bottom,0px));
+}
+
+/* Apple/iOS系の考え方に寄せて、背景/カード/コントロールを階層化。
+   黒縁は常用せず、通常文字は濃色でコントラストを確保する。 */
+body.light-mode {
+  background: var(--app-light-page-bg, #e5e7eb) !important;
+  color: #111827 !important;
+  -webkit-text-stroke: 0 !important;
+  color-scheme: light !important;
+  --app-light-page-bg: #e5e7eb;
+  --app-light-card-bg: #f3f4f6;
+}
+
+body:not(.light-mode) {
+  --app-dark-user-list-bg: #0b1220;
+  --app-dark-control-bg: #111827;
+}
+
+body.admin-new-ui {
+  --app-accent: #246b82;
+  --app-accent-pressed: #19566a;
+  --app-accent-soft: #dceff2;
+  --admin-delete-bg: #2b1017;
+  --admin-delete-border: #7f1d1d;
+  --admin-delete-ink: #fca5a5;
+  --admin-form-control-height: 42px;
+  --admin-song-title-color: #ddd6fe;
+}
+
+body.admin-new-ui.light-mode {
+  --app-accent: #236d83;
+  --app-accent-pressed: #195568;
+  --app-accent-soft: #e4f1f3;
+  --admin-delete-bg: #fee2e2;
+  --admin-delete-border: #ef4444;
+  --admin-delete-ink: #b91c1c;
+  --admin-work-surface: #e5e7eb;
+  --admin-song-title-color: #5b21b6;
+}
+
+@media (min-width: 1100px) {
+  body.admin-new-ui {
+    --admin-side-width: 290px;
+    --admin-top-height: 50px;
+    --ui-scroll-body-pad-left: calc(var(--admin-side-width) + 6px);
+  }
+}

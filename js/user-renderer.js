@@ -1,25 +1,4 @@
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[character]));
-
-export function renderUserListPager({ totalPages, currentPage }) {
-  if (totalPages <= 1) return '';
-
-  const pageOptions = Array.from({ length: totalPages }, (_, index) => `
-    <option value="${index}" ${index === currentPage ? 'selected' : ''}>
-      ${index + 1} / ${totalPages}
-    </option>`).join('');
-
-  return `
-    <button type="button" class="user-pager-arrow" data-user-page="prev"
-      ${currentPage <= 0 ? 'disabled' : ''} aria-label="前のページ">◀</button>
-    <label class="user-pager-jump" aria-label="ページを選択">
-      <select data-user-page-select>${pageOptions}</select>
-    </label>
-    <button type="button" class="user-pager-arrow" data-user-page="next"
-      ${currentPage + 1 >= totalPages ? 'disabled' : ''} aria-label="次のページ">▶</button>
-  `;
-}
+import { escapeHtml } from './utils/dom.js';
 
 export function renderUserListRow({
   user,

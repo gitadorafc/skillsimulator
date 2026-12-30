@@ -1,4 +1,4 @@
-export function buildSkillShareText(skillLines) {
+function buildSkillShareText(skillLines) {
   // Xの共有画面で末尾のハッシュタグと認識候補が重なって見えないため、
   // ハッシュタグの後に改行を入れてカーソル位置を次の行へ送る。
   return `${skillLines.join('\n')}\n#GITADORASkillSimulator\n`;

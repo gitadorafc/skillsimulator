@@ -2,7 +2,7 @@
   <div class="tag-settings-dialog menu-screen-dialog">
     <div class="tag-settings-head">
       <strong id="tagSettingsTitle">タグ設定</strong>
-      <button id="btnCloseTagSettings" type="button" class="menu-back-btn" aria-label="戻る">戻る</button>
+      <button id="btnCloseTagSettings" type="button" aria-label="戻る">戻る</button>
     </div>
     <div class="tag-settings-body menu-screen-body">
       <p>タグは最大10個まで設定できます。削除したタグは登録曲からも外れます。</p>
@@ -17,26 +17,6 @@
   </div>
 </div>
 
-
-<div id="skillShareMask" class="site-dialog-mask">
-  <div class="skill-share-dialog menu-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="skillShareTitle">
-    <div class="skill-share-head">
-      <strong id="skillShareTitle">スキル対象の画像共有</strong>
-      <button id="btnCloseSkillShare" type="button" class="menu-back-btn">戻る</button>
-    </div>
-    <div class="skill-share-body menu-screen-body">
-      <p class="skill-share-note">共有するスキル対象を選択してください。「両方」はGF・DMの2枚をまとめて出力します。</p>
-      <div class="skill-share-options" role="group" aria-label="共有する機種">
-        <button type="button" class="skill-share-option" data-skill-share-selection="GF" aria-pressed="false">GFのみ</button>
-        <button type="button" class="skill-share-option" data-skill-share-selection="DM" aria-pressed="false">DMのみ</button>
-        <button type="button" class="skill-share-option" data-skill-share-selection="BOTH" aria-pressed="false">両方</button>
-      </div>
-      <button id="btnExecuteSkillShare" type="button" class="skill-share-execute">共有画像を作成する</button>
-    </div>
-  </div>
-</div>
-
-
 <div id="skillHistoryMask" class="site-dialog-mask">
   <div class="skill-history-dialog menu-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="skillHistoryTitle">
     <div class="skill-history-head">
@@ -44,18 +24,10 @@
         <strong id="skillHistoryTitle">現在のスキル対象を共有・保存</strong>
         <div id="skillHistoryContext" class="skill-history-context"></div>
       </div>
-      <button id="btnCloseSkillHistory" type="button" class="menu-back-btn">戻る</button>
+      <button id="btnCloseSkillHistory" type="button">戻る</button>
     </div>
     <div class="skill-history-body menu-screen-body">
       <div id="skillHistoryListView">
-        <div id="skillHistoryLegacyControls" class="hidden">
-          <div class="skill-history-save-title">現在のスキル対象を保存</div>
-          <div class="skill-history-save-options" role="group" aria-label="保存する機種">
-            <button type="button" class="skill-history-save-option" data-skill-history-instrument="GF" aria-pressed="false">GF</button>
-            <button type="button" class="skill-history-save-option" data-skill-history-instrument="DM" aria-pressed="false">DM</button>
-            <button id="btnSaveSkillHistory" type="button" class="skill-history-save-option skill-history-save-submit">保存する</button>
-          </div>
-        </div>
         <div id="skillHistoryUnifiedControls">
           <div class="skill-history-control-row">
             <span class="skill-history-control-label" id="skillHistoryInstrumentLabel">対象機種</span>
@@ -100,7 +72,7 @@
           </div>
           <div id="skillRankingContext" class="skill-ranking-context"></div>
         </div>
-        <button id="btnCloseSkillRanking" type="button" class="menu-back-btn">戻る</button>
+        <button id="btnCloseSkillRanking" type="button">戻る</button>
       </div>
       <div class="skill-ranking-fixed-controls">
         <div class="skill-ranking-range">
@@ -139,7 +111,7 @@
   <div class="song-catalog-dialog menu-screen-dialog">
     <div class="song-catalog-head">
       <div><strong id="songCatalogTitle">曲データ一覧</strong><div id="songCatalogVersion" class="song-catalog-version"></div></div>
-      <button id="btnCloseSongCatalog" type="button" class="menu-back-btn">戻る</button>
+      <button id="btnCloseSongCatalog" type="button">戻る</button>
     </div>
     <div id="songCatalogFavoriteName" class="song-catalog-favorite-name hidden">
       <input id="songCatalogFavoriteNameInput" type="text" maxlength="24" aria-label="お気に入りリストの名前" placeholder="リスト名（24文字まで）">
@@ -177,7 +149,7 @@
         <strong id="officialSkillRankingTitle">公式スキルランキング</strong>
         <div id="officialSkillRankingContext" class="official-ranking-context"></div>
       </div>
-      <button id="btnCloseOfficialSkillRanking" type="button" class="menu-back-btn">戻る</button>
+      <button id="btnCloseOfficialSkillRanking" type="button">戻る</button>
     </div>
     <div class="official-ranking-fixed-controls">
       <div class="official-ranking-tabs" role="tablist" aria-label="機種">
@@ -208,7 +180,7 @@
   <div class="feedback-dialog support-dialog menu-screen-dialog">
     <div class="app-menu-head">
       <strong>運営を支援する</strong>
-      <button id="btnCloseSupport" type="button" class="menu-back-btn">戻る</button>
+      <button id="btnCloseSupport" type="button">戻る</button>
     </div>
     <div class="support-dialog-body menu-screen-body">
       <p>GITADORA Skill Simulatorは無料で公開・運営しています。</p>
@@ -228,7 +200,7 @@
   <div class="feature-settings-dialog menu-screen-dialog">
     <div class="app-menu-head">
       <strong>機能設定</strong>
-      <button id="btnCloseFeatureSettings" type="button" class="menu-back-btn">戻る</button>
+      <button id="btnCloseFeatureSettings" type="button">戻る</button>
     </div>
 
     <div class="feature-settings-body menu-screen-body">
@@ -288,7 +260,7 @@
   <div class="feature-settings-dialog account-switch-dialog menu-screen-dialog">
     <div class="app-menu-head">
       <strong>ユーザー切替</strong>
-      <button id="btnCloseAccountSwitch" type="button" class="menu-back-btn">戻る</button>
+      <button id="btnCloseAccountSwitch" type="button">戻る</button>
     </div>
     <div class="account-switch-body menu-screen-body">
       <div class="account-switch-note">この端末に保存したユーザーを切り替えます。パスワードは保存しません。</div>
@@ -309,7 +281,7 @@
   <div class="feedback-dialog menu-screen-dialog">
     <div class="app-menu-head">
       <strong>要望・不具合報告</strong>
-      <button id="btnCloseFeedback" type="button" class="menu-back-btn">戻る</button>
+      <button id="btnCloseFeedback" type="button">戻る</button>
     </div>
     <div class="feedback-body menu-screen-body">
       <label for="feedbackCategory">種類</label>
@@ -350,7 +322,7 @@
 
 <div id="howToMask" class="site-dialog-mask">
   <div class="howto-dialog menu-screen-dialog">
-    <div class="app-menu-head"><strong id="howToTitle">使い方</strong><button id="btnCloseHowTo" type="button" class="menu-back-btn">戻る</button></div>
+    <div class="app-menu-head"><strong id="howToTitle">使い方</strong><button id="btnCloseHowTo" type="button">戻る</button></div>
     <div class="howto-body menu-screen-body">
       <nav class="howto-index" aria-label="使い方の目次">
         <strong>項目を選んで移動</strong>
@@ -466,7 +438,7 @@
   <div class="rival-manage-dialog menu-screen-dialog">
     <div class="app-menu-head">
       <strong>ライバル管理</strong>
-      <button id="btnCloseRivalManage" type="button" class="menu-back-btn">戻る</button>
+      <button id="btnCloseRivalManage" type="button">戻る</button>
     </div>
     <div class="section-note rival-manage-note">ライバルのTOTALスキルを確認できます。ユーザー名をタップするとスキル対象を表示します。GF / DMそれぞれ最大10件です。</div>
     <div class="rival-manage-block">
@@ -484,7 +456,7 @@
   <div class="mypage-sheet menu-screen-dialog">
     <div class="mypage-title-row">
       <h3>マイページ</h3>
-      <button id="btnCloseMypage" type="button" class="mypage-close menu-back-btn">戻る</button>
+      <button id="btnCloseMypage" type="button" class="mypage-close">戻る</button>
     </div>
     <label style="display:block;font-size:11px;font-weight:900;margin-bottom:4px;">ユーザー名</label>
     <div class="mypage-name-row">
@@ -533,7 +505,7 @@
         <div class="skill-sync-kicker">e-amusement連携</div>
         <h3 id="skillSyncDialogTitle">スキル対象を同期する</h3>
       </div>
-      <button id="btnCloseSkillSync" type="button" class="skill-sync-close menu-back-btn">戻る</button>
+      <button id="btnCloseSkillSync" type="button" class="skill-sync-close">戻る</button>
     </div>
 
     <div id="skillSyncDialogNote" class="skill-sync-note">
@@ -587,53 +559,6 @@
     </div>
     </div>
 
-  </div>
-</div>
-
-<div id="allScoreSyncMask" class="site-dialog-mask">
-  <div class="skill-sync-dialog menu-screen-dialog">
-    <div class="skill-sync-head">
-      <div>
-        <div class="skill-sync-kicker">e-amusement連携</div>
-        <h3 id="allScoreSyncTitle">全曲同期</h3>
-      </div>
-      <button id="btnCloseAllScoreSync" type="button" class="skill-sync-close menu-back-btn">戻る</button>
-    </div>
-
-    <div class="skill-sync-note">
-      <strong>e-amusement連携</strong><br>
-      GITADORA公式サイトの曲別成績から、達成率がある譜面を取得して登録します。
-    </div>
-
-    <div id="allScoreSyncStatus" class="skill-sync-status skill-sync-status-top">待機中</div>
-
-    <div class="skill-sync-step">
-      <span class="skill-sync-step-no">1</span>
-      <div>
-        <strong>全曲同期用ブックマークを作成</strong>
-        <div class="section-note">一度作成すれば「最高難易度」「全難易度」の両方で同じブックマークを使えます。</div>
-        <div class="skill-sync-actions">
-          <button id="btnCopyAllScoreSync" type="button">コードをコピー</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="skill-sync-step">
-      <span class="skill-sync-step-no">2</span>
-      <div>
-        <strong>GITADORA公式サイトを開く</strong>
-        <div class="section-note">このボタンから開いた曲別成績ページで、全曲同期用ブックマークを実行してください。</div>
-        <button id="btnOpenAllScoreSyncEamusement" type="button" class="btn-open-eamusement">GITADORA公式サイトを開く</button>
-      </div>
-    </div>
-
-    <div class="skill-sync-step">
-      <span class="skill-sync-step-no">3</span>
-      <div>
-        <strong>取得・登録</strong>
-        <div id="allScoreSyncModeNote" class="section-note"></div>
-      </div>
-    </div>
   </div>
 </div>
 

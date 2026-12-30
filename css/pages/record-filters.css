@@ -1,0 +1,326 @@
+/* 登録曲タブの検索・絞り込み。 */
+
+.search-bar-container {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 6px;
+  background: #0b1220;
+}
+
+.search-input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #4b5563;
+  background: #1f2937;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  border-radius: 4px;
+  min-height: 42px;
+}
+
+/* 登録タブ: 検索 + 複合フィルタ */
+#searchArea.search-bar-container {
+  display: block;
+}
+
+.record-search-row {
+  display: flex;
+  gap: 7px;
+}
+
+.record-search-row .search-input {
+  min-width: 0;
+}
+
+.record-filter-row {
+  margin-top: 7px;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: flex-end !important;
+  gap: 7px !important;
+}
+
+.record-filter-row select {
+  width: 100%;
+  height: 38px;
+  padding: 0 34px 0 10px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.record-rank-filter-group {
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 7px;
+  min-width: 0;
+  min-height: 38px;
+  display: contents;
+}
+
+.record-rank-filter-field {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  color: #e5e7eb;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+  min-width: 0;
+  width: 100%;
+}
+
+.record-rank-filter-field select {
+  width: auto !important;
+  min-width: 0;
+  height: 38px;
+  padding-left: 8px;
+}
+
+body.light-mode .record-rank-filter-field {
+  color: #111827;
+}
+
+/* ヘッダー・スコア帯・タブ周辺 */
+body.light-mode .p-header,
+body.light-mode .user-header-row,
+body.light-mode .score-row,
+body.light-mode .p-tabs,
+body.light-mode .search-bar-container,
+body.light-mode #searchArea,
+body.light-mode .users-toolbar,
+body.light-mode .user-detail-header,
+body.light-mode .user-detail-summary,
+body.light-mode .user-detail-tabs,
+body.light-mode .user-detail-sticky {
+  background: var(--app-light-page-bg, #e5e7eb) !important;
+  color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* 登録タブの検索・フィルタ */
+body.light-mode .search-input,
+body.light-mode .record-filter-row select {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* フィルタのラベル/疑似セレクトを黒背景にしない */
+body.light-mode .record-filter-row > * {
+  color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* iOS Safariでコンテンツ末尾の余白までダーク背景が見えないようにする */
+/* 登録タブの検索・フィルタ */
+body.light-mode #recordTypeFilter option,
+body.light-mode #recordFcFilter option {
+  background: #ffffff !important;
+  color: #111827 !important;
+}
+
+/* 検索・フィルタは「操作できる面」と認識できる白系 */
+body.light-mode #domSearch,
+body.light-mode #recordTypeFilter,
+body.light-mode #recordFcFilter {
+  background: #f8fafc !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border: 1px solid #94a3b8 !important;
+  box-shadow: 0 1px 1px rgba(15,23,42,.06) !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+@media (max-width: 430px) {
+  .record-search-row {
+    flex-wrap: nowrap;
+  }
+
+  .record-search-row .search-input {
+    flex: 1 1 auto;
+  }
+
+  .record-search-row .btn-add-inline {
+    flex: 0 0 auto;
+  }
+}
+
+#recordTagFilterField {
+  min-width: 0;
+}
+
+body.skill-target-columns #recordTypeFilter {
+  display: none !important;
+}
+
+body.skill-target-columns .record-filter-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.record-type-filter-field {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  color: #e5e7eb;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+body.light-mode .record-type-filter-field {
+  color: #111827;
+}
+
+body.skill-target-columns #recordTypeFilterField {
+  display: none !important;
+}
+
+#recordTypeFilter,
+#recordClearRankFilter,
+#recordFcFilter,
+#recordTagFilter {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  height: 38px !important;
+  padding: 0 32px 0 10px !important;
+  background-color: #111827 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23e5e7eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-position: calc(100% - 10px) 50% !important;
+  background-size: 16px 16px !important;
+  background-repeat: no-repeat !important;
+  color: #e5e7eb !important;
+  -webkit-text-fill-color: #e5e7eb !important;
+  border: 1px solid #475569 !important;
+  border-radius: 7px !important;
+  color-scheme: dark !important;
+  width: 100% !important;
+}
+
+body.light-mode #recordTypeFilter,
+body.light-mode #recordClearRankFilter,
+body.light-mode #recordFcFilter,
+body.light-mode #recordTagFilter {
+  padding: 0 32px 0 10px !important;
+  background-color: #f8fafc !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-position: calc(100% - 10px) 50% !important;
+  background-size: 16px 16px !important;
+  background-repeat: no-repeat !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border: 1px solid #94a3b8 !important;
+  color-scheme: light !important;
+}
+
+/* 登録画面の固定操作領域。 */
+body.light-mode #searchArea,
+body.light-mode .record-search-row,
+body.light-mode .record-filter-row {
+  background: var(--app-light-page-bg) !important;
+  background-image: none !important;
+}
+
+body.light-mode .record-filter-row > *,
+body.light-mode .record-type-filter-field,
+body.light-mode .record-rank-filter-group,
+body.light-mode .record-rank-filter-field,
+body.light-mode .record-filter-row label,
+body.light-mode .record-filter-row label > span {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+body :is(#appScreen > .p-header, #appScreen > .p-container, .p-tabs, .search-bar-container, .user-list-header-slot, .user-list-sticky, .user-detail-sticky, .user-detail-tabs, .user-detail-body, .admin-header, .admin-body) {
+  background-image: none;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 5px;
+}
+
+/* Existing admin-only filter interaction; keep this separate from responsive layout. */
+body.admin-new-ui :is(#searchArea #btnAdminRecordFilters, #userListHeaderSlot #btnAdminUserFilters, .admin-filter-toggle-button) {
+  border: 1px solid #415671;
+  background: #23344a;
+  color: #eaf3ff;
+  cursor: pointer;
+}
+
+body.admin-new-ui #searchArea {
+  position: relative;
+  z-index: 15;
+}
+
+body.admin-new-ui #searchArea .record-filter-row {
+  display: none !important;
+}
+
+body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row {
+  display: grid !important;
+  z-index: 35;
+  right: 4px;
+  width: min(590px,calc(100% - 8px));
+  margin-top: 2px;
+  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+}
+
+body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row label {
+  min-width: 0;
+}
+
+body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row select {
+  width: 100%;
+  min-width: 0;
+}
+
+body.admin-new-ui :is(#searchArea #btnAdminRecordFilters, #userListHeaderSlot #btnAdminUserFilters, .admin-filter-toggle-button) svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+@media (max-width: 650px) {
+  body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+}
+
+body.admin-new-ui #searchArea .record-search-row {
+  grid-template-columns: minmax(0,1fr) 42px 42px;
+}
+
+body.admin-new-ui.skill-target-columns :is(#viewSkill, #viewAllManage, #userDetailSkill, #userDetailRecords) :is(.sk-section, .admin-records-pane, .list-container, .ar-register-view, .ar-record-grid) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  body.admin-new-ui #appScreen > .p-header > #searchArea {
+    max-height: none;
+    overflow: visible;
+  }
+
+  body.admin-new-ui #appScreen > .p-header > #searchArea.admin-filters-expanded .record-filter-row {
+    right: 8px;
+    left: auto;
+    width: min(590px,calc(100vw - var(--admin-side-width) - 24px));
+    padding: 16px;
+    border: 1px solid #3d678a;
+    background: #16263c;
+    box-shadow: 0 12px 30px #000b;
+  }
+}

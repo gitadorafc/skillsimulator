@@ -1,0 +1,690 @@
+/* メニューと、メニューから開く画面の共通の見出し・枠。 */
+
+.admin-entry {
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 11px;
+  font-weight: bold;
+  margin-left: auto;
+}
+
+@media (max-width: 520px) {
+  .admin-entry {
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }
+}
+
+.menu-entry {
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #fff;
+  border-radius: 7px;
+  min-width: 38px;
+  height: 34px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+/* MENUは内容量に合わせ、必要な時だけ内部スクロール */
+.app-menu-sheet {
+  width: min(88vw,380px);
+  background: #0f172a;
+  color: #fff;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 14px;
+  position: absolute;
+  top: 58px;
+  right: 10px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.45);
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  height: auto !important;
+  max-height: calc(100dvh - 40px) !important;
+  overflow-y: auto !important;
+}
+
+.app-menu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.app-menu-head button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 20px;
+}
+
+.app-menu-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 12px;
+  margin: 7px 0;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  background: #111827;
+  color: #fff;
+  font-weight: 800;
+  text-align: left;
+}
+
+.app-menu-version {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #334155;
+  padding-bottom: 0 !important;
+}
+
+.app-menu-version label {
+  display: block;
+  font-size: 9px;
+  color: #94a3b8;
+  font-weight: 900;
+  margin-bottom: 5px;
+}
+
+.app-menu-version select {
+  width: 100%;
+  min-height: 40px;
+}
+
+/* MENU */
+body.light-mode .app-menu-head,
+body.light-mode .app-menu-head strong {
+  color: #111827 !important;
+}
+
+/* MENUボタン：背景と同色、三本線は黒 */
+body.light-mode #btnMenu,
+body.light-mode .menu-entry {
+  background: #f3f4f6 !important;
+  border-color: #cbd5e1 !important;
+  color: #111827 !important;
+}
+
+body.light-mode #btnMenu::before,
+body.light-mode #btnMenu::after {
+  color: #111827 !important;
+}
+
+/* MENUモーダルも薄グレー */
+body.light-mode .app-menu-sheet {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+body.light-mode .app-menu-item {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border-color: #64748b !important;
+}
+
+.app-code-version {
+  margin-top: 7px;
+  width: 100%;
+  text-align: right;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+body.light-mode .app-code-version {
+  color: #64748b !important;
+}
+
+#menuOfuseSupport.app-menu-item {
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+/* VERSIONは他のMENU項目と同じ横幅 */
+.app-menu-version,
+.app-menu-version #versionSelect {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* MENU配下画面の「戻る」を共通の枠付きボタンへ */
+#menuMask {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+}
+
+#menuMask .app-menu-sheet {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  max-height: calc(100dvh - 32px) !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  border-radius: 14px !important;
+}
+
+/* MENU内のVERSION末尾に余計な追加余白は入れない */
+
+@media (max-width: 600px) {
+  #menuMask .app-menu-sheet {
+    max-width: 460px !important;
+    max-height: calc(100dvh - 24px) !important;
+  }
+}
+
+body.light-mode .song-catalog-dialog,
+body.light-mode .song-catalog-row {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+/* 要望・不具合 */
+#menuMask .app-menu-group-label {
+  margin: 9px 2px 3px;
+  padding-top: 9px;
+  border-top: 1px solid #253247;
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+#menuMask .app-menu-head + .app-menu-group-label {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+#menuMask .app-menu-item {
+  margin: 4px 0;
+  padding: 12px;
+}
+
+body.light-mode #menuMask .app-menu-group-label {
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+#menuMask .app-menu-head {
+  position: sticky !important;
+  top: -16px !important;
+  z-index: 20 !important;
+  margin: -16px -16px 10px !important;
+  padding: 16px 16px 10px !important;
+  background: #111827 !important;
+  border-bottom: 1px solid #334155 !important;
+}
+
+body.light-mode #menuMask .app-menu-head {
+  background: #f8fafc !important;
+  border-bottom-color: #cbd5e1 !important;
+}
+
+body.admin-new-ui :is(#btnDeleteAccount, #tagSettingsMask .tag-settings-row button[data-delete-tag], #rivalManageMask .favorite-user-row > .remove, .account-switch-remove, #btnDeleteEditingScore, .skill-history-delete, .admin-board-post-actions button.danger, #btnAdminBulkDeleteScores, #btnAdminDeleteSelectedUsers, #btnAdminMasterMobileDelete, .admin-delete, .btn-version-delete, button.master-row-delete[data-admin-delete-master-row]) {
+  background: var(--admin-delete-bg) !important;
+  border: 1px solid var(--admin-delete-border) !important;
+  color: var(--admin-delete-ink) !important;
+  -webkit-text-fill-color: var(--admin-delete-ink) !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+}
+
+body.admin-new-ui :is(#btnDeleteAccount, #tagSettingsMask .tag-settings-row button[data-delete-tag], #rivalManageMask .favorite-user-row > .remove, .account-switch-remove, #btnDeleteEditingScore, .skill-history-delete, .admin-board-post-actions button.danger, #btnAdminBulkDeleteScores, #btnAdminDeleteSelectedUsers, #btnAdminMasterMobileDelete, .admin-delete, .btn-version-delete, button.master-row-delete[data-admin-delete-master-row]):not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+/* Shared visibility. The sidebar is available only in the desktop range. */
+.admin-desktop-menu-tree {
+  display: none;
+}
+
+@media (width < 1100px) {
+  body.admin-new-ui #appScreen > .p-header > .admin-desktop-menu-tree {
+    display: none;
+  }
+}
+
+/* Shared workspace header is generated once for every admin menu.
+   No per-screen header geometry, title font or back-button rules. */
+body.admin-new-ui .admin-workspace-header {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0 0 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #30445c;
+}
+
+body.admin-new-ui .admin-workspace-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+body.admin-new-ui .admin-workspace-title > :is(h1, h2, h3, strong) {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: #f8fafc;
+  font-size: 19px !important;
+  font-weight: 900;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+body.admin-new-ui .admin-workspace-title > :not(h1, h2, h3, strong) {
+  margin: 0;
+  color: #9fb5ca;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+body.admin-new-ui .admin-workspace-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+body.admin-new-ui.light-mode .admin-workspace-header {
+  border-bottom-color: #cbd5e1;
+}
+
+body.admin-new-ui.light-mode .admin-workspace-title > :is(h1, h2, h3, strong) {
+  color: #17243a;
+}
+
+body.admin-new-ui.light-mode .admin-workspace-title > :not(h1, h2, h3, strong) {
+  color: #526579;
+}
+
+/* Admin menu presentation shared across desktop workspace pages and compact
+   modal sheets. Placement and dimensions are intentionally NOT shared. */
+body.admin-new-ui .menu-screen-dialog {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid #30445c;
+  background: #081327;
+}
+
+@media (width < 1100px) {
+  /* Mobile/tablet administrator MENU: readable entries without changing geometry. */
+  body.admin-new-ui #menuMask .app-menu-item {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  body.admin-new-ui #menuMask .app-menu-group-label {
+    font-size: 12px;
+  }
+
+  body.admin-new-ui :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
+    background: rgba(2,6,23,.72) !important;
+    -webkit-backdrop-filter: blur(2px) !important;
+    backdrop-filter: blur(2px) !important;
+    padding: 16px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body.admin-new-ui.light-mode :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
+    background: rgba(15,23,42,.25) !important;
+  }
+
+  body.admin-new-ui :is(#menuMask > .app-menu-sheet, #mypageModal > .mypage-sheet, #featureSettingsMask > .menu-screen-dialog, #tagSettingsMask > .menu-screen-dialog, #skillSyncMask > .menu-screen-dialog, #allScoreSyncMask > .menu-screen-dialog, #skillShareMask > .menu-screen-dialog, #skillHistoryMask > .menu-screen-dialog, #skillRankingMask > .menu-screen-dialog, #officialSkillRankingMask > .menu-screen-dialog, #rivalManageMask > .menu-screen-dialog, #songCatalogMask > .menu-screen-dialog, #howToMask > .menu-screen-dialog, #feedbackMask > .menu-screen-dialog, #supportMask > .menu-screen-dialog, #accountSwitchMask > .menu-screen-dialog) {
+    position: relative !important;
+    flex-shrink: 1;
+    width: 100% !important;
+    max-width: 520px !important;
+    max-height: calc(100dvh - 32px) !important;
+    margin: 0 auto !important;
+    padding: 16px !important;
+    border-radius: 14px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body.admin-new-ui :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
+    padding: 12px !important;
+  }
+
+  body.admin-new-ui :is(#menuMask > .app-menu-sheet, #mypageModal > .mypage-sheet, #featureSettingsMask > .menu-screen-dialog, #tagSettingsMask > .menu-screen-dialog, #skillSyncMask > .menu-screen-dialog, #allScoreSyncMask > .menu-screen-dialog, #skillShareMask > .menu-screen-dialog, #skillHistoryMask > .menu-screen-dialog, #skillRankingMask > .menu-screen-dialog, #officialSkillRankingMask > .menu-screen-dialog, #rivalManageMask > .menu-screen-dialog, #songCatalogMask > .menu-screen-dialog, #howToMask > .menu-screen-dialog, #feedbackMask > .menu-screen-dialog, #supportMask > .menu-screen-dialog, #accountSwitchMask > .menu-screen-dialog) {
+    max-width: 460px !important;
+    max-height: calc(100dvh - 24px) !important;
+  }
+}
+
+/* Shared menu content uses a single panel padding and aligned header. */
+body.admin-new-ui .admin-workspace-panel {
+  padding: 16px !important;
+}
+
+/* Admin menu action buttons have a content-sized width and align right.
+   Tabs/segmented selectors, expandable song rows, card editing buttons and
+   filter controls deliberately retain their own widths. */
+body.admin-new-ui .admin-workspace-panel :is(#btnSaveFeatureSettings, #btnSaveTagSettings, #btnSubmitFeedback, #btnExecuteSkillShare, #btnCopyOfficialRankingScript, #btnAddTagSetting, #btnAddSwitchAccount, #btnMypageUserSwitch, #btnLogout, #btnDeleteAccount, #btnLoadMoreSkillHistory, #btnLoadSkillRanking, #btnShowSongCatalog, #btnSaveSongCatalogFavoriteName, #btnShareSkillHistory, #btnCopySkillSync, #btnCopyAllScoreSync, #btnOpenEamusement, #btnOpenAllScoreSyncEamusement, .support-ofuse-button, .official-ranking-import .btn-submit) {
+  display: table;
+  width: max-content !important;
+  max-width: 100% !important;
+  min-width: 0;
+  flex: 0 0 auto !important;
+  margin-left: auto;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+body.admin-new-ui .admin-workspace-panel #btnLoadSkillRanking {
+  width: auto !important;
+  padding: 0 12px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+body.admin-new-ui :is(#btnChangeUsername, #btnChangePassword, #btnSaveXId, #btnSaveFeatureSettings, #btnSaveTagSettings, #btnSubmitFeedback, #btnAddSwitchAccount, #btnOpenLevelCorrection, #btnShowSongCatalog, #btnCopyOfficialRankingScript, #btnCopySkillSync, #btnCopyAllScoreSync, #btnOpenEamusement, .support-ofuse-button) {
+  background: var(--app-accent) !important;
+  border-color: var(--app-accent) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* Secondary action is deliberately distinct from the primary Save button. */
+body.admin-new-ui .admin-workspace-panel #btnAddTagSetting {
+  grid-column: 2;
+  grid-row: 4;
+  align-self: center;
+  margin: 0 !important;
+  background: #283b50 !important;
+  border: 1px dashed #7892ac !important;
+  color: #dce9f6 !important;
+  -webkit-text-fill-color: #dce9f6 !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 16px !important;
+  line-height: 1 !important;
+}
+
+body.admin-new-ui.light-mode .admin-workspace-panel #btnAddTagSetting {
+  background: #e7eef6 !important;
+  border-color: #8ca4b9 !important;
+  color: #25445f !important;
+  -webkit-text-fill-color: #25445f !important;
+}
+
+/* One height rule for ordinary admin input and its adjacent action button. */
+body.admin-new-ui :is(#mypageModal .mypage-name-row > input, #mypageModal .mypage-name-row > .btn-name-change, #tagSettingsMask .tag-settings-row > input, #tagSettingsMask .tag-settings-row > button, #tagSettingsMask .tag-settings-rows input, #feedbackMask #feedbackDevice, #feedbackMask #feedbackBrowser, #feedbackMask #feedbackCategory, #featureSettingsMask .feature-setting-select, #adminBoardEditorMask input:not([type=checkbox]):not([type=radio]):not([type=file]), #adminBoardEditorMask select) {
+  height: var(--admin-form-control-height) !important;
+  min-height: var(--admin-form-control-height) !important;
+  max-height: var(--admin-form-control-height) !important;
+}
+
+body.admin-new-ui .menu-screen-body {
+  min-width: 0;
+}
+
+body.admin-new-ui.light-mode .menu-screen-dialog {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+@media (min-width: 1100px) {
+  body.admin-new-ui #appScreen > .p-header #btnMenu {
+    display: none;
+  }
+
+  body.admin-new-ui #appScreen > .p-header > .admin-desktop-menu-tree {
+    position: fixed;
+    top: var(--admin-top-height);
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: var(--admin-side-width);
+    height: auto;
+    overflow-y: auto;
+    padding: 8px 9px 16px;
+    background: #101b2d;
+    border-right: 1px solid #30425a;
+    z-index: 90;
+  }
+
+  body.admin-new-ui .admin-desktop-menu-caption {
+    font-size: 14px;
+    font-weight: 750;
+    color: #dce8f7;
+    padding: 5px 2px 9px;
+  }
+
+  body.admin-new-ui .admin-menu-group {
+    margin: 3px 0 6px;
+    border: 1px solid #405772;
+    border-radius: 5px;
+    background: #1c2d42;
+    overflow: hidden;
+  }
+
+  body.admin-new-ui .admin-menu-group > summary {
+    display: list-item;
+    min-height: 34px;
+    padding: 8px 7px;
+    color: #e1ecfc;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  body.admin-new-ui .admin-menu-group[open] > summary {
+    background: #263e59;
+    border-bottom: 1px solid #405772;
+  }
+
+  body.admin-new-ui .admin-menu-tree-item {
+    display: block;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-top: 1px solid #30445c;
+    background: transparent;
+    color: #e2eaf5;
+    text-align: left;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.admin-new-ui .admin-menu-tree-item:hover {
+    background: #284a75;
+  }
+
+  body.admin-new-ui .admin-menu-tree-item.is-selected,
+  body.admin-new-ui .admin-menu-tree-item.is-selected:hover {
+    background: #284a75;
+    color: #fff;
+    font-weight: 800;
+  }
+
+  /* Desktop light theme: the admin sidebar should follow the page theme.
+     These are the light counterparts of the sidebar's dark-only rules above. */
+  body.admin-new-ui.light-mode #appScreen > .p-header > .admin-desktop-menu-tree {
+    background: #e5e7eb;
+    border-right-color: #94a3b8;
+  }
+
+  body.admin-new-ui.light-mode .admin-desktop-menu-caption {
+    color: #17243a;
+  }
+
+  body.admin-new-ui.light-mode .admin-menu-group {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  body.admin-new-ui.light-mode .admin-menu-group > summary {
+    color: #1e293b;
+  }
+
+  body.admin-new-ui.light-mode .admin-menu-group[open] > summary {
+    background: #dbe4ef;
+    border-bottom-color: #94a3b8;
+  }
+
+  body.admin-new-ui.light-mode .admin-menu-tree-item {
+    background: transparent;
+    color: #1e293b;
+    border-top-color: #cbd5e1;
+  }
+
+  body.admin-new-ui.light-mode .admin-menu-tree-item:hover {
+    background: #dbeafe;
+  }
+
+  body.admin-new-ui.light-mode .admin-menu-tree-item.is-selected,
+  body.admin-new-ui.light-mode .admin-menu-tree-item.is-selected:hover {
+    background: #bfdbfe;
+    color: #17243a;
+  }
+
+  body.admin-new-ui.light-mode .admin-desktop-version-area {
+    border-top-color: #94a3b8;
+  }
+
+  body.admin-new-ui.light-mode .admin-desktop-version-area > label,
+  body.admin-new-ui.light-mode .admin-desktop-app-version {
+    color: #334155;
+  }
+
+  body.admin-new-ui.light-mode .admin-desktop-version-select {
+    background: #fff;
+    color: #17243a;
+    border-color: #94a3b8;
+  }
+
+  body.admin-new-ui .admin-desktop-version-area {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 12px 5px 10px;
+    border-top: 1px solid #30445c;
+    min-width: 0;
+  }
+
+  /* Version metadata shares one dark-mode color and weight; individual size/flow stays distinct. */
+  body.admin-new-ui .admin-desktop-version-area > label,
+  body.admin-new-ui .admin-desktop-app-version {
+    color: #a8c4dc;
+    font-weight: 750;
+    font-size: 11px;
+  }
+
+  body.admin-new-ui .admin-desktop-version-select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background: #0f1d30;
+    color: #e1ecfc;
+    border: 1px solid #405772;
+    border-radius: 5px;
+    padding: 9px 6px;
+    font: inherit;
+    font-size: 12px;
+  }
+
+  body.admin-new-ui .admin-desktop-app-version {
+    font-family: inherit;
+    line-height: 1.4;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Shared desktop work-area geometry: menu sheets and user detail occupy the
+     same space, while scrolling, padding and stacking remain specific to each. */
+  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #userDetailPage.user-detail-page) {
+    position: fixed !important;
+    inset: var(--admin-top-height) 0 0 var(--admin-side-width) !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+  }
+
+  /* Desktop menu destinations are work-area pages, not viewport-wide modal sheets. */
+  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) {
+    padding: 12px !important;
+    margin: 0 !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    background: var(--admin-work-surface,#0c1728) !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  body.admin-new-ui :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) > :first-child {
+    position: relative !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  body.admin-new-ui.light-mode :is(#mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask) > :first-child {
+    background: #f8fafc !important;
+    color: #17243a !important;
+    border-color: #cbd5e1 !important;
+  }
+}
+
+@media (width < 1100px) {
+  body.admin-new-ui #appScreen > .p-header :is(#btnMenu, #btnRefreshApp) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    min-width: 38px;
+    max-width: 38px;
+    height: 38px;
+    min-height: 38px;
+    max-height: 38px;
+    padding: 0;
+    margin: 0;
+    font-size: 21px;
+    line-height: 1;
+  }
+}

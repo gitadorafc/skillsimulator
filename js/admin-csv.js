@@ -1,4 +1,5 @@
-import { normalizeSongTitle } from './song-title.js?v=4_15_6';
+import { normalizeSongTitle } from './song-title.js';
+import { INITIAL_GROUPS } from './utils/song-constants.js';
 
 export function csvEscape(value) {
   return `"${String(value ?? '').replace(/"/g, '""')}"`;
@@ -63,13 +64,6 @@ function parseCsvBoolean(value, label, rowNumber) {
   if (['0', 'FALSE', 'NO', 'N', 'OFF', '×', '未', 'OTHER'].includes(normalized)) return false;
   throw new Error(`${rowNumber}行目の${label}は 1 または 0 で入力してください。`);
 }
-
-const VALID_INITIAL_GROUPS = new Set([
-  '記号・数字',
-  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  'あ行','か行','さ行','た行','な行',
-  'は行','ま行','や行','ら行','わ行'
-]);
 
 function normalizeDuplicateOrders(rows) {
   const byInitial = new Map();
@@ -139,7 +133,7 @@ export function parseMasterCsv(text, parts) {
     const title = normalizeSongTitle(titleRaw) || null;
     const initialRaw = valueAt(initialColumn);
     const initialGroup = initialRaw || null;
-    if (initialGroup && !VALID_INITIAL_GROUPS.has(initialGroup)) {
+    if (initialGroup && !INITIAL_GROUPS.includes(initialGroup)) {
       throw new Error(`${rowNumber}行目の頭文字が不正です。`);
     }
     const orderRaw = valueAt(orderColumn).replace(/,/g, '');

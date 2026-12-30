@@ -1,4 +1,4 @@
-/* === v21 FIX28: SINGLE SOURCE OF TRUTH / SKILL COLOR TABLE ===
+/* スキルカラーの一覧表。
    サイト表示・ユーザーリスト・共有画像は、すべてこのテーブルを参照する。
    配色を変更するときは原則ここだけ変更する。
 */
@@ -43,12 +43,6 @@ export function getSkillColorRowByTotalValue(totalValue) {
     || SKILL_COLOR_TABLE[SKILL_COLOR_TABLE.length - 1];
 }
 
-function skillColorCss(row) {
-  if (!row) return '#ffffff';
-  if (row.type === 'solid') return row.color;
-  return `linear-gradient(${row.direction || '90deg'}, ${row.stops.map(([color,pos]) => `${color} ${pos}%`).join(', ')})`;
-}
-
 function skillColorVerticalCss(row) {
   if (!row) return '#ffffff';
 
@@ -83,8 +77,6 @@ function installSkillColorCss() {
   style.id = 'skill-color-table-style';
 
   style.textContent = SKILL_COLOR_TABLE.map(row => {
-    const paint = row.type === 'solid' ? row.color : skillColorCss(row);
-
     // TOTAL / HOT / OTHER / ユーザーリスト等の文字色
     const textPaint = skillColorVerticalCss(row);
     const textRule = row.type === 'solid'
@@ -163,25 +155,14 @@ function installSkillColorCss() {
         `animation:none!important;}`
       : '';
 
-    // スキル対象・登録曲の「外枠だけ」は170degグラデーションにする。
-    // スキル値の左右帯、ヘッダー、共有画像には sidePaint をそのまま使うため影響しない。
-    const borderPaint = row.type === 'solid'
-      ? row.color
-      : `linear-gradient(170deg, ${row.stops.map(([color,pos]) => `${color} ${pos}%`).join(', ')})`;
-
-    const cardBorderRule =
-      `.dc-card:has(.skill-box-${row.rank}){--song-skill-border:${borderPaint};}` +
-      // 9500帯を含め、ライトモードもダークと同じ斜めグラデーション枠を使う。
-      `body.light-mode .dc-card:has(.skill-box-${row.rank}){--song-skill-border:${borderPaint};}`;
-
-    return textRule + sparkleTextRule + songBoxRule + sparkleBandRule + cardBorderRule;
+    return textRule + sparkleTextRule + songBoxRule + sparkleBandRule;
   }).join('\n');
 
   document.head.appendChild(style);
 }
 installSkillColorCss();
 
-export function skillColorCanvasVerticalPaint(ctx, row, left, top, width, height) {
+function skillColorCanvasVerticalPaint(ctx, row, left, top, width, height) {
   if (!row) return '#ffffff';
 
   // 単色ランクは画面表示と同じ完全な単色にする。

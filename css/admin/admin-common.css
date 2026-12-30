@@ -1,0 +1,125 @@
+/* 管理画面の共通部分。管理画面を開いたときに読み込む。 */
+
+.admin-bulk-delete-area {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.admin-bulk-delete-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #b91c1c;
+  border-radius: 7px;
+  background: #3f0d12;
+  color: #fca5a5;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.admin-bulk-delete-btn:disabled {
+  opacity: .55;
+}
+
+body.light-mode .admin-bulk-delete-btn {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  -webkit-text-fill-color: #b91c1c !important;
+  border-color: #ef4444 !important;
+}
+
+body.light-mode .admin-header {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-bottom-color: #cbd5e1 !important;
+}
+
+body.light-mode .admin-title,
+body.light-mode .admin-card-title {
+  color: #111827 !important;
+}
+
+body.light-mode .admin-close {
+  background: #ffffff !important;
+  color: var(--app-accent-pressed) !important;
+  -webkit-text-fill-color: var(--app-accent-pressed) !important;
+  border: 1px solid #94a3b8 !important;
+}
+
+body.light-mode .admin-tab {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+  border: 1px solid transparent !important;
+}
+
+body.light-mode .admin-tab.active {
+  background: var(--app-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: var(--app-accent-pressed) !important;
+}
+
+body.light-mode .admin-toolbar input {
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  caret-color: #111827 !important;
+  border-color: #94a3b8 !important;
+  box-shadow: none !important;
+}
+
+body.light-mode .admin-toolbar input::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+body.light-mode .admin-toolbar input:focus {
+  outline: 2px solid rgba(37,99,235,.20) !important;
+  border-color: var(--app-accent-pressed) !important;
+}
+
+body.light-mode .admin-toolbar button {
+  background: var(--app-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.light-mode .admin-card {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 3px rgba(15,23,42,.12) !important;
+}
+
+body.light-mode .admin-form-sheet label {
+  color: #475569 !important;
+}
+
+body.light-mode .feedback-admin-message,
+body.light-mode .feedback-admin-reply-box {
+  background: #f8fafc !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode .feedback-admin-reply-label {
+  color: #475569 !important;
+}
+
+.admin-card-meta b {
+  color: inherit;
+  font-weight: 900;
+}
+
+#btnAdminSaveAllSongs {
+  background: #059669;
+  white-space: nowrap;
+}
+
+#btnAdminSaveAllSongs:disabled {
+  opacity: .55;
+}
+
+body.light-mode #btnAdminSaveAllSongs {
+  color: #fff;
+}

@@ -1,0 +1,261 @@
+/* ライバル管理。 */
+
+.favorite-user-row {
+  margin-bottom: 6px;
+  padding: 7px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #111827;
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) auto !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+.favorite-user-row .name {
+  overflow: hidden;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favorite-user-row button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-weight: 900;
+}
+
+.favorite-user-row .remove {
+  color: #fca5a5;
+  min-width: 64px;
+}
+
+.rival-manage-dialog {
+  width: min(92vw,460px);
+  max-height: 84dvh;
+  overflow: auto;
+  background: #0f172a;
+  color: #fff;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.rival-manage-note {
+  margin-bottom: 10px;
+}
+
+.rival-manage-block {
+  padding: 12px 0;
+  border-top: 1px solid #1e293b;
+}
+
+.favorite-user-open {
+  min-width: 0;
+  min-height: 42px;
+  display: grid;
+  grid-template-areas: "name label arrow" "name skill arrow";
+  column-gap: 7px;
+  align-items: center;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  grid-template-columns: minmax(0,1fr) 76px 12px !important;
+}
+
+.favorite-user-open:active {
+  background: rgba(51,65,85,.45);
+}
+
+.favorite-user-open .name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 900;
+}
+
+.favorite-user-skill {
+  grid-area: skill;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+  display: inline-block !important;
+  justify-self: center !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+  font-feature-settings: "tnum" 1, "lnum" 1 !important;
+  white-space: nowrap !important;
+}
+
+.favorite-user-row > .remove {
+  flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .favorite-user-open {
+    grid-template-columns: minmax(0,1fr) 72px 12px !important;
+  }
+
+  .favorite-user-skill {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+  }
+}
+
+/* ライバル管理：カード内のダーク固定をライト化 */
+body.light-mode .rival-manage-dialog .favorite-user-row {
+  border: 1px solid #cbd5e1 !important;
+  background: #d8dde5 !important;
+  border-color: #8b98aa !important;
+  box-shadow: 0 1px 1px rgba(15,23,42,.05) !important;
+}
+
+body.light-mode .rival-manage-dialog .favorite-user-open {
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+  background: #d8dde5 !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #8b98aa !important;
+}
+
+body.light-mode .rival-manage-dialog .favorite-user-open .name {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+/* 削除ボタン */
+body.light-mode .rival-manage-dialog .favorite-user-row > .remove {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  -webkit-text-fill-color: #b91c1c !important;
+  border: 1px solid #ef4444 !important;
+  border-radius: 7px !important;
+}
+
+body.light-mode .rival-manage-dialog .favorite-user-row > .remove:active {
+  background: #fecaca !important;
+}
+
+/* セクション境界 */
+body.light-mode .rival-manage-dialog .rival-manage-block + .rival-manage-block {
+  border-top-color: #94a3b8 !important;
+}
+
+body.light-mode .rival-manage-dialog .favorite-user-open:active {
+  background: #cfd5de !important;
+}
+
+body.admin-new-ui #rivalManageMask {
+  --admin-rival-surface: #162235;
+  --admin-rival-border: #3a4e67;
+  --admin-rival-hover: #223450;
+}
+
+body.admin-new-ui.light-mode #rivalManageMask {
+  --admin-rival-surface: #edf2f7;
+  --admin-rival-border: #b3c3d6;
+  --admin-rival-hover: #dce7f2;
+}
+
+body.admin-new-ui #rivalManageMask .favorite-user-list {
+  display: grid;
+  gap: 4px;
+}
+
+body.admin-new-ui #rivalManageMask .favorite-user-row {
+  align-items: stretch !important;
+  gap: 8px !important;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.admin-new-ui #rivalManageMask .favorite-user-open {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) 76px !important;
+  grid-template-areas: "name skill" !important;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  width: 100%;
+  margin: 0;
+  padding: 3px 10px;
+  background: var(--admin-rival-surface) !important;
+  border: 1px solid var(--admin-rival-border) !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+  text-align: left;
+}
+
+body.admin-new-ui #rivalManageMask .favorite-user-open:hover,
+body.admin-new-ui #rivalManageMask .favorite-user-open:focus-visible,
+body.admin-new-ui #rivalManageMask .favorite-user-open:active {
+  background: var(--admin-rival-hover) !important;
+}
+
+body.admin-new-ui #rivalManageMask .favorite-user-skill {
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+  justify-self: end !important;
+  text-align: right !important;
+  line-height: 1;
+}
+
+body.admin-new-ui #rivalManageMask .favorite-user-row > .remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 36px;
+  margin: 0;
+  padding: 3px 10px;
+  align-self: stretch;
+  border-radius: 8px;
+}
+
+body.admin-new-ui.light-mode #rivalManageMask .favorite-user-open,
+body.admin-new-ui.light-mode #rivalManageMask .favorite-user-open .name {
+  color: #17243a !important;
+  -webkit-text-fill-color: #17243a !important;
+}
+
+@media (max-width: 520px) {
+  body.admin-new-ui #rivalManageMask .favorite-user-open {
+    grid-template-columns: minmax(0,1fr) 72px !important;
+    column-gap: 6px;
+    padding: 5px 8px;
+  }
+
+  body.admin-new-ui #rivalManageMask .favorite-user-skill {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+  }
+
+  body.admin-new-ui #rivalManageMask .favorite-user-row > .remove {
+    min-width: 58px;
+    padding: 5px 9px;
+  }
+}

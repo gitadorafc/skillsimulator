@@ -1,0 +1,1222 @@
+/* スコアの登録・編集画面。 */
+
+.f-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+  color: #4b5563;
+  margin-bottom: 5px;
+}
+
+.f-group input,
+.f-group select {
+  width: 100%;
+  padding: 8px;
+  font-size: 16px;
+  outline: none;
+}
+
+.suggestion-list {
+  overflow: auto;
+  margin-top: 4px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 8px;
+  max-height: 220px;
+}
+
+.suggestion {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #eee;
+  background: #fff;
+  text-align: left;
+  color: #111827;
+  font-size: 12px;
+  padding: 11px 9px;
+}
+
+.suggestion span {
+  color: #6b7280;
+  white-space: nowrap;
+  margin-left: 8px;
+}
+
+.skill-preview {
+  background: #e5e7eb;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+  color: #111827;
+  border-radius: 8px;
+  padding: 11px;
+}
+
+.f-group {
+  margin-bottom: 10px;
+}
+
+.master-request-area {
+  margin: 4px 0 12px;
+  padding: 11px;
+  border: 1px solid #fbbf24;
+  background: #fffbeb;
+  color: #78350f;
+  border-radius: 9px;
+}
+
+.master-request-title {
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.master-request-note {
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 3px;
+  color: #92400e;
+}
+
+.mdl-sheet #domModalTitle {
+  margin: 0 0 14px !important;
+  color: #f8fafc !important;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+}
+
+.mdl-sheet .f-group {
+  margin-bottom: 12px !important;
+}
+
+.mdl-sheet .f-group label {
+  display: block;
+  margin: 0 0 5px !important;
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+}
+
+.mdl-sheet .f-group input,
+.mdl-sheet .f-group select {
+  width: 100%;
+  border: 1px solid #475569 !important;
+  border-radius: 8px !important;
+  outline: none;
+  background: #111827 !important;
+  color: #f8fafc !important;
+  font-size: 16px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 12px !important;
+  line-height: 48px !important;
+}
+
+.mdl-sheet .f-group input::placeholder {
+  color: #64748b !important;
+}
+
+.mdl-sheet .f-group input:focus,
+.mdl-sheet .f-group select:focus {
+  border-color: var(--app-accent) !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, .18);
+}
+
+.mdl-sheet #formLevel[readonly] {
+  background: #1e293b !important;
+  color: #94a3b8 !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  line-height: 48px !important;
+}
+
+.mdl-sheet .skill-preview {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #334155;
+  border-radius: 8px !important;
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+.mdl-sheet .suggestion-list {
+  margin-top: 5px;
+  overflow: hidden;
+  border: 1px solid #334155 !important;
+  border-radius: 8px !important;
+  background: #111827 !important;
+}
+
+.mdl-sheet .suggestion {
+  border-bottom: 1px solid #1e293b !important;
+  background: #111827 !important;
+  color: #f8fafc !important;
+}
+
+.mdl-sheet .suggestion:hover {
+  background: #1e293b !important;
+}
+
+.mdl-sheet .master-request-area {
+  border-color: #92400e !important;
+  background: #451a03 !important;
+  color: #fef3c7 !important;
+}
+
+.mdl-sheet .master-request-title,
+.mdl-sheet .master-request-note {
+  color: #fef3c7 !important;
+}
+
+.mdl-sheet .f-group select {
+  padding-right: 42px !important;
+  background-color: #111827 !important;
+  background-image: linear-gradient(10deg, transparent 50%, #e2e8f0 50%), linear-gradient(10deg, #e2e8f0 50%, transparent 50%) !important;
+  background-position: calc(100% - 18px) 20px, calc(100% - 12px) 20px !important;
+  background-size: 6px 6px, 6px 6px !important;
+  background-repeat: no-repeat !important;
+}
+
+/* 難易度修正依頼 */
+.level-correction-area {
+  margin: 8px 0 10px;
+  padding: 10px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #111827;
+}
+
+.level-correction-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.level-correction-title {
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.level-correction-note {
+  margin-top: 2px;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+#btnOpenLevelCorrection,
+#btnSendLevelCorrection {
+  flex-shrink: 0;
+  border: 1px solid var(--app-accent);
+  border-radius: 6px;
+  background: var(--app-accent);
+  color: #fff;
+  font-weight: 900;
+}
+
+#btnOpenLevelCorrection {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.level-correction-form {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid #334155;
+}
+
+.level-correction-form label {
+  display: block;
+  margin-bottom: 4px;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.level-correction-input-row {
+  display: flex;
+  gap: 7px;
+}
+
+.level-correction-input-row input {
+  flex: 1;
+  min-width: 0;
+  height: 40px !important;
+  min-height: 40px !important;
+  line-height: normal !important;
+}
+
+#btnSendLevelCorrection {
+  min-width: 122px;
+  padding: 0 9px;
+  font-size: 10px;
+}
+
+.request-suggestion {
+  color: #93c5fd !important;
+  font-weight: 900 !important;
+}
+
+.mdl-sheet .suggestion-list .request-suggestion,
+.mdl-sheet #songSuggestions .request-suggestion {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  border-top: 1px solid var(--app-accent-pressed) !important;
+  border-bottom: 0 !important;
+  background: #172554 !important;
+  color: #bfdbfe !important;
+  font-weight: 900 !important;
+}
+
+.mdl-sheet .suggestion-list .request-suggestion:hover,
+.mdl-sheet #songSuggestions .request-suggestion:hover {
+  background: #1e3a8a !important;
+}
+
+body.dm-mode #optionFieldGroup {
+  display: none !important;
+}
+
+body.dm-mode #scoreExtraFields {
+  grid-template-columns: 1fr !important;
+}
+
+body.dm-mode.dm-bass-mirror-enabled #scoreExtraFields {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+#dmOptionFieldGroup {
+  display: none;
+}
+
+body.dm-mode #dmOptionFieldGroup:not(.hidden) {
+  display: block;
+}
+
+/* 曲登録モーダル全体をコンパクト化 */
+#domModal label {
+  font-size: 10px !important;
+  margin-bottom: 3px !important;
+}
+
+#domModal input:not(#formTitle),
+#domModal select {
+  min-height: 36px !important;
+  height: 36px !important;
+  font-size: 11px !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+
+/* サジェストは現状サイズを維持 */
+#domModal .btn-block button {
+  min-height: 38px !important;
+  height: 38px !important;
+  font-size: 11px !important;
+}
+
+#domModal h3 {
+  font-size: 15px !important;
+  margin-bottom: 8px !important;
+}
+
+/* スコア登録は圧縮しつつ、文字が見切れない高さを確保 */
+#domModal .f-group input:not(#formTitle),
+#domModal .f-group select,
+#domModal .skill-preview {
+  min-height: 42px !important;
+  height: 42px !important;
+  line-height: 1.25 !important;
+  font-size: 13px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+/* 曲名入力は少しだけ高め。サジェストは従来サイズを維持 */
+#domModal #songSuggestions .suggestion {
+  min-height: unset !important;
+  height: auto !important;
+  font-size: 12px !important;
+  padding: 11px 9px !important;
+}
+
+/* Part / FC / Option の文字が上下で切れないように調整 */
+#domModal #partSelect,
+#domModal #formFc,
+#domModal #formOption,
+#domModal #formDmOption {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  display: block !important;
+}
+
+body.score-modal-open #domModal {
+  touch-action: pan-y;
+}
+
+/* モーダルを独立したviewportレイヤーとして描画 */
+#domModal {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  contain: layout paint style;
+}
+
+.edit-delete-area {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #334155;
+}
+
+.btn-delete-editing-score {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #7f1d1d;
+  border-radius: 7px;
+  background: #3f0d12;
+  color: #fecaca;
+  font-weight: 900;
+  font-size: 11px;
+}
+
+.btn-delete-editing-score:disabled {
+  opacity: .5;
+}
+
+/* 曲別スキル値はJS側で左右のスキル帯を復元。
+   白文字は黒縁付きにしてライト背景上でも読めるようにする。 */
+/* スコア登録/編集モーダル */
+body.light-mode #domModal .mdl-sheet h3,
+body.light-mode #domModal .mdl-sheet label {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+body.light-mode #domModal .mdl-sheet input,
+body.light-mode #domModal .mdl-sheet select,
+body.light-mode #domModal .mdl-sheet textarea {
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+  color-scheme: light !important;
+}
+
+/* スキル値: ライトモードでは黒文字。左右のスキル帯は維持 */
+/* 編集ボタン: 独立した青ボタンとして明示。 */
+/* 現行DOMで編集がbuttonではないケースも拾う */
+/* モーダルはページより明るくして前景として分離 */
+body.light-mode #domModal .mdl-sheet {
+  background: #f8fafc !important;
+  color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* 登録フィルタ: Safari/Chrome共通で濃い矢印を明示 */
+/* スコア登録/編集モーダル:
+   ダーク固定されていた部品をライト用に上書き */
+body.light-mode #domModal .skill-preview {
+  background: #e5e7eb !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border: 1px solid #94a3b8 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+body.light-mode #domModal .btn-cancel {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+body.light-mode #domModal .master-request-area {
+  background: #fffbeb !important;
+  color: #78350f !important;
+  border-color: #f59e0b !important;
+}
+
+body.light-mode #domModal .master-request-title {
+  color: #78350f !important;
+  -webkit-text-fill-color: #78350f !important;
+}
+
+body.light-mode #domModal .master-request-note {
+  color: #92400e !important;
+  -webkit-text-fill-color: #92400e !important;
+}
+
+/* 難易度報告ボタンは青のまま、周囲だけライト化 */
+/* 編集時の削除エリアもライトテーマに合わせる */
+body.light-mode #domModal .edit-delete-area {
+  border-top-color: #cbd5e1 !important;
+}
+
+body.light-mode #domModal .btn-delete-editing-score {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  -webkit-text-fill-color: #b91c1c !important;
+  border-color: #ef4444 !important;
+}
+
+/* 候補一覧にダーク指定が残っている場合の最終上書き */
+body.light-mode #domModal .suggestion-list,
+body.light-mode #domModal .suggestion {
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode #domModal .suggestion:hover,
+body.light-mode #domModal .suggestion:active {
+  background: #e2e8f0 !important;
+}
+
+body.light-mode #domModal .level-correction-area {
+  background: #eef2f7 !important;
+  color: #111827 !important;
+  border: 1px solid #94a3b8 !important;
+  border-radius: 8px !important;
+}
+
+body.light-mode #domModal .level-correction-head {
+  background: transparent !important;
+  color: #111827 !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode #domModal .level-correction-title {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+body.light-mode #domModal .level-correction-note {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+body.light-mode #domModal #btnOpenLevelCorrection,
+body.light-mode #domModal #btnSendLevelCorrection {
+  background: var(--app-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #1d4ed8 !important;
+}
+
+body.light-mode #domModal .level-correction-form {
+  background: #f8fafc !important;
+  color: #111827 !important;
+  border-top: 1px solid #cbd5e1 !important;
+}
+
+body.light-mode #domModal .level-correction-form label {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+body.light-mode #domModal #correctionLevel {
+  border: 1px solid #94a3b8 !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* IDを持つ登録フォーム部品にも適用（後勝ちCSS対策） */
+body.light-mode #partSelect {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding-right: 38px !important;
+  background-image: linear-gradient(45deg, transparent 50%, #334155 50%), linear-gradient(135deg, #334155 50%, transparent 50%) !important;
+  background-position: calc(100% - 17px) 50%, calc(100% - 11px) 50% !important;
+  background-size: 6px 6px,6px 6px !important;
+  background-repeat: no-repeat !important;
+}
+
+#formPrivateComment {
+  width: 100%;
+  min-height: 58px;
+  resize: vertical;
+  padding: 9px 10px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #111827;
+  color: #f8fafc;
+  font: inherit;
+  line-height: 1.5;
+}
+
+#formPrivateComment::placeholder {
+  color: #64748b;
+}
+
+.score-private-comment-note {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+body.light-mode #formPrivateComment {
+  background: #fff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+body.light-mode #formPrivateComment::placeholder {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+
+#domModal .select-arrow-wrap {
+  position: relative;
+  width: 100%;
+  height: 38px !important;
+}
+
+#domModal .select-arrow-wrap::after {
+  content: "";
+  position: absolute;
+  transform-origin: center;
+  pointer-events: none;
+  z-index: 2;
+  top: 50% !important;
+  right: 12px !important;
+  width: 16px !important;
+  height: 16px !important;
+  border: 0 !important;
+  background-repeat: no-repeat !important;
+  background-size: 16px 16px !important;
+  background-position: center !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23e5e7eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  transform: translateY(-50%) !important;
+}
+
+/* iPhone Safari対策の外付け矢印も、通常selectと同じ濃い▼を使う */
+#domModal .select-arrow-wrap > select {
+  width: 100%;
+  padding-right: 40px !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  max-height: 38px !important;
+  background-image: none !important;
+}
+
+#domModal.mdl-mask {
+  padding: 8px !important;
+}
+
+#domModal .mdl-sheet {
+  max-height: calc(100dvh - 16px) !important;
+  padding: 10px !important;
+}
+
+#domModal .mdl-sheet #domModalTitle {
+  margin: 0 0 6px !important;
+  font-size: 15px !important;
+  line-height: 1.25 !important;
+}
+
+#domModal .f-group {
+  margin-bottom: 4px !important;
+}
+
+#domModal .f-group label {
+  margin-bottom: 2px !important;
+  line-height: 1.2 !important;
+}
+
+#domModal .form-grid-two {
+  gap: 6px !important;
+}
+
+#domModal .mdl-sheet .f-group input:not(#formTitle),
+#domModal .f-group select {
+  min-height: 38px !important;
+  height: 38px !important;
+  font-size: 12px !important;
+}
+
+#domModal .mdl-sheet .f-group input:not(#formTitle),
+#domModal #formTitle {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+
+#domModal .f-group select {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#domModal .skill-preview {
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 5px 8px !important;
+  font-size: 15px !important;
+}
+
+#domModal .level-correction-area,
+#domModal .master-request-area {
+  margin: 3px 0 4px !important;
+  padding: 5px 7px !important;
+}
+
+#domModal .level-correction-head {
+  gap: 6px !important;
+}
+
+#domModal .level-correction-title,
+#domModal .master-request-title {
+  font-size: 9.5px !important;
+  line-height: 1.25 !important;
+}
+
+#domModal .level-correction-note,
+#domModal .master-request-note {
+  margin-top: 1px !important;
+  font-size: 8.5px !important;
+  line-height: 1.25 !important;
+}
+
+#domModal #btnOpenLevelCorrection {
+  min-height: 30px !important;
+  padding: 0 8px !important;
+  font-size: 9px !important;
+}
+
+#domModal .level-correction-form {
+  margin-top: 5px !important;
+  padding-top: 5px !important;
+}
+
+#domModal .level-correction-input-row {
+  gap: 5px !important;
+}
+
+#domModal .level-correction-input-row input {
+  min-height: 34px !important;
+  height: 34px !important;
+}
+
+#domModal #btnSendLevelCorrection {
+  min-width: 108px !important;
+  padding: 0 7px !important;
+  font-size: 9px !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  border-radius: 8px !important;
+}
+
+#domModal .score-private-comment-note {
+  margin-top: 2px !important;
+  font-size: 8px !important;
+  line-height: 1.2 !important;
+}
+
+#domModal .edit-delete-area {
+  margin-top: 4px !important;
+  padding-top: 4px !important;
+}
+
+#domModal .btn-delete-editing-score {
+  min-height: 34px !important;
+  height: 34px !important;
+  font-size: 10px !important;
+}
+
+#domModal .btn-block {
+  margin-top: 6px !important;
+  gap: 6px !important;
+}
+
+#domModal .btn-submit,
+#domModal .btn-cancel {
+  min-height: 40px !important;
+  height: 40px !important;
+  font-size: 12px !important;
+}
+
+#domModal #formTitle,
+#domModal #partSelect,
+#domModal #formLevel,
+#domModal #formRate,
+#domModal #formFc,
+#domModal #formOption,
+#domModal #formDmOption,
+#domModal #formPrivateComment {
+  min-height: 38px !important;
+  height: 38px !important;
+  max-height: 38px !important;
+  line-height: normal !important;
+  border-width: 1px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+}
+
+#domModal #formPrivateComment {
+  resize: none !important;
+  overflow-y: auto !important;
+  padding: 8px !important;
+  line-height: 20px !important;
+}
+
+#domModal #formSkill {
+  min-height: 38px !important;
+  height: 38px !important;
+  max-height: 38px !important;
+}
+
+.score-tag-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 38px;
+}
+
+.score-tag-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.score-tag-choice span {
+  display: block;
+  padding: 8px 12px;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  background: #111827;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.score-tag-load-error {
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+body.light-mode .score-tag-load-error {
+  color: #b91c1c;
+}
+
+#domModal #correctionLevel {
+  min-height: 38px !important;
+  height: 38px !important;
+  max-height: 38px !important;
+  padding: 5px 9px !important;
+  border: 1px solid #475569 !important;
+  border-radius: 8px !important;
+  outline: none !important;
+  background: #111827 !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  font-size: 12px !important;
+  line-height: normal !important;
+}
+
+#domModal #correctionLevel:focus {
+  border-color: var(--app-accent) !important;
+  box-shadow: 0 0 0 2px rgba(59,130,246,.18) !important;
+}
+
+.sync-mini-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 6px 6px;
+  padding: 6px;
+  border: 1px solid var(--app-accent);
+  border-radius: 5px;
+  background: #0f172a;
+  font-size: 6.5px;
+}
+
+.sync-mini-suggestion span {
+  color: #94a3b8;
+}
+
+.sync-mini-suggestion strong {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+body.light-mode #domModal .select-arrow-wrap::after {
+  width: 12px !important;
+  height: 12px !important;
+  background-image: linear-gradient(45deg, transparent 50%, #334155 50%), linear-gradient(135deg, #334155 50%, transparent 50%) !important;
+  background-position: 0 50%,6px 50% !important;
+  background-size: 6px 6px,6px 6px !important;
+}
+
+body.admin-new-ui :is(#appRoot, #rateCompareMask, #domModal) :is(.opt-badge, .history-option-badge):is(.opt-ran, .opt-ran-plus, .opt-sra, .opt-sra-plus, .opt-bass-mirror) {
+  color: var(--admin-option-fg) !important;
+  -webkit-text-fill-color: var(--admin-option-fg) !important;
+  background: var(--admin-option-bg) !important;
+  border: 1px solid var(--admin-option-border) !important;
+  font-weight: 900 !important;
+}
+
+/* The form scrolls independently; the footer is a separate non-scrolling row.
+   This prevents expanded comments/tags from passing underneath the buttons. */
+body.admin-new-ui #domModal .mdl-sheet.admin-score-editor {
+  --ase-rule: #33465d;
+  --ase-muted: #aac7d6;
+  --ase-primary: #246b82;
+  --ase-primary-hover: #2d8198;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  max-height: calc(100dvh - 24px) !important;
+}
+
+body.admin-new-ui.light-mode #domModal .mdl-sheet.admin-score-editor {
+  --ase-rule: #b7c7d7;
+  --ase-muted: #3e6076;
+  --ase-primary: #236d83;
+  --ase-primary-hover: #2c8199;
+}
+
+body.admin-new-ui #domModal .mdl-sheet.admin-score-editor > #domModalTitle {
+  flex: 0 0 auto !important;
+}
+
+body.admin-new-ui #domModal .mdl-sheet.admin-score-editor > .admin-score-editor-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 12px !important;
+}
+
+body.admin-new-ui #domModal .mdl-sheet.admin-score-editor > .admin-score-footer {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+}
+
+body.admin-new-ui #domModal .mdl-sheet.admin-score-editor > .btn-block {
+  display: none !important;
+}
+
+body.admin-new-ui #domModal .admin-score-editor-content {
+  min-width: 0;
+}
+
+body.admin-new-ui #domModal .admin-score-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+body.admin-new-ui #domModal .admin-score-mini-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ase-muted);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 5px;
+  white-space: nowrap;
+}
+
+body.admin-new-ui #domModal .admin-score-mini-label::after {
+  content: '';
+  min-width: 0;
+  flex: 1;
+  height: 0;
+  box-sizing: border-box;
+  border-top: 1px solid var(--ase-rule);
+  background: none;
+}
+
+body.admin-new-ui #domModal .admin-score-editor #songSuggestions:empty {
+  display: none !important;
+  border: 0 !important;
+  margin: 0 !important;
+}
+
+body.admin-new-ui #domModal .admin-score-song-fields > [data-admin-score-slot="title"] {
+  border-bottom: 0 !important;
+}
+
+body.admin-new-ui #domModal .admin-score-song-fields > [data-admin-score-slot="part"] {
+  border-top: 0;
+  border-bottom: 0;
+  margin-top: 5px;
+  padding-top: 3px;
+}
+
+body.admin-new-ui #domModal .admin-score-result-fields {
+  padding-top: 4px;
+}
+
+body.admin-new-ui #domModal .admin-score-fields [data-admin-score-slot] {
+  min-width: 0;
+}
+
+body.admin-new-ui #domModal .admin-score-editor-content .f-group {
+  margin-bottom: 5px !important;
+  min-width: 0;
+}
+
+body.admin-new-ui #domModal .admin-score-editor-content .form-grid-two {
+  gap: 7px !important;
+  margin-bottom: 3px !important;
+}
+
+body.admin-new-ui #domModal .admin-score-editor-content .f-group label {
+  margin-bottom: 2px !important;
+}
+
+body.admin-new-ui #domModal .admin-score-editor-content :is(#masterRequestArea, #levelCorrectionArea) {
+  margin: 2px 0 !important;
+}
+
+body.admin-new-ui #domModal :is(.admin-score-details, .admin-score-correction) {
+  margin: 3px 0 5px;
+  border-top: 1px solid var(--ase-rule);
+  padding: 0;
+  min-width: 0;
+}
+
+body.admin-new-ui #domModal :is(.admin-score-details, .admin-score-correction) > summary {
+  cursor: pointer;
+  display: list-item;
+  list-style-position: inside;
+  min-height: 27px;
+  padding: 6px 2px 4px;
+  color: var(--ase-muted);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+body.admin-new-ui #domModal :is(.admin-score-details, .admin-score-correction) > [data-admin-score-slot] {
+  min-width: 0;
+}
+
+body.admin-new-ui #domModal .admin-score-details .f-group {
+  margin-bottom: 6px !important;
+}
+
+body.admin-new-ui #domModal .admin-score-details textarea {
+  min-height: 38px !important;
+  height: 38px !important;
+}
+
+body.admin-new-ui #domModal .admin-score-correction > [data-admin-score-slot] {
+  padding-top: 2px;
+}
+
+body.admin-new-ui #domModal .admin-score-correction :is(#btnOpenLevelCorrection, #btnSendLevelCorrection) {
+  border: 1px solid var(--ase-primary) !important;
+  background: var(--ase-primary) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-radius: 7px;
+}
+
+body.admin-new-ui #domModal .admin-score-correction :is(#btnOpenLevelCorrection, #btnSendLevelCorrection):hover {
+  background: var(--ase-primary-hover) !important;
+}
+
+body.admin-new-ui #domModal .admin-score-footer {
+  position: relative;
+  bottom: auto;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: stretch;
+  gap: 7px !important;
+  min-width: 0;
+  padding: 8px 0 max(8px,env(safe-area-inset-bottom));
+  margin: 6px 0 0;
+  border-top: 1px solid var(--ase-rule);
+  background: #0f172a;
+}
+
+body.admin-new-ui.light-mode #domModal .admin-score-footer {
+  background: #f8fafc;
+}
+
+body.admin-new-ui #domModal .admin-score-footer:has( > .edit-delete-area.hidden) {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+body.admin-new-ui #domModal .admin-score-footer > :is(button, .edit-delete-area) {
+  min-width: 0;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.admin-new-ui #domModal .admin-score-footer > .edit-delete-area {
+  display: flex;
+  align-items: stretch;
+  border: 0 !important;
+  background: none !important;
+}
+
+body.admin-new-ui #domModal .admin-score-footer :is(button, .btn-delete-editing-score) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 4px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+}
+
+body.admin-new-ui #domModal .admin-score-footer .btn-cancel {
+  background: #334155 !important;
+  border: 1px solid #52627a !important;
+  color: #fff !important;
+}
+
+body.admin-new-ui #domModal .admin-score-footer .btn-delete-editing-score {
+  background: #3d141d !important;
+  border: 1px solid #aa3547 !important;
+  color: #ffb5bd !important;
+}
+
+body.admin-new-ui #domModal .admin-score-footer .btn-submit {
+  background: var(--ase-primary) !important;
+  border: 1px solid var(--ase-primary) !important;
+  color: #fff !important;
+}
+
+body.admin-new-ui.light-mode #domModal .admin-score-footer .btn-cancel {
+  background: #e2e8f0 !important;
+  border-color: #94a3b8 !important;
+  color: #1e293b !important;
+}
+
+body.admin-new-ui.light-mode #domModal .admin-score-footer .btn-delete-editing-score {
+  background: #fff1f2 !important;
+  border-color: #f87171 !important;
+  color: #991b1b !important;
+}
+
+body.admin-new-ui #domModal .admin-score-editor-content #formLevel[readonly] {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 5px 8px !important;
+  border: 1px solid #334155 !important;
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  text-align: center !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  opacity: 1 !important;
+}
+
+body.admin-new-ui.light-mode #domModal .admin-score-editor-content #formLevel[readonly] {
+  background: #e5e7eb !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .level-correction-head,
+body.admin-new-ui #domModal .admin-score-correction .level-correction-form {
+  display: none !important;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(112px, 42%);
+  gap: 8px 12px;
+  align-items: start;
+  padding: 6px 4px 9px;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-copy {
+  min-width: 0;
+  align-self: center;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-copy .level-correction-title {
+  font-size: 11px !important;
+  font-weight: 900;
+  line-height: 1.35 !important;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-copy .level-correction-note {
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+  margin-top: 4px !important;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-field {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-field label {
+  font-size: 10px !important;
+  font-weight: 900;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-field #correctionLevel {
+  width: 100% !important;
+  min-width: 0;
+  min-height: 36px !important;
+  height: 36px !important;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-action {
+  grid-column: 2;
+  display: flex;
+  justify-content: stretch;
+}
+
+body.admin-new-ui #domModal .admin-score-correction .admin-correction-action #btnSendLevelCorrection {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 11px !important;
+}
+
+@media (max-width: 360px) {
+  body.admin-new-ui #domModal .admin-score-correction .admin-correction-layout {
+    grid-template-columns: minmax(0,1fr) minmax(100px,42%);
+    gap: 6px;
+  }
+}
+
+body.admin-new-ui #domModal .admin-score-correction #btnOpenLevelCorrection {
+  display: none !important;
+}
+
+/* Correction input placeholder follows the same muted tone as other inputs. */
+body.admin-new-ui #domModal .admin-score-correction #correctionLevel::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}

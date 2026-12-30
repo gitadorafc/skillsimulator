@@ -1,4 +1,4 @@
-import { supabase, getSessionUserWithRetry } from './supabase.js?v=4_19_1';
+import { supabase, getSessionUserWithRetry } from './supabase.js';
 
 export async function getMySongCommentHistory(songId, versionId) {
   const { data, error } = await supabase.rpc('get_my_song_comment_history', {

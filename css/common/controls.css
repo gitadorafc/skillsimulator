@@ -1,0 +1,921 @@
+/* ボタン・入力欄・ダイアログ枠・バッジなどの共通部品。 */
+
+.p-badge {
+  display: inline-block;
+  padding: 2px 0;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 900;
+  text-align: center;
+  width: 100%;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.p-mas {
+  background: #d32df0 !important;
+  color: #ffffff;
+}
+
+.p-ext {
+  background: #ff2a2a !important;
+  color: #ffffff;
+}
+
+.p-adv {
+  background: #ffcc00 !important;
+  color: #000000;
+}
+
+.p-bsc {
+  background: #4da6ff !important;
+  color: #ffffff;
+}
+
+.fc-unified-badge {
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 0;
+  border-radius: 2px;
+  line-height: 1.2;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.fc-unified-badge.fc {
+  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+  color: #1e3a8a;
+  border: 1px solid #475569;
+}
+
+.fc-unified-badge.exc {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+  color: #7f1d1d;
+  border: 1px solid #b45309;
+}
+
+/* オプションバッジの基本設定 */
+.opt-badge {
+  display: inline-block;
+  width: 44px;
+  text-align: center;
+  padding: 1px 0;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 1.2;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.btn-add-inline {
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: bold;
+  background: var(--app-accent);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  min-height: 42px;
+  border-radius: 6px;
+}
+
+.btn-add-inline:active {
+  background: var(--app-accent-pressed);
+}
+
+/* 曲カードの外枠・配置は.ar-record で管理する。 */
+/* iPhoneなど高さが低い端末でも上下に余白を残しつつ中央配置 */
+.mdl-mask {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 1000;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: rgba(2, 6, 23, .72) !important;
+  backdrop-filter: blur(3px);
+}
+
+.btn-block {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.btn-submit {
+  flex: 1;
+  padding: 10px;
+  background: var(--app-accent);
+  color: white;
+  border: none;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.btn-cancel {
+  flex: 1;
+  padding: 10px;
+  background: #e5e7eb;
+  color: #4b5563;
+  border: none;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.hot-tag {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 9px;
+  line-height: 1.1;
+  font-weight: 900;
+  color: #7f1d1d;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.mypage-modal,
+.admin-form-mask {
+  align-items: flex-end;
+  backdrop-filter: blur(2px);
+}
+
+.mdl-sheet,
+.mypage-sheet,
+.admin-form-sheet {
+  max-height: 92vh;
+  overflow: auto;
+  border-radius: 14px 14px 0 0;
+  padding: 16px;
+}
+
+.f-group input,
+.f-group select,
+.mypage-sheet input,
+.admin-form-sheet input,
+.admin-form-sheet select {
+  min-height: 46px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-submit,
+.btn-cancel {
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+.btn-danger-wide {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 8px;
+  font-weight: 900;
+}
+
+.section-note {
+  color: #64748b;
+  margin-top: 6px;
+}
+
+.mdl-sheet {
+  width: 100% !important;
+  max-width: 480px !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  padding: 18px !important;
+  border: 1px solid #334155 !important;
+  border-radius: 14px !important;
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .48) !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mdl-sheet .btn-block {
+  gap: 8px !important;
+  margin-top: 16px !important;
+}
+
+.mdl-sheet .btn-submit,
+.mdl-sheet .btn-cancel {
+  min-height: 46px !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+}
+
+.mdl-sheet .btn-submit {
+  background: var(--app-accent) !important;
+  color: #ffffff !important;
+}
+
+.mdl-sheet .btn-cancel {
+  background: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+@media (max-width: 600px) {
+  .mdl-mask {
+    padding: 12px !important;
+  }
+
+  .mdl-sheet {
+    max-width: 460px !important;
+    max-height: calc(100dvh - 24px) !important;
+    padding: 16px !important;
+  }
+}
+
+.mdl-sheet #songSuggestions,
+.mdl-sheet .suggestion-list {
+  max-height: 220px !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* 保存中などの無効状態 */
+button:disabled {
+  cursor: default !important;
+  opacity: .72 !important;
+}
+
+/* ソート・フィルタのselectを曲登録と同じ白系へ */
+/* selectの矢印も見やすくする */
+#partSelect,
+#formFc,
+#formOption,
+#formDmOption,
+#versionSelect {
+  color-scheme: light;
+}
+
+select {
+  color-scheme: dark !important;
+  background-color: #111827 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding-right: 38px !important;
+  background-repeat: no-repeat !important;
+  background-size: 16px 16px !important;
+  background-position: calc(100% - 12px) 50% !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23e5e7eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+#partSelect,
+#formFc,
+#formOption,
+#formDmOption,
+#versionSelect,
+.admin-form-sheet select,
+.mdl-sheet select {
+  background-color: #111827 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+/* iOSで閉じた直後に一覧上部へ不要な空白が残らないよう固定 */
+#viewAllManage,
+#viewSkill,
+#viewUsers {
+  min-height: 0 !important;
+}
+
+/* RAN系：緑。同系色で + を濃く */
+.opt-ran {
+  color: #86efac !important;
+  background: transparent !important;
+  border: 1px solid #15803d !important;
+}
+
+.opt-ran-plus {
+  color: #4ade80 !important;
+  background: rgba(20,83,45,.34) !important;
+  border: 1px solid #166534 !important;
+}
+
+/* SRA系：オレンジ。同系色で + を濃く */
+.opt-sra {
+  color: #fdba74 !important;
+  background: transparent !important;
+  border: 1px solid #c2410c !important;
+}
+
+.opt-sra-plus {
+  color: #fb923c !important;
+  background: rgba(124,45,18,.38) !important;
+  border: 1px solid #9a3412 !important;
+}
+
+/* 項目名はユーザー詳細側を正とする */
+.score-lbl,
+.user-detail-summary span {
+  display: block !important;
+  color: #94a3b8 !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+}
+
+/* スキル値は自分のヘッダー側を正とする */
+.score-val,
+.user-detail-summary strong.user-detail-skill-value {
+  display: inline-block !important;
+  width: max-content !important;
+  height: auto !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 0 !important;
+  font-family: inherit !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  font-variant-numeric: normal !important;
+  font-feature-settings: normal !important;
+}
+
+/* 項目名と数値の間隔も揃える */
+.score-cell .score-val,
+.user-detail-summary strong.user-detail-skill-value {
+  margin-top: 2px !important;
+}
+
+body.light-mode .site-dialog-head,
+body.light-mode .user-detail-name {
+  color: #111827 !important;
+}
+
+/* 各種モーダル */
+body.light-mode .favorite-user-row .name,
+body.light-mode .mypage-section-title {
+  color: #111827 !important;
+}
+
+body.light-mode .section-note {
+  color: #64748b !important;
+}
+
+/* ライトモード時だけ、自分の登録曲と同じく白地＋黒文字 */
+body.light-mode #appScreen,
+body.light-mode .user-detail-page {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+}
+
+/* 入力欄は白を残して操作領域を分かりやすく */
+body.light-mode input,
+body.light-mode textarea {
+  color: #111827;
+}
+
+/* モーダル背景 */
+body.light-mode .site-dialog-mask,
+body.light-mode .mypage-modal,
+body.light-mode .mdl-mask,
+body.light-mode .admin-form-mask {
+  background: rgba(15,23,42,.22) !important;
+}
+
+/* ライトモードでは全体にごく細い黒縁を追加。
+   黒文字ではほぼ目立たず、白/淡色文字の視認性だけ補助する。 */
+body.light-mode input,
+body.light-mode textarea,
+body.light-mode select {
+  -webkit-text-stroke: 0 !important;
+}
+
+html:has(body.light-mode),
+body.light-mode #appScreen {
+  background: var(--app-light-page-bg, #e5e7eb) !important;
+}
+
+body.light-mode #versionSelect,
+body.light-mode .app-menu-sheet #versionSelect {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  color-scheme: light !important;
+  background-color: #f8fafc !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border: 1px solid #94a3b8 !important;
+  box-shadow: 0 1px 1px rgba(15,23,42,.06) !important;
+  background-image: linear-gradient(45deg, transparent 50%, #334155 50%), linear-gradient(135deg, #334155 50%, transparent 50%) !important;
+  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50% !important;
+  background-size: 6px 6px,6px 6px !important;
+  background-repeat: no-repeat !important;
+  padding-right: 38px !important;
+}
+
+/* モーダル本体 */
+body.light-mode .mypage-sheet,
+body.light-mode .site-dialog,
+body.light-mode .feature-settings-dialog,
+body.light-mode .feedback-dialog,
+body.light-mode .howto-dialog,
+body.light-mode .rival-manage-dialog,
+body.light-mode .skill-sync-dialog,
+body.light-mode .rate-compare-dialog {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border-color: #94a3b8 !important;
+  box-shadow: 0 18px 42px rgba(15,23,42,.20) !important;
+}
+
+/* 見出し / 通常文字 */
+body.light-mode .mypage-sheet label,
+body.light-mode .site-dialog-message,
+body.light-mode .feature-settings-dialog,
+body.light-mode .feedback-dialog,
+body.light-mode .howto-dialog,
+body.light-mode .rival-manage-dialog,
+body.light-mode .skill-sync-dialog,
+body.light-mode .rate-compare-dialog,
+body.light-mode .rate-compare-title {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+/* 補助文言 */
+body.light-mode .mypage-sheet .section-note,
+body.light-mode .feature-setting-row small,
+body.light-mode .rate-skill,
+body.light-mode .rate-compare-label {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+/* 入力欄・select・textarea */
+body.light-mode .mypage-sheet input,
+body.light-mode .site-dialog input,
+body.light-mode .feature-settings-dialog input,
+body.light-mode .feature-settings-dialog select,
+body.light-mode .feedback-dialog input,
+body.light-mode .feedback-dialog select,
+body.light-mode .feedback-dialog textarea {
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+  color-scheme: light !important;
+}
+
+/* プレースホルダー */
+body.light-mode .mypage-sheet input::placeholder,
+body.light-mode .site-dialog input::placeholder,
+body.light-mode .feature-settings-dialog input::placeholder,
+body.light-mode .feedback-dialog input::placeholder {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+
+/* MENU系ダイアログの行 */
+body.light-mode .feature-setting-row,
+body.light-mode .rate-row,
+body.light-mode .favorite-user-row {
+  background: #e9edf2 !important;
+  color: #111827 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* 閉じる/戻る系の小ボタン */
+body.light-mode .app-menu-head button,
+body.light-mode .rate-compare-head button,
+body.light-mode .feature-settings-dialog button[id*="Close"],
+body.light-mode .feedback-dialog button[id*="Close"],
+body.light-mode .howto-dialog button[id*="Close"],
+body.light-mode .rival-manage-dialog button[id*="Close"],
+body.light-mode .skill-sync-dialog button[id*="Close"] {
+  background: #f8fafc !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border: 1px solid #94a3b8 !important;
+}
+
+/* モーダル内の青い主ボタンは一律白文字 */
+body.light-mode .feature-settings-dialog .btn-submit,
+body.light-mode .feedback-dialog .btn-submit {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.light-mode input::placeholder,
+body.light-mode textarea::placeholder {
+  color: #7b8798 !important;
+  -webkit-text-fill-color: #7b8798 !important;
+  opacity: 1 !important;
+}
+
+/* Safari */
+body.light-mode input::-webkit-input-placeholder,
+body.light-mode textarea::-webkit-input-placeholder {
+  color: #7b8798 !important;
+  -webkit-text-fill-color: #7b8798 !important;
+  opacity: 1 !important;
+}
+
+.feedback-admin-env,
+.feedback-history-env {
+  margin-top: 7px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(148,163,184,.10);
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.feedback-admin-env strong,
+.feedback-history-env strong {
+  color: inherit;
+}
+
+body.light-mode .feedback-admin-env,
+body.light-mode .feedback-history-env {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* モーダル内部のスクロールは維持 */
+.site-dialog-mask > *,
+.mypage-modal > *,
+.admin-form-mask > *,
+.admin-modal,
+.mdl-mask > * {
+  touch-action: pan-y;
+}
+
+body.light-mode .btn-add-inline,
+body.light-mode .btn-submit,
+body.light-mode .site-dialog-ok,
+body.light-mode [class*="primary"][class*="btn"],
+body.light-mode [class*="btn"][class*="primary"] {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Safari / Chrome で標準矢印が消える指定を打ち消し、
+   共通の濃い▼を右側に表示する */
+/* ライトモードは同じ形を濃色で表示 */
+body.light-mode select {
+  color-scheme: light !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  background-color: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  padding-right: 38px !important;
+  background-position: calc(100% - 17px) 50%, calc(100% - 11px) 50% !important;
+  background-size: 6px 6px,6px 6px !important;
+  background-repeat: no-repeat !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+body.light-mode select:disabled {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  background-color: #e2e8f0 !important;
+  opacity: 1 !important;
+}
+
+/* disabledも矢印自体は見えるようにし、操作不可は色で表す */
+select:disabled {
+  opacity: .65;
+}
+
+.app-menu-version .version-select,
+#versionSelect {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.opt-bass-mirror {
+  width: auto !important;
+  min-width: 44px !important;
+  padding-left: 2px !important;
+  padding-right: 2px !important;
+  color: #c4b5fd !important;
+  -webkit-text-fill-color: #c4b5fd !important;
+  background: rgba(76,29,149,.28) !important;
+  border: 1px solid #7c3aed !important;
+}
+
+body.light-mode .opt-bass-mirror,
+body.light-mode #viewAllManage .opt-bass-mirror,
+body.light-mode #userDetailRecords .opt-bass-mirror {
+  color: #6d28d9 !important;
+  -webkit-text-fill-color: #6d28d9 !important;
+  background: #f5f3ff !important;
+  border-color: #7c3aed !important;
+}
+
+.score-tag-empty,
+.tag-settings-empty {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+body.light-mode .tag-settings-body > p,
+body.light-mode .score-tag-empty,
+body.light-mode .tag-settings-empty {
+  color: #475569;
+}
+
+body.light-mode .tag-settings-row input,
+body.light-mode .score-tag-choice span {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.score-tag-choice input:checked + span {
+  border-color: var(--app-accent-pressed);
+  background: var(--app-accent);
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+.app-menu-head > strong,
+.song-catalog-head > div:first-child,
+.official-ranking-head > div:first-child,
+.skill-ranking-head-row > div:first-child,
+.skill-history-head > div:first-child,
+.skill-sync-head > div:first-child,
+.mypage-title-row > h3 {
+  min-width: 0;
+}
+
+select:not([multiple]) {
+  padding-right: 38px !important;
+  background-repeat: no-repeat !important;
+  background-size: 16px 16px !important;
+  background-position: calc(100% - 12px) 50% !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23e5e7eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+body.light-mode select:not([multiple]) {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  background-color: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  background-image: linear-gradient(45deg, transparent 50%, #334155 50%), linear-gradient(135deg, #334155 50%, transparent 50%) !important;
+  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50% !important;
+  background-size: 6px 6px,6px 6px !important;
+  background-repeat: no-repeat !important;
+}
+
+/* 青背景の主要ボタンは、ダーク・ライトとも白文字を標準とする。 */
+.app-primary-button,
+body.light-mode button.app-primary-button {
+  border-color: #1d4ed8 !important;
+  background: var(--app-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.app-primary-button:disabled,
+body.light-mode button.app-primary-button:disabled {
+  border-color: #94a3b8 !important;
+  background: #cbd5e1 !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+/* 白背景だった補助ボタンはページ下地色へ合わせる。 */
+body.light-mode .user-detail-tab:not(.active),
+body.light-mode #btnRefreshApp,
+body.light-mode #btnMenu,
+body.light-mode .favorite-toggle,
+body.light-mode .user-detail-back {
+  background-color: var(--app-light-page-bg) !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+/* 選択タブ・主要アクションは同じ基準色を使う。 */
+.user-detail-tab.active,
+.btn-add-inline:not(:disabled),
+.btn-submit:not(:disabled),
+.app-primary-button:not(:disabled),
+body.light-mode .p-tabs > .p-tab-btn.active,
+body.light-mode .user-detail-tabs > .user-detail-tab.active,
+body.light-mode .btn-add-inline:not(:disabled),
+body.light-mode .btn-submit:not(:disabled),
+body.light-mode button.app-primary-button:not(:disabled) {
+  background: var(--app-accent) !important;
+  border-color: var(--app-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.btn-add-inline:not(:disabled):active,
+.btn-submit:not(:disabled):active,
+.app-primary-button:not(:disabled):active,
+body.light-mode .btn-add-inline:not(:disabled):active,
+body.light-mode .btn-submit:not(:disabled):active,
+body.light-mode button.app-primary-button:not(:disabled):active {
+  background: var(--app-accent-pressed) !important;
+  border-color: var(--app-accent-pressed) !important;
+}
+
+.p-container,
+.user-detail-body {
+  padding-bottom: var(--app-page-bottom-space) !important;
+}
+
+body.admin-new-ui.light-mode #searchArea #domSearch,
+body.admin-new-ui.light-mode #userListHeaderSlot #userSearch,
+body.admin-new-ui.light-mode #boardMainFixed #boardThreadSearch {
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+  box-shadow: 0 1px 1px rgba(15,23,42,.06) !important;
+}
+
+body.admin-new-ui.light-mode #appScreen > .p-header :is(#searchArea, #userListHeaderSlot, #boardMainFixed.board-main-fixed),
+body.admin-new-ui.light-mode #boardMainFixed .board-main-toolbar,
+body.admin-new-ui.light-mode #userListHeaderSlot .users-toolbar {
+  background: transparent !important;
+}
+
+body.admin-new-ui.light-mode :is(#searchArea #btnAdminRecordFilters, #userListHeaderSlot #btnAdminUserFilters, .admin-filter-toggle-button),
+body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-edit button {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+}
+
+/* Filter panels share their surface and positioning rules. Keep their
+   different widths and grid columns in the individual definitions below. */
+body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row,
+body.admin-new-ui #userListHeaderSlot.admin-user-filters-expanded #userListSortControls {
+  position: absolute;
+  top: 100%;
+  padding: 12px;
+  gap: 8px;
+  border: 1px solid #3c6385;
+  border-radius: 8px;
+  background: #152438;
+  box-shadow: 0 8px 25px #0009;
+}
+
+/* These three fixed search/filter areas are content, not separate tinted panels. */
+body.admin-new-ui #appScreen > .p-header :is(#searchArea, #userListHeaderSlot, #boardMainFixed.board-main-fixed),
+body.admin-new-ui #userListHeaderSlot .user-list-sticky,
+body.admin-new-ui #boardMainFixed .board-main-toolbar {
+  background: var(--admin-work-surface,#081327) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Unified compact toolbar in all three admin tabs. Source of truth for the look. */
+body.admin-new-ui #searchArea .record-search-row,
+body.admin-new-ui #userListHeaderSlot .users-toolbar,
+body.admin-new-ui #boardMainFixed .board-main-toolbar {
+  display: grid;
+  align-items: stretch;
+  gap: 7px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+body.admin-new-ui #userListHeaderSlot .users-toolbar,
+body.admin-new-ui #boardMainFixed .board-main-toolbar {
+  grid-template-columns: minmax(0,1fr) 42px;
+}
+
+body.admin-new-ui #searchArea #domSearch,
+body.admin-new-ui #userListHeaderSlot #userSearch,
+body.admin-new-ui #boardMainFixed #boardThreadSearch {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  padding: 0 12px;
+  margin: 0;
+  border: 1px solid #415671;
+  border-radius: 6px;
+  outline: none;
+  background: #202b3a;
+  color: #eaf3ff;
+  -webkit-text-fill-color: #eaf3ff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+  box-shadow: none;
+}
+
+body.admin-new-ui #searchArea #btnHeaderAdd,
+body.admin-new-ui #searchArea #btnAdminRecordFilters,
+body.admin-new-ui #userListHeaderSlot #btnAdminUserFilters,
+body.admin-new-ui #boardMainFixed #btnBoardNewThread,
+body.admin-new-ui .admin-filter-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  grid-column: auto;
+  width: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  flex: 0 0 42px;
+  padding: 0;
+  margin: 0;
+  border-radius: 6px;
+  border: 1px solid #415671;
+  font-family: inherit;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+body.admin-new-ui #boardMainFixed #btnBoardNewThread,
+body.admin-new-ui #searchArea #btnHeaderAdd {
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+  color: white;
+  -webkit-text-fill-color: white;
+}
+
+@media (width < 1100px) {
+  body.admin-new-ui #rateCompareMask > .rate-compare-dialog,
+  body.admin-new-ui #domModal > .mdl-sheet {
+    width: 100% !important;
+    max-width: 520px !important;
+    margin: 0 auto !important;
+    border-radius: 14px !important;
+    max-height: calc(100dvh - 32px) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body.admin-new-ui #rateCompareMask > .rate-compare-dialog,
+  body.admin-new-ui #domModal > .mdl-sheet {
+    max-width: 460px !important;
+    max-height: calc(100dvh - 24px) !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  body.admin-new-ui #rateCompareMask > .rate-compare-dialog,
+  body.admin-new-ui #domModal > .mdl-sheet {
+    width: 100% !important;
+    max-width: 520px !important;
+  }
+}
+
+body.admin-new-ui #btnMypageUserSwitch {
+  background: #0e7490 !important;
+  border-color: #155e75 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+@media (min-width: 1100px) {
+  body.admin-new-ui #appScreen > .p-header > .score-row,
+  body.admin-new-ui #appScreen > .p-header > .p-tabs,
+  body.admin-new-ui #appScreen > .p-header > #searchArea,
+  body.admin-new-ui #appScreen > .p-header > #boardMainFixed,
+  body.admin-new-ui #appScreen > .p-header > #userListHeaderSlot {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    margin-left: var(--admin-side-width);
+    width: calc(100% - var(--admin-side-width));
+  }
+}
