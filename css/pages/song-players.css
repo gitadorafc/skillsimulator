@@ -82,6 +82,27 @@
   color: #fca5a5;
 }
 
+.song-players-picker {
+  margin-top: 8px;
+}
+
+.song-players-picker label {
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.song-players-picker select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 28px 0 12px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .song-players-suggestions button {
   width: 100%;
   min-height: 46px;

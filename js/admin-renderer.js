@@ -22,7 +22,7 @@ export function renderAdminCsvVersionOptions(versions) {
 
 export function renderAdminSongPickerOptions(rows) {
   return `
-    <option value="">選択してください（${rows.length}曲）</option>
+    <option value="">曲を選択（${rows.length}曲）</option>
     ${rows.map(row => `<option value="${escapeHtml(row.title)}">${escapeHtml(row.title)}</option>`).join('')}`;
 }
 

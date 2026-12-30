@@ -9,6 +9,7 @@ import { getClearLineMarkup, getOptionBadgeMarkup, getPartColorClass } from '../
 import { formatSkill } from '../../scores.js';
 import { getSkillTargetPlayers } from '../../users.js';
 import { MASTER_PARTS, partsForInstrument } from '../../utils/song-constants.js';
+import { loadSongPickerChoices, renderSongPickerOptions } from '../admin/song-picker.js';
 import { getAdminSongCatalogCached } from '../songs/song-catalog.js';
 import { openUserDetail } from './user-detail.js';
 
@@ -21,6 +22,7 @@ const state = {
   versionId: null,
   title: '',
   isHot: false,
+  choices: [],
   rows: [],
   part: '',
   sort: 'skill',
@@ -54,6 +56,25 @@ function clearResult() {
   $('songPlayersResult').innerHTML = '';
 }
 
+function showPicker(visible) {
+  $('songPlayersPicker').classList.toggle('hidden', !visible);
+}
+
+function renderPicker() {
+  renderSongPickerOptions($('songPlayersInitial'), $('songPlayersCandidate'), state.choices);
+}
+
+// 曲名が未入力の間だけ、頭文字の一覧を表示する。
+async function preparePicker() {
+  const { instrument, versionId } = state;
+  state.choices = [];
+  showPicker(true);
+  const rows = await loadSongPickerChoices($('songPlayersCandidate'), versionId, instrument);
+  if (!rows || instrument !== state.instrument || versionId !== state.versionId) return;
+  state.choices = rows.filter(row => !CLASSIC_TITLE.test(row.title));
+  renderPicker();
+}
+
 async function renderSuggestions() {
   const requestId = state.requestId;
   const { instrument, versionId } = state;
@@ -62,9 +83,11 @@ async function renderSuggestions() {
   const list = $('songPlayersSuggestions');
   if (!key) {
     list.innerHTML = '';
-    setStatus('曲名を入力して、候補から選んでください。');
+    setStatus('曲名を入力するか、頭文字から選んでください。');
+    void preparePicker();
     return;
   }
+  showPicker(false);
   try {
     const songs = await getAdminSongCatalogCached(versionId);
     // 待っている間に入力や条件が変わったら、古い候補は表示しない。
@@ -171,6 +194,7 @@ async function loadPlayers(title, isHot) {
   $('songPlayersSearch').value = title;
   $('songPlayersSearch').blur();
   $('songPlayersSuggestions').innerHTML = '';
+  showPicker(false);
   $('songPlayersResult').innerHTML = '';
   setStatus('プレイヤーを探しています...');
   try {
@@ -194,6 +218,7 @@ function openSongPlayers() {
   state.versionId = activeVersionId;
   state.instrument = activeInstrument;
   $('songPlayersSearch').value = '';
+  $('songPlayersInitial').value = '';
   $('songPlayersVersion').textContent = activeVersion?.name || '';
   renderInstrumentTabs();
   void renderSuggestions();
@@ -219,6 +244,13 @@ async function openPlayer(userId, username) {
 }
 
 export function bindSongPlayersEvents() {
+  // 頭文字の選択肢は、曲登録の画面と同じものを使う。
+  $('songPlayersInitial').innerHTML = $('adminSongInitialFilter').innerHTML;
+  $('songPlayersInitial').addEventListener('change', renderPicker);
+  $('songPlayersCandidate').addEventListener('change', event => {
+    const song = state.choices.find(row => row.title === event.target.value);
+    if (song) void loadPlayers(song.title, song.isHot);
+  });
   $('btnMenuSongPlayers').addEventListener('click', openSongPlayers);
   $('btnCloseSongPlayers').addEventListener('click', () => closeSongPlayers(true));
   $('songPlayersMask').addEventListener('click', event => {
