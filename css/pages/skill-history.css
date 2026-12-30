@@ -7,6 +7,9 @@
 
 .skill-history-body {
   min-height: 0;
+  /* 枠線が端に触れると、iPhoneでは右端が欠ける。左右に余白を取り、位置は変えない。 */
+  margin: 0 -4px;
+  padding: 0 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
