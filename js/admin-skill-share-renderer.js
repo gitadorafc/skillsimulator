@@ -223,9 +223,12 @@ export async function renderAdminJacketSkillShareFile({
     : ['FC', 'EXC'].find(type => type === String(row.fc || '').toUpperCase()) || '';
   const clearMetals = {
     FC: [[0,'#8d99a8'],[.22,'#f7fafc'],[.45,'#a3aebb'],[.62,'#eef2f6'],[.85,'#7c8897'],[1,'#c9d1da']],
-    EXC: [[0,'#b57a08'],[.22,'#fff1a8'],[.45,'#e0a21a'],[.62,'#ffe680'],[.85,'#a86c00'],[1,'#f2c33c']]
+    EXC: [[0,'#9c7a00'],[.24,'#ffe533'],[.46,'#b89200'],[.64,'#fff07a'],[.86,'#8a6b00'],[1,'#e6c200']]
   };
-  const clearShine = [[0,'#0003'],[.35,'#fff6'],[.6,'#0000'],[1,'#0004']];
+  const clearShines = {
+    FC: [[0,'#0003'],[.35,'#fff6'],[.6,'#0000'],[1,'#0004']],
+    EXC: [[0,'#0002'],[.35,'#fff3'],[.6,'#0000'],[1,'#0003']]
+  };
   const gradientPaint = (stops, x1, y1, x2, y2) => {
     const gradient = c.createLinearGradient(x1, y1, x2, y2);
     stops.forEach(stop => gradient.addColorStop(...stop));
@@ -243,7 +246,7 @@ export async function renderAdminJacketSkillShareFile({
     for (const x of [left, left + width - lineWidth]) {
       c.fillStyle = gradientPaint(clearMetals[type], 0, top, 0, top + height);
       c.fillRect(x, top, lineWidth, height);
-      c.fillStyle = gradientPaint(clearShine, x, 0, x + lineWidth, 0);
+      c.fillStyle = gradientPaint(clearShines[type], x, 0, x + lineWidth, 0);
       c.fillRect(x, top, lineWidth, height);
     }
     c.restore();

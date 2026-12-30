@@ -48,7 +48,7 @@
   bottom: 0;
   left: 0;
   width: 5px;
-  background: linear-gradient(90deg,#0003,#fff6 35%,#0000 60%,#0004), var(--clear-metal);
+  background: var(--clear-shine), var(--clear-metal);
 }
 
 .clear-line::after {
@@ -57,11 +57,14 @@
 }
 
 .clear-line-fc {
+  --clear-shine: linear-gradient(90deg,#0003,#fff6 35%,#0000 60%,#0004);
   --clear-metal: linear-gradient(#8d99a8,#f7fafc 22%,#a3aebb 45%,#eef2f6 62%,#7c8897 85%,#c9d1da);
 }
 
 .clear-line-exc {
-  --clear-metal: linear-gradient(#b57a08,#fff1a8 22%,#e0a21a 45%,#ffe680 62%,#a86c00 85%,#f2c33c);
+  /* 白い光を強くすると銀に、赤みを足すとオレンジに見えるので、黄色の濃淡で光らせる。 */
+  --clear-shine: linear-gradient(90deg,#0002,#fff3 35%,#0000 60%,#0003);
+  --clear-metal: linear-gradient(#9c7a00,#ffe533 24%,#b89200 46%,#fff07a 64%,#8a6b00 86%,#e6c200);
 }
 
 /* オプションバッジの基本設定 */
