@@ -1,6 +1,5 @@
 import { formatLevel, formatRate, formatSkill } from './scores.js';
-import { getSongSkillRank, getPartColorClass, getOptionBadgeMarkup } from './card-renderer.js';
-import { getSkillColorRowByTotalValue, isFlowingRank, skillBorderPaint } from './skill-colors.js';
+import { getSongSkillRank, getOptionBadgeMarkup } from './card-renderer.js';
 import { escapeHtml } from './utils/dom.js';
 import { fetchJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
 const jacketByTitle = new Map();
@@ -136,10 +135,11 @@ export function bearMedal(type) {
     <ellipse cx="26" cy="24" rx="11" ry="5" fill="${palette.shine}" opacity=".27" transform="rotate(-27 26 24)"/>
   </svg>`;
 }
-function fcIcon(record) {
+// フルコンボの印。FCは銀、EXCは金の線をカードの両端に引く（css/pages/song-card.css）。
+function clearLine(record) {
   const type = String(record.fc || '').toUpperCase();
   if (type !== 'FC' && type !== 'EXC') return '';
-  return bearMedal(type);
+  return `<span class="ar-clear ar-clear-${type.toLowerCase()}" role="img" aria-label="${type}"></span>`;
 }
 function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
   const title = escapeHtml(record.title);
@@ -158,29 +158,23 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
     ? `<img loading="lazy" alt="" src="${escapeHtml(urls[0])}"${urls[1] ? ` data-jacket-fallback="${escapeHtml(urls[1])}"` : ''}>`
     : '<span class="ar-jacket-missing" aria-hidden="true">♫</span>';
   const skillRank = getSongSkillRank(Number(record.skill));
-  // Use the canonical total-equivalent color, including the existing 170deg border
-  // gradient. This changes the admin card frame only, never the stored skill.
-  const colorRow = getSkillColorRowByTotalValue((Number(record.skill) || 0) * 50);
-
   const originalOption = getOptionBadgeMarkup(record.play_option);
   // Short label for DM bass mirror in the compact admin card; keep stored value unchanged.
   const option = record.play_option === 'BASS_MIRROR'
     ? originalOption.replace(/>[^<>]*</, '>B-MIR<')
     : originalOption;
-  return `<article class="ar-record${readOnly ? ' ar-readonly' : ''} skill-row-${skillRank}" style="--admin-song-border-image:${skillBorderPaint(colorRow)};--admin-song-border-image-light:${skillBorderPaint(colorRow, true)}" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}>
+  // カードを押すと曲の詳細が開き、そこから編集へ進む。曲データの申請中は詳細がないため、編集を直接開く。
+  const editAttribute = !readOnly && !record.song_id ? ` data-edit="${escapeHtml(record.score_id)}"` : '';
+  const part = String(record.part || '');
+  return `<article class="ar-record" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}${editAttribute}>
+    ${clearLine(record)}
     <div class="ar-no">${String(index + 1).padStart(3,'0')}</div>
     <div class="ar-art">${artwork}</div>
-    <div class="ar-title">${record.is_hot ? '<span class="hot-tag ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span>${pendingBadge}</div>
-    <div class="ar-metrics">
-      <div class="ar-part"><span class="p-badge ${getPartColorClass(record.part)}">${escapeHtml(record.part)}</span></div>
-      <div class="ar-level"><span class="ar-mini-label">Lv</span><strong>${formatLevel(record.level)}</strong></div>
-      <div class="ar-rate"><span class="ar-mini-label">達成率</span><strong>${formatRate(record.achievement_rate)}%</strong></div>
-      <div class="ar-fc-cell">${fcIcon(record)}</div>
-      <div class="ar-option">${option}</div>
-    </div>
+    <div class="ar-chart ar-chart-${escapeHtml(part.slice(0, 3).toLowerCase())}"><span>${escapeHtml(part)}</span><strong>${formatLevel(record.level)}</strong></div>
+    <div class="ar-title">${record.is_hot ? '<span class="ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span>${pendingBadge}</div>
+    <div class="ar-rate"><strong>${formatRate(record.achievement_rate)}</strong><small>%</small></div>
+    <div class="ar-option">${option}</div>
     <div class="ar-skill"><span class="dc-skill-value score-rank-${skillRank}">${formatSkill(record.skill)}</span></div>
-    ${readOnly ? '' : `<div class="ar-edit"><button type="button" data-edit="${escapeHtml(record.score_id)}" aria-label="${title} を編集" title="編集">✎</button></div>`}
-    ${isFlowingRank(skillRank) ? '<span class="ar-flow-frame" aria-hidden="true"></span>' : ''}
   </article>`;
 }
 
@@ -192,6 +186,6 @@ export function getAdminJacketUrls(title) {
 
 export function renderAdminRegisteredRecords(rows, mode = 'RECORDS', readOnly = false) {
   if (!rows.length) return '';
-  const header = `<div class="ar-table-head" aria-hidden="true"><span>No.</span><span>ジャケット</span><span>曲名</span><span>パート</span><span>Lv</span><span>達成率</span><span>FC/EXC</span><span>オプション</span><span>スキル</span><span>編集</span></div>`;
+  const header = `<div class="ar-table-head" aria-hidden="true"><span>No.</span><span>難易度</span><span>曲名</span><span>達成率</span><span>オプション</span><span>スキル</span></div>`;
   return `<div class="ar-register-view${readOnly ? ' ar-readonly' : ''}">${header}<div class="ar-record-grid">${rows.map((row,index) => recordCard(row,index,mode,readOnly)).join('')}</div></div>`;
 }

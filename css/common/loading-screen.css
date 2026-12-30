@@ -48,7 +48,6 @@
   --bd-card: #131c2f;
   --bd-button: #1f2937;
   --bd-text: #64748b;
-  --bd-edit: #0b3558;
   --bd-hot: #7f1d1d;
   position: absolute;
   inset: 0;
@@ -62,7 +61,6 @@ body.light-mode .app-loading-backdrop {
   --bd-card: #f8fafc;
   --bd-button: #fff;
   --bd-text: #94a3b8;
-  --bd-edit: #fff;
   --bd-hot: #c93434;
   opacity: .6;
 }
@@ -187,11 +185,11 @@ body.light-mode .app-loading-stats {
 
 .app-loading-cards > div {
   display: grid;
-  grid-template-columns: 46px minmax(0,1fr) 68px 41px;
+  grid-template-columns: 90px minmax(0,1fr) 74px;
   align-items: center;
   gap: 6px;
-  height: 62px;
-  padding: 0 5px;
+  height: 66px;
+  padding: 0 11px;
   border: 1px solid var(--bd-line);
   border-radius: 8px;
   background: var(--bd-card);
@@ -199,7 +197,7 @@ body.light-mode .app-loading-stats {
 
 .app-loading-cards > div > i {
   height: 46px;
-  background: #34607f;
+  background: linear-gradient(90deg,#34607f 51%,#7634cf 51%);
 }
 
 .app-loading-cards span i {
@@ -214,19 +212,13 @@ body.light-mode .app-loading-stats {
   height: 16px;
   margin-top: 10px;
   border-radius: 4px;
-  background: #b32bd0;
+  background: var(--bd-text);
 }
 
 .app-loading-cards b {
   height: 13px;
   margin: 0 5px;
   background: linear-gradient(90deg,#e0525e,#d99a2b,#3fae62,#3f8fe0,#9a63dc);
-}
-
-.app-loading-cards u {
-  height: 43px;
-  border: 1px solid var(--bd-line);
-  background: var(--bd-edit);
 }
 
 /* PCは左にメニューが並ぶ。 */

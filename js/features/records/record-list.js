@@ -12,7 +12,7 @@ import { renderSongTabs } from '../../user-renderer.js';
 import { supabase } from '../../supabase.js';
 import { openScoreModal } from './score-form.js';
 import { scoreTagMap } from './tags.js';
-import { clampAdminTwoColumnTitles, syncAdminTwoColumnViewport } from '../skill/skill-view.js';
+import { syncAdminTwoColumnViewport } from '../skill/skill-view.js';
 import { openRateComparison } from '../users/rate-comparison.js';
 import { renderViewedUserRegisteredScores } from '../users/user-detail.js';
 
@@ -231,11 +231,10 @@ export function renderManage() {
 
   requestAnimationFrame(() => {
     syncAdminTwoColumnViewport();
-    clampAdminTwoColumnTitles();
   });
 }
 
-// 登録曲カード（詳細を開く）と、カードの中の編集ボタン。
+// 登録曲カード。曲の詳細を開く。曲データの申請中のカード（data-edit）は編集を直接開く。
 async function handleRecordClick(e) {
   const compareCard = e.target.closest('[data-compare-song]');
   const edit = e.target.closest('[data-edit]');

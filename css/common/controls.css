@@ -711,8 +711,7 @@ body.admin-new-ui.light-mode #userListHeaderSlot .users-toolbar {
   background: transparent !important;
 }
 
-body.admin-new-ui.light-mode :is(#searchArea #btnAdminRecordFilters, .admin-filter-toggle-button),
-body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-edit button {
+body.admin-new-ui.light-mode :is(#searchArea #btnAdminRecordFilters, .admin-filter-toggle-button) {
   background: #fff !important;
   border-color: #94a3b8 !important;
   color: #1e293b !important;

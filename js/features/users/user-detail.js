@@ -14,7 +14,7 @@ import {
   filterBySongTab, getPublicUserRegisteredScores, getVisibleRegisteredRows,
   renderRegisteredSongList, showMoreRegisteredSongs
 } from '../records/record-list.js';
-import { clampAdminTwoColumnTitles, getTotalSkillRank } from '../skill/skill-view.js';
+import { getTotalSkillRank } from '../skill/skill-view.js';
 import { openRivalManage } from './rivals.js';
 import { reopenSongPlayers } from './song-players.js';
 
@@ -46,7 +46,6 @@ export function renderViewedUserSkill() {
     otherCount: target.otherRows.length,
     currentTab: $('userDetailSkill').dataset.songTab
   });
-  requestAnimationFrame(() => { clampAdminTwoColumnTitles(); });
 }
 
 function setUserDetailTab(tab) {
@@ -64,7 +63,6 @@ export function renderViewedUserRegisteredScores() {
   const visibleRows = getVisibleRegisteredRows(data, appState.viewedUserRegisteredBatch);
 
   $('userDetailRecords').innerHTML = renderRegisteredSongList(visibleRows, data.length, allRows, true);
-  requestAnimationFrame(() => { clampAdminTwoColumnTitles(); });
 }
 
 async function loadViewedUserRegisteredScores() {
