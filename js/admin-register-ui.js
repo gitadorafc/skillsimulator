@@ -3,7 +3,7 @@ import { getClearLineMarkup, getOptionBadgeMarkup, getSongSkillRank } from './ca
 import { escapeHtml } from './utils/dom.js';
 import { fetchJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
 const jacketByTitle = new Map();
-const staticJacketTitles = new Set();
+let bundledUrls = new Map();
 
 let jacketsLoaded = false;
 let jacketsPending = null;
@@ -15,12 +15,32 @@ async function fetchUploadedJacketRows(supabase) {
   const rows = [];
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await supabase.from('song_jackets')
-      .select('title,storage_path').not('storage_path', 'is', null)
+      .select('title,storage_path,updated_at').not('storage_path', 'is', null)
       .order('title', { ascending: true })
       .range(from, from + pageSize - 1);
     if (error) throw error;
     rows.push(...(data || []));
     if (!data || data.length < pageSize) return rows;
+  }
+}
+
+// 管理画面から登録した画像を優先し、読めないときのために同梱画像を2番目に残す。
+// storagePath が null なら同梱画像だけに戻す。
+function setUploadedJacket(supabase, title, storagePath) {
+  const key = normalizeJacketTitle(title);
+  if (!key) return;
+  const uploaded = storagePath && supabase.storage.from('song-jackets').getPublicUrl(storagePath).data.publicUrl;
+  jacketByTitle.set(key, [uploaded, bundledUrls.get(key)].filter(Boolean));
+}
+
+// 管理画面で画像を変えた直後に、開いている画面の画像も差し替える。
+export function replaceUploadedJacket(supabase, title, storagePath) {
+  const [previousUrl] = getAdminJacketUrls(title);
+  setUploadedJacket(supabase, title, storagePath);
+  const [url] = getAdminJacketUrls(title);
+  if (!previousUrl || !url) return;
+  for (const img of document.images) {
+    if (img.src === previousUrl && !img.closest('#adminJacketMask')) img.src = url;
   }
 }
 
@@ -31,18 +51,16 @@ export async function loadAdminRegisteredJackets(supabase, { onManifestReady } =
     try {
       const uploadedRows = fetchUploadedJacketRows(supabase);
       uploadedRows.catch(() => {});
-      // サイトに同梱した画像を先に使い、無い曲だけ管理画面から登録した画像を使う。
+      let bundledAt = 0;
       try {
-        for (const [key, url] of await fetchJacketManifest()) {
-          jacketByTitle.set(key, [url]);
-          staticJacketTitles.add(key);
-        }
+        ({ urls: bundledUrls, bundledAt } = await fetchJacketManifest());
+        for (const [key, url] of bundledUrls) jacketByTitle.set(key, [url]);
       } catch (error) { console.warn('[admin jackets] Pages manifest unavailable:', error); }
-      if (staticJacketTitles.size) onManifestReady?.();
+      if (bundledUrls.size) onManifestReady?.();
+      // 同梱する前に登録した画像は、同梱画像の元になったものなので使わない。
       for (const row of await uploadedRows) {
-        const key = normalizeJacketTitle(row.title);
-        if (!key || staticJacketTitles.has(key)) continue;
-        jacketByTitle.set(key, [supabase.storage.from('song-jackets').getPublicUrl(row.storage_path).data.publicUrl]);
+        const isReplaced = !bundledUrls.has(normalizeJacketTitle(row.title)) || Date.parse(row.updated_at) > bundledAt;
+        if (isReplaced) setUploadedJacket(supabase, row.title, row.storage_path);
       }
       jacketsLoaded = true;
     } catch (error) {
@@ -58,7 +76,12 @@ export async function loadAdminRegisteredJackets(supabase, { onManifestReady } =
 // 画像を読めなかったときは、画像なしの印に置き換える。
 if (typeof document !== 'undefined') document.addEventListener('error', event => {
   const img = event.target;
-  if (!(img instanceof HTMLImageElement) || !img.closest('#viewAllManage .ar-art')) return;
+  if (!(img instanceof HTMLImageElement) || !img.closest('.ar-art')) return;
+  const [first, bundled] = getAdminJacketUrls(img.dataset.jacketTitle);
+  if (bundled && img.src === first) {
+    img.src = bundled;
+    return;
+  }
   if (!img.dataset.jacketErrorLogged) {
     console.warn('[admin jackets] image request failed:', img.currentSrc || img.src);
     img.dataset.jacketErrorLogged = '1';
@@ -82,7 +105,7 @@ function recordCard(record, readOnly = false) {
     if (missingJacketTitles.size <= 8) console.warn('[admin jackets] no matching jacket title:', normalized);
   }
   const artwork = urls.length
-    ? `<img loading="lazy" alt="" src="${escapeHtml(urls[0])}">`
+    ? `<img loading="lazy" alt="" src="${escapeHtml(urls[0])}" data-jacket-title="${title}">`
     : '<span class="ar-jacket-missing" aria-hidden="true">♫</span>';
   const skillRank = getSongSkillRank(Number(record.skill));
   const originalOption = getOptionBadgeMarkup(record.play_option);
