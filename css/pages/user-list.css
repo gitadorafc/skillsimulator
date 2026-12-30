@@ -647,6 +647,8 @@ body #viewUsers .favorite-toggle.active {
   stroke: currentColor;
   stroke-width: 1.3;
   stroke-linejoin: round;
+  /* 星は下側が重く、上下の真ん中に置くと数字より下がって見えるので少し上げる。 */
+  transform: translateY(-1.5px);
 }
 
 .favorite-toggle.active svg {
