@@ -23,9 +23,9 @@ export function renderUserListRow({
     <div class="user-list-row user-list-row-${rowRank}${user.is_self ? ' is-self' : ''}" data-user-open="${user.user_id}" data-user-name="${escapeHtml(user.username)}">
       <div class="user-list-position">${position ?? ''}</div>
       <div class="user-list-name">${escapeHtml(user.username)}${user.is_self ? '<span class="user-list-self">（自分）</span>' : ''}</div>
-      <div class="user-list-skill user-list-gf">${skillValue(gfSkill, gfClass)}</div>
-      <div class="user-list-skill user-list-dm">${skillValue(dmSkill, dmClass)}</div>
-      <div class="user-list-skill user-list-total">${skillValue(totalSkill, totalClass)}</div>
+      <div class="user-list-skill user-list-gf" data-label="GF">${skillValue(gfSkill, gfClass)}</div>
+      <div class="user-list-skill user-list-dm" data-label="DM">${skillValue(dmSkill, dmClass)}</div>
+      <div class="user-list-skill user-list-total" data-label="合計">${skillValue(totalSkill, totalClass)}</div>
       ${user.is_self
         ? '<div></div>'
         : `<button class="favorite-toggle${user.is_favorite ? ' active' : ''}${user.favorite_pending ? ' pending' : ''}"
