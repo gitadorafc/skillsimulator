@@ -2,17 +2,31 @@
 import { $ } from '../../utils/dom.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
+import { supabase } from '../../supabase.js';
+import { listAdminBoardReports } from '../../admin-board.js';
+import { setAdminTabCount } from './admin-body.js';
 import { ensureAdminCsvTools } from './csv.js';
 import { loadAdminFeedback } from './feedback.js';
 import { loadAdminSettingUsage } from './setting-usage.js';
 import { closeAdminMasterMobile } from './song-master-mobile.js';
-import { loadAdminSongs } from './song-master.js';
+import { confirmDiscardMasterEdits, loadAdminSongs } from './song-master.js';
 import { loadAdminRequests } from './song-requests.js';
 import { loadAdminUsers } from './users.js';
 import { loadAdminVersionManager } from './versions.js';
 import { loadAdminBoard } from '../board/board-moderation.js';
+import { primaryAdminEnabled } from './admin-access.js';
 
 export let adminTab = 'songs';
+
+const TAB_LOADERS = {
+  songs: () => loadAdminSongs(),
+  requests: () => loadAdminRequests(),
+  users: () => loadAdminUsers(),
+  board: () => loadAdminBoard(),
+  feedback: () => loadAdminFeedback(),
+  settings: () => loadAdminSettingUsage(),
+  versions: () => loadAdminVersionManager()
+};
 
 async function openAdmin() {
   if (!appState.adminEnabled) return;
@@ -29,42 +43,66 @@ async function openAdmin() {
     return;
   }
   $('adminModal').style.display = 'flex';
+  void refreshTabCounts();
   await switchAdminTab('songs');
 }
 
 export function closeAdmin() {
   $('adminModal').style.display = 'none';
+  $('adminBody').innerHTML = '';
   closeAdminMasterMobile();
   $('adminPasswordMask').style.display = 'none';
   $('adminCsvMask').style.display = 'none';
 }
 
+// 開いた時点で、対応が必要な件数をタブに出す。
+async function refreshTabCounts() {
+  const countRows = async query => {
+    const { data, error } = await query;
+    if (error) throw error;
+    return data?.length || 0;
+  };
+  const counts = {
+    requests: () => countRows(supabase.from('song_requests').select('id').eq('status', 'pending')),
+    feedback: () => countRows(supabase.from('user_feedback').select('id').neq('status', 'resolved')),
+    board: async () => (await listAdminBoardReports()).length
+  };
+  await Promise.all(Object.entries(counts).map(async ([tab, count]) => {
+    try {
+      setAdminTabCount(tab, await count());
+    } catch (error) {
+      console.warn(`[admin] ${tab} の件数を取得できませんでした:`, error);
+    }
+  }));
+}
+
 async function switchAdminTab(tab) {
   adminTab = tab;
-  $('adminModal')?.setAttribute('data-admin-tab', tab);
   document.querySelectorAll('.admin-tab').forEach(
     b => b.classList.toggle('active', b.dataset.adminTab === tab)
   );
-  $('adminSongToolbar').classList.toggle('hidden', tab !== 'songs');
-  $('adminRequestToolbar').classList.toggle('hidden', tab !== 'requests');
-  $('adminUserToolbar').classList.toggle('hidden', tab !== 'users');
-  $('adminBoardToolbar')?.classList.toggle('hidden', tab !== 'board');
-
-  if (tab === 'songs') await loadAdminSongs();
-  else if (tab === 'requests') await loadAdminRequests();
-  else if (tab === 'users') await loadAdminUsers();
-  else if (tab === 'board') await loadAdminBoard();
-  else if (tab === 'feedback') await loadAdminFeedback();
-  else if (tab === 'settings') await loadAdminSettingUsage();
-  else if (tab === 'versions') await loadAdminVersionManager();
+  document.querySelectorAll('[data-admin-toolbar]').forEach(
+    toolbar => toolbar.classList.toggle('hidden', toolbar.dataset.adminToolbar !== tab)
+  );
+  $('adminBulkDeleteArea').classList.toggle('hidden', tab !== 'versions' || !primaryAdminEnabled);
+  await TAB_LOADERS[tab]();
 }
 
 export function bindAdminScreenEvents() {
   $('btnAdmin').addEventListener('click', openAdmin);
 
-  $('btnCloseAdmin').addEventListener('click', closeAdmin);
+  $('btnCloseAdmin').addEventListener('click', async () => {
+    if (await confirmDiscardMasterEdits()) closeAdmin();
+  });
+
+  $('btnAdminReload').addEventListener('click', () => {
+    void refreshTabCounts();
+    TAB_LOADERS[adminTab]();
+  });
 
   document.querySelectorAll('.admin-tab').forEach(btn => {
-    btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
+    btn.addEventListener('click', async () => {
+      if (await confirmDiscardMasterEdits()) await switchAdminTab(btn.dataset.adminTab);
+    });
   });
 }

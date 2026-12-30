@@ -71,7 +71,7 @@ export async function switchGameVersion(versionId) {
   if (activeTabName === 'USERS') await loadUsers({ resetPage: true });
   if (appState.adminEnabled && adminTab === 'songs' && $('adminModal').style.display !== 'none') {
     appState.adminSongPage = 0;
-    await loadAdminSongs();
+    await loadAdminSongs({ discardEdits: true });
   }
 }
 

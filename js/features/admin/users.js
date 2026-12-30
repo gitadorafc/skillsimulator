@@ -1,14 +1,16 @@
 // 管理画面のユーザー一覧・削除・パスワード変更。
-import { $, escapeHtml } from '../../utils/dom.js';
+import { $ } from '../../utils/dom.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
 import { currentUserId } from '../../core/session.js';
 import { activeVersionId } from '../../core/version-and-instrument.js';
 import { renderAdminUserList } from '../../admin-renderer.js';
 import { accountAdmin, getAdminUsers } from '../../admin.js';
 import { listUserSummaries } from '../../users.js';
+import { loadAdminBody } from './admin-body.js';
 
 export let adminUsers = [];
 let adminSelectedUserIds = new Set();
+const adminOpenUserIds = new Set();
 let adminUserSort = { key: 'created_at', dir: 'desc' };
 let adminPasswordUserId = null;
 
@@ -65,16 +67,11 @@ function updateAdminUserSelectionUi() {
   const count = adminSelectedUserIds.size;
   const countEl = $('adminSelectedUserCount');
   if (countEl) countEl.textContent = String(count);
-  const deleteButton = $('btnAdminDeleteSelectedUsers');
-  if (deleteButton) deleteButton.disabled = count === 0;
-
+  $('btnAdminDeleteSelectedUsers')?.classList.toggle('hidden', count === 0);
 }
 
-export async function loadAdminUsers({ preserveScroll = false, showLoading = true } = {}) {
-  $('adminBody').classList.remove('admin-body-table');
-  const previousScrollTop = preserveScroll ? $('adminBody').scrollTop : 0;
-  if (showLoading) $('adminBody').innerHTML = '<div class="empty-state">読み込み中...</div>';
-  try {
+export async function loadAdminUsers({ quiet = false } = {}) {
+  await loadAdminBody(async () => {
     adminUsers = await getAdminUsers($('adminUserSearch').value, activeVersionId);
     const validIds = new Set(adminUsers.map(user => user.id));
     adminSelectedUserIds = new Set([...adminSelectedUserIds].filter(id => validIds.has(id)));
@@ -107,21 +104,17 @@ export async function loadAdminUsers({ preserveScroll = false, showLoading = tru
       return String(a.username || '').localeCompare(String(b.username || ''), 'ja');
     });
     const formatAdminDate = value => value
-      ? new Date(value).toLocaleString('ja-JP')
+      ? new Date(value).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' })
       : '記録なし';
 
-    $('adminBody').innerHTML = renderAdminUserList({
+    return renderAdminUserList({
       users: sortedUsers,
       formatDate: formatAdminDate,
-      selectedUserIds: adminSelectedUserIds
+      selectedUserIds: adminSelectedUserIds,
+      openUserIds: adminOpenUserIds
     });
-    updateAdminUserSelectionUi();
-    if (preserveScroll) requestAnimationFrame(() => {
-      $('adminBody').scrollTop = Math.min(previousScrollTop, Math.max(0, $('adminBody').scrollHeight - $('adminBody').clientHeight));
-    });
-  } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
-  }
+  }, { quiet });
+  updateAdminUserSelectionUi();
 }
 
 function openAdminPassword(userId) {
@@ -153,8 +146,18 @@ export function setAdminUserFilterOpen(open) {
   adminUserFilterButton.setAttribute('aria-label', open ? 'フィルタを閉じる' : 'フィルタを開く');
 }
 
-// ユーザー管理の「削除」「PW変更」。
+// ユーザー管理の行の開閉と「削除」「PW変更」。
 async function handleAdminUserClick(e) {
+  const toggle = e.target.closest('[data-admin-toggle-user]');
+  if (toggle) {
+    const id = toggle.dataset.adminToggleUser;
+    const isOpen = toggle.closest('.admin-user').classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) adminOpenUserIds.add(id);
+    else adminOpenUserIds.delete(id);
+    return;
+  }
+
   const adminDeleteUser = e.target.closest('[data-admin-delete-user]');
   const adminResetUser = e.target.closest('[data-admin-reset-user]');
 
@@ -167,11 +170,9 @@ async function handleAdminUserClick(e) {
       '削除する'
     )) return;
     try {
-      const scrollTop = $('adminBody').scrollTop;
       await accountAdmin('delete_user', { target_user_id: user.id });
       adminSelectedUserIds.delete(user.id);
-      $('adminBody').scrollTop = scrollTop;
-      await loadAdminUsers({ preserveScroll: true, showLoading: false });
+      await loadAdminUsers({ quiet: true });
     } catch (e) {
       await showSiteDialog('ユーザー削除に失敗しました: ' + e.message, 'エラー');
     }
@@ -185,7 +186,7 @@ async function handleAdminUserClick(e) {
 export function bindAdminUsersEvents() {
   $('adminUserSearch').addEventListener('input', () => {
     clearTimeout(adminUserSearchTimer);
-    adminUserSearchTimer = setTimeout(loadAdminUsers,250);
+    adminUserSearchTimer = setTimeout(() => loadAdminUsers(), 250);
   });
   $('adminUserSortKey')?.addEventListener('change', event => {
     const allowedKeys = new Set([
@@ -216,17 +217,15 @@ export function bindAdminUsersEvents() {
 
     const button = $('btnAdminDeleteSelectedUsers');
     const originalText = button?.innerHTML || '';
-    const scrollTop = $('adminBody').scrollTop;
     if (button) { button.disabled = true; button.textContent = '削除中...'; }
     try {
       for (const userId of ids) {
         await accountAdmin('delete_user', { target_user_id: userId });
         adminSelectedUserIds.delete(userId);
       }
-      $('adminBody').scrollTop = scrollTop;
-      await loadAdminUsers({ preserveScroll: true, showLoading: false });
+      await loadAdminUsers({ quiet: true });
     } catch (error) {
-      await loadAdminUsers({ preserveScroll: true, showLoading: false });
+      await loadAdminUsers({ quiet: true });
       await showSiteDialog('ユーザー一括削除に失敗しました: ' + (error?.message || error), 'エラー');
     } finally {
       if (button) button.innerHTML = originalText;

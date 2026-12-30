@@ -89,7 +89,6 @@ export async function checkAdminAccess({ adminCheck = isAdmin(), tagData } = {})
   } catch (e) {
     console.error('user switch session save failed:', e);
   }
-  $('adminBulkDeleteArea')?.classList.toggle('hidden', !primaryAdminEnabled);
   $('btnMenuOfficialSkillRanking')?.classList.remove('hidden');
   $('officialRankingAdminControls')?.classList.toggle('hidden', !appState.adminEnabled);
   // Build the PC menu only after all source entries have their final visibility.

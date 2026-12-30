@@ -1,17 +1,18 @@
 // 掲示板の通報と、管理画面での投稿禁止・容量の管理。
-import { $, escapeHtml } from '../../utils/dom.js';
+import { $ } from '../../utils/dom.js';
 import { showSiteConfirm, showSiteDialog, showSitePrompt } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
 import { activeVersionId } from '../../core/version-and-instrument.js';
 import * as adminBoard from '../../admin-board.js';
 import { getAdminUsers } from '../../admin.js';
+import { loadAdminBody, setAdminTabCount } from '../admin/admin-body.js';
 import { adminTab } from '../admin/admin-screen.js';
 import { adminUsers, loadAdminUsers } from '../admin/users.js';
 import { openBoardAuthorUser } from './board-list.js';
 import { adminBoardCurrentData, jumpToBoardPost, openAdminBoardThread } from './board-thread.js';
 import { viewedUserId } from '../users/user-detail.js';
 
-let adminBoardMode = 'blocked';
+let adminBoardMode = 'reports';
 let adminBoardReportTarget = null;
 
 export async function refreshUserDetailBoardBan(userId) {
@@ -52,10 +53,10 @@ async function toggleBoardUserBlocked(userId, knownBlocked = null) {
   }
   await adminBoard.setBoardUserBlocked(userId, nextBlocked, reason || '');
   if (adminTab === 'users' && $('adminModal').style.display !== 'none') {
-    await loadAdminUsers({ preserveScroll: true, showLoading: false });
+    await loadAdminUsers({ quiet: true });
   }
   if (adminTab === 'board' && $('adminModal').style.display !== 'none') {
-    await loadAdminBoard();
+    await loadAdminBoard({ quiet: true });
   }
   if (viewedUserId === userId) await refreshUserDetailBoardBan(userId);
 }
@@ -82,31 +83,26 @@ export async function refreshAdminBoardStorageUsage() {
     const count = Number(usage?.image_count) || 0;
     const quota = 1024 ** 3;
     const percent = Math.min(999, (bytes / quota) * 100);
-    target.textContent = `掲示板画像 ${formatBoardStorageBytes(bytes)} / 1GB目安 ・ ${count}枚`;
+    target.textContent = `画像 ${count}枚・${formatBoardStorageBytes(bytes)} / 1GB`;
     target.classList.toggle('warning', percent >= 80 && percent < 95);
     target.classList.toggle('danger', percent >= 95);
   } catch (error) {
-    target.textContent = '掲示板画像 使用量取得失敗';
+    target.textContent = '画像の使用量を取得できませんでした';
     target.classList.remove('warning', 'danger');
   }
 }
 
-export async function loadAdminBoard() {
-  $('adminBody').classList.remove('admin-body-table');
+export async function loadAdminBoard({ quiet = false } = {}) {
   updateAdminBoardToolbar();
-  refreshAdminBoardStorageUsage();
-  $('adminBody').innerHTML = '<div class="empty-state">読み込み中...</div>';
-  try {
+  void refreshAdminBoardStorageUsage();
+  await loadAdminBody(async () => {
     if (adminBoardMode === 'reports') {
       const reports = await adminBoard.listAdminBoardReports();
-      $('adminBody').innerHTML = adminBoard.renderAdminBoardReports(reports);
-    } else {
-      const users = await getAdminUsers('', activeVersionId);
-      $('adminBody').innerHTML = adminBoard.renderAdminBoardBlockedUsers(users);
+      setAdminTabCount('board', reports.length);
+      return adminBoard.renderAdminBoardReports(reports);
     }
-  } catch (error) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(error?.message || error)}</div>`;
-  }
+    return adminBoard.renderAdminBoardBlockedUsers(await getAdminUsers('', activeVersionId));
+  }, { quiet });
 }
 
 export function openAdminBoardReport(target) {
@@ -153,7 +149,6 @@ export function bindBoardModerationEvents() {
     adminBoardMode = 'reports';
     await loadAdminBoard();
   });
-  $('btnAdminBoardRefresh')?.addEventListener('click', loadAdminBoard);
 
   $('btnAdminBoardReportClose')?.addEventListener('click', closeAdminBoardReport);
   $('btnAdminBoardReportCancel')?.addEventListener('click', closeAdminBoardReport);
@@ -232,7 +227,7 @@ export function bindBoardModerationEvents() {
     if (resolveReport) {
       try {
         await adminBoard.resolveAdminBoardReport(resolveReport.dataset.boardResolveReport);
-        await loadAdminBoard();
+        await loadAdminBoard({ quiet: true });
       } catch (error) {
         await showSiteDialog('通報の更新に失敗しました: ' + (error?.message || error), '掲示板');
       }

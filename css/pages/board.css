@@ -1,20 +1,5 @@
 /* 掲示板。 */
 
-.admin-board-toolbar {
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.admin-board-toolbar button {
-  min-height: 36px;
-  white-space: nowrap;
-}
-
-.admin-board-toolbar button.active {
-  background: #1d4ed8;
-  box-shadow: 0 0 0 2px rgba(147,197,253,.35) inset;
-}
-
 .admin-board-thread-title {
   overflow-wrap: anywhere;
   display: block;
@@ -98,21 +83,6 @@
   line-height: 1.4;
 }
 
-.admin-board-block {
-  border: 0;
-  border-radius: 6px;
-  background: #92400e;
-  color: #fff;
-  padding: 6px 8px;
-  font-size: 10px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.admin-board-block.is-blocked {
-  background: #166534;
-}
-
 .user-detail-board-ban {
   flex: 0 0 auto;
   border: 1px solid #92400e;
@@ -150,15 +120,6 @@ body.light-mode .admin-board-editor-sheet label {
 }
 
 @media (max-width: 560px) {
-  .admin-board-toolbar {
-    display: grid;
-    gap: 6px;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .admin-board-toolbar button {
-    width: 100%;
-  }
 
   .user-detail-board-ban {
     font-size: 8px;
@@ -618,22 +579,6 @@ body.light-mode .admin-board-editor-sheet label {
   right: 10px;
 }
 
-.admin-board-report-card > button {
-  margin-top: 8px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--app-accent-pressed);
-  color: #fff;
-  padding: 7px 10px;
-  font-weight: 900;
-}
-
-.admin-board-report-details {
-  margin-top: 7px;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
 body.light-mode .admin-board-thread-sheet,
 body.light-mode .admin-board-editor-sheet,
 body.light-mode .admin-board-report-sheet,
@@ -862,32 +807,6 @@ body.light-mode .admin-board-reply-form textarea::placeholder {
   }
 }
 
-.admin-board-storage-usage {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 9px;
-  border: 1px solid #334155;
-  border-radius: 7px;
-  background: #0f172a;
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.admin-board-storage-usage.warning {
-  border-color: #d97706;
-  color: #fbbf24;
-  background: #451a03;
-}
-
-.admin-board-storage-usage.danger {
-  border-color: #dc2626;
-  color: #fecaca;
-  background: #450a0a;
-}
-
 .admin-board-report-top {
   position: absolute;
   top: 9px;
@@ -902,21 +821,6 @@ body.light-mode .admin-board-reply-form textarea::placeholder {
 .admin-board-main-post:has(.admin-board-report-top) > h3,
 .admin-board-reply:has(.admin-board-report-top) > .admin-board-post-heading {
   padding-right: 58px;
-}
-
-.admin-board-report-user {
-  display: inline !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: #60a5fa !important;
-  -webkit-text-fill-color: #60a5fa !important;
-  font: inherit !important;
-  font-weight: 900 !important;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
 }
 
 .admin-board-image-viewer-head {
@@ -968,40 +872,12 @@ body.light-mode .admin-board-report-top {
   -webkit-text-fill-color: #6d28d9 !important;
 }
 
-body.light-mode .admin-board-report-user {
-  color: var(--app-accent-pressed) !important;
-  -webkit-text-fill-color: var(--app-accent-pressed) !important;
-}
-
-body.light-mode .admin-board-storage-usage {
-  background: #fff;
-  color: #64748b;
-  border-color: #cbd5e1;
-}
-
-body.light-mode .admin-board-storage-usage.warning {
-  background: #fff7ed;
-  color: #b45309;
-  border-color: #f59e0b;
-}
-
-body.light-mode .admin-board-storage-usage.danger {
-  background: #fef2f2;
-  color: #b91c1c;
-  border-color: #ef4444;
-}
-
 body.light-mode .admin-board-report-body textarea::placeholder {
   color: #94a3b8 !important;
   -webkit-text-fill-color: #94a3b8 !important;
 }
 
 @media (max-width: 560px) {
-  .admin-board-storage-usage {
-    grid-column: 1 / -1;
-    width: 100%;
-    justify-content: center;
-  }
 
   .admin-board-image-viewer-controls .admin-board-image-nav {
     display: inline-flex;
@@ -1014,14 +890,6 @@ body.light-mode .admin-board-report-body textarea::placeholder {
   .admin-board-image-viewer-controls {
     gap: 5px;
   }
-}
-
-.admin-board-report-card[data-board-report-open] {
-  cursor: pointer;
-}
-
-.admin-board-report-card .admin-board-report-details.is-empty {
-  color: #94a3b8;
 }
 
 /* 掲示板の固定領域はp-header内に置き、タブ直下に連結する。ボタン行そのものには面色を付けない。 */
@@ -1056,10 +924,6 @@ body.light-mode .board-main-toolbar {
 body.light-mode .admin-board-thread-author-label {
   color: #475569 !important;
   -webkit-text-fill-color: #475569 !important;
-}
-
-body.light-mode .admin-board-report-card .admin-board-report-details.is-empty {
-  color: #64748b !important;
 }
 
 @media (max-width: 560px) {
@@ -1156,35 +1020,6 @@ body.light-mode .admin-board-report-card .admin-board-report-details.is-empty {
   font-weight: 900 !important;
 }
 
-.admin-board-blocked-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* 投稿禁止一覧の解除操作 */
-.admin-board-blocked-card {
-  display: grid;
-  gap: 4px 10px;
-  align-items: start;
-  grid-template-columns: auto minmax(0,1fr) auto;
-}
-
-.admin-board-blocked-card .admin-board-report-user {
-  justify-self: start;
-}
-
-.admin-board-blocked-reason-label {
-  margin-top: 4px;
-  grid-column: 1 / -1;
-}
-
-.admin-board-blocked-reason {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  grid-column: 1 / 3;
-}
-
 body.light-mode .board-main-fixed {
   background: var(--app-light-page-bg) !important;
   border-bottom-color: #cbd5e1;
@@ -1230,25 +1065,6 @@ body.light-mode .admin-board-file-button {
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
   border-color: #94a3b8 !important;
-}
-
-.admin-board-unblock {
-  grid-column: 3;
-  grid-row: 3;
-  align-self: end;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid #166534;
-  border-radius: 7px;
-  background: #052e16;
-  color: #bbf7d0;
-  font-weight: 900;
-}
-
-body.light-mode .admin-board-unblock {
-  background: #dcfce7;
-  color: #166534;
-  border-color: #22c55e;
 }
 
 @media (max-width: 560px) {
