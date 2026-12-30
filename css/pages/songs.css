@@ -310,9 +310,9 @@ body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #
   color: #17243a;
 }
 
-/* 9500帯のカードは外枠の虹が流れる。スクロールが重くならないよう、
+/* 8500以上のカードは外枠の虹が下から上へ流れる。スクロールが重くならないよう、
    描き直しの要らないtransformで虹の帯(::before)を動かし、その上にカードの地(::after)を重ねる。 */
-body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record.skill-row-sparkle-rainbow {
+body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record:is(.skill-row-rainbow, .skill-row-deep-rainbow, .skill-row-sparkle-rainbow) {
   isolation: isolate;
   overflow: visible !important;
 }
@@ -330,10 +330,10 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
 body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-flow-frame::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 200%;
-  background: var(--skill-flow-paint);
-  animation: skill-frame-flow 2.2s linear infinite;
+  inset: 0 0 auto;
+  height: 200%;
+  background: var(--skill-flow-paint) 0 0 / 100% 50%;
+  animation: skill-frame-flow var(--skill-flow-time) linear infinite;
 }
 
 /* スクロール中は数字の虹（css/pages/user-list.css）と一緒に止める。 */
