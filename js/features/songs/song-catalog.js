@@ -18,6 +18,7 @@ import { supabase } from '../../supabase.js';
 import { loadScores } from '../records/record-list.js';
 import { openScoreModal } from '../records/score-form.js';
 import { selectSongTitle } from '../records/song-suggest.js';
+import { readStoredSongCatalog, storeSongCatalog } from './song-catalog-storage.js';
 
 const SONG_CATALOG_PAGE_SIZE = 100;
 const adminCatalogRequests = new Map();
@@ -27,7 +28,7 @@ const songFavoriteState = { userId: null, versionId: null, names: {}, titles: [n
 
 export function getAdminSongCatalogCached(versionId) {
   if (adminCatalogRequests.has(versionId)) return adminCatalogRequests.get(versionId);
-  const request = getPublicSongCatalog(versionId).catch(error => {
+  const request = loadSongCatalog(versionId).catch(error => {
     if (adminCatalogRequests.get(versionId) === request) adminCatalogRequests.delete(versionId);
     throw error;
   });
@@ -88,7 +89,28 @@ function refreshFavoriteButtons(row) {
   });
 }
 
-export async function getPublicSongCatalog(versionId) {
+// 曲データが変わったかどうかを調べる値。取得できなければ null を返し、保存データは使わない。
+async function getSongCatalogRevision(versionId) {
+  const { data, error } = await supabase.rpc('get_song_catalog_revision', { p_version_id: versionId });
+  if (error) {
+    console.warn('曲一覧の更新確認に失敗しました:', error);
+    return null;
+  }
+  return data || null;
+}
+
+// 端末に保存した曲一覧が最新ならそれを使い、曲データが変わっていればダウンロードし直す。
+async function loadSongCatalog(versionId) {
+  const [revision, stored] = await Promise.all([
+    getSongCatalogRevision(versionId), readStoredSongCatalog(versionId)
+  ]);
+  if (revision && stored?.revision === revision) return stored.songs;
+  const songs = await downloadSongCatalog(versionId);
+  if (revision) void storeSongCatalog(versionId, revision, songs);
+  return songs;
+}
+
+async function downloadSongCatalog(versionId) {
   const pageSize = 1000;
   const select = 'title,part,level,initial_group,official_order,is_hot';
   const fetchPage = from => supabase.from('songs').select(select, { count: from === 0 ? 'exact' : undefined })
