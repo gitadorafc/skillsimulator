@@ -4,8 +4,8 @@ const RANK_MIN_RATES = [['SS', 95], ['S', 80], ['A', 73], ['B', 63], ['C', 0]];
 const getImageUrl = rank => `./assets/clear-rank/${rank.toLowerCase()}.png`;
 
 export function getClearRank(achievementRate) {
-  const rate = Number(achievementRate);
-  if (!(rate > 0)) return '';
+  const rate = Number(achievementRate ?? NaN);
+  if (!(rate >= 0)) return '';
   return RANK_MIN_RATES.find(([, minRate]) => rate >= minRate)[0];
 }
 

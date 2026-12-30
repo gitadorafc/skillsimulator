@@ -5,6 +5,7 @@ import { appState } from '../../core/state.js';
 import { render } from '../../core/tabs.js';
 import { activeInstrument, activeVersionId, isCurrentInstrumentPart } from '../../core/version-and-instrument.js';
 import { renderAdminRegisteredRecords } from '../../admin-register-ui.js';
+import { getClearRank } from '../../clear-rank.js';
 import { getMyPrivateScoreComments } from '../../score-comments.js';
 import { getMyScores } from '../../scores.js';
 import { compareSkillRows } from '../../skill-targets.js';
@@ -201,18 +202,12 @@ export function renderManage() {
     .filter(r => isCurrentInstrumentPart(r.part))
     .filter(r => !keyword || r.title.toLowerCase().includes(keyword))
     .filter(r => {
-      const achievementRate = Number(r.achievement_rate);
       const fc = String(r.fc || '').toUpperCase();
 
       // EXCは達成率100%が前提のため、クリアランクより優先する。
       if (fcFilter === 'EXC') return fc === 'EXC';
 
-      const matchesClearRank = (() => {
-        if (clearRankFilter === 'SS') return achievementRate >= 95 && achievementRate <= 100;
-        if (clearRankFilter === 'S') return achievementRate >= 80 && achievementRate < 95;
-        if (clearRankFilter === 'BELOW_S') return achievementRate < 80;
-        return true;
-      })();
+      const matchesClearRank = !clearRankFilter || getClearRank(r.achievement_rate) === clearRankFilter;
       const matchesFc =
         fcFilter === 'FC'
           ? fc === 'FC'
