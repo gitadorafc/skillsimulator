@@ -333,8 +333,8 @@ body.light-mode .admin-board-editor-sheet label {
 .admin-board-post-date {
   margin-top: 3px;
   color: #94a3b8;
-  font-size: 9px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .admin-board-post-body {
@@ -1162,6 +1162,10 @@ body.light-mode .admin-board-file-button {
 
 body.light-mode :is(.admin-board-thread-author, .admin-board-author) {
   color: #1d4ed8;
+}
+
+body.light-mode .admin-board-post-date {
+  color: #475569;
 }
 
 body.light-mode .admin-board-thread-summary {
