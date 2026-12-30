@@ -1,6 +1,5 @@
 /* トップ・ログイン・新規登録画面。 */
 
-/* Public entry screens: one design system for TOP, login, and registration. */
 .intro-screen,
 .auth-screen {
   --entry-accent: #276f86;

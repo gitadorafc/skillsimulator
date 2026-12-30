@@ -1320,17 +1320,6 @@ body.light-mode .admin-board-thread-summary {
     gap: 6px !important;
     font-size: 8px !important;
   }
-
-  .admin-board-post-actions button,
-  .admin-board-report-top,
-  .admin-board-file-button,
-  .admin-board-reply-bottom .btn-submit,
-  .admin-board-editor-actions button {
-    min-height: 30px !important;
-    height: 30px !important;
-    padding: 0 9px !important;
-    font-size: 10px !important;
-  }
 }
 
 body.admin-new-ui.light-mode :is(#domSearch, #userSearch, #boardThreadSearch)::placeholder {

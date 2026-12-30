@@ -201,9 +201,7 @@ html.ios-viewport-repair {
    これで8500～/9000～の縦RAINBOWの見える色配分を揃える。 */
 .score-cell .score-val {
   display: inline-block !important;
-  width: max-content !important;
   margin: 0 auto !important;
-  padding: 0 !important;
 }
 
 body.light-mode .version-select {
@@ -291,11 +289,6 @@ body.admin-new-ui.app-scroll-layout #appScreen:not(.hidden).ui-scroll-frame > .u
 
 body.admin-new-ui #btnHeaderAdd {
   white-space: nowrap;
-}
-
-body.admin-new-ui #appScreen > .p-header {
-  position: sticky;
-  z-index: 100;
 }
 
 @media (width < 1100px) {

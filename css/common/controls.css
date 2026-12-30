@@ -740,8 +740,6 @@ body.light-mode button.app-primary-button:not(:disabled):active {
   padding-bottom: var(--app-page-bottom-space) !important;
 }
 
-/* Light-mode admin controls: match the existing public light UI instead of
-   keeping dark-theme button/input paints. */
 body.admin-new-ui.light-mode #searchArea #domSearch,
 body.admin-new-ui.light-mode #userListHeaderSlot #userSearch,
 body.admin-new-ui.light-mode #boardMainFixed #boardThreadSearch {
@@ -756,7 +754,6 @@ body.admin-new-ui.light-mode #appScreen > .p-header :is(#searchArea, #userListHe
 body.admin-new-ui.light-mode #boardMainFixed .board-main-toolbar,
 body.admin-new-ui.light-mode #userListHeaderSlot .users-toolbar {
   background: transparent !important;
-  box-shadow: none !important;
 }
 
 body.admin-new-ui.light-mode :is(#searchArea #btnAdminRecordFilters, #userListHeaderSlot #btnAdminUserFilters, .admin-filter-toggle-button),

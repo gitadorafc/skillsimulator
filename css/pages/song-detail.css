@@ -17,12 +17,6 @@
   z-index: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body:not(.light-mode) .rate-compare-dialog .rate-skill.skill-box-sparkle-rainbow::after {
-    animation: skill-sparkle-band-pulse var(--skill-sparkle-cycle) ease-in-out infinite !important;
-  }
-}
-
 .rate-compare-dialog {
   width: 100%;
   max-width: 440px;
@@ -260,18 +254,12 @@ body.light-mode .rate-compare-dialog .option-share-item strong {
   -webkit-text-fill-color: #111827 !important;
 }
 
-body.light-mode .rate-compare-dialog .option-share-title {
-  color: #64748b !important;
-  -webkit-text-fill-color: #64748b !important;
-}
-
 body.light-mode .rate-compare-dialog .rate-compare-body {
   background: #f3f4f6 !important;
 }
 
 body.light-mode .rate-compare-dialog .rate-row {
   background: #e9edf2 !important;
-  color: #111827 !important;
   border-color: #cbd5e1 !important;
 }
 
@@ -622,7 +610,6 @@ body.light-mode .rate-compare-edit-button:active {
   max-height: none;
   overflow: visible;
   color: #f8fafc;
-  white-space: pre-wrap;
 }
 
 /* 達成率 → FC → オプション。比較値は達成率の直下 */
@@ -895,35 +882,28 @@ body.admin-new-ui :is(.opt-badge, .history-option-badge).opt-bass-mirror {
 body.admin-new-ui.light-mode :is(.opt-badge, .history-option-badge).opt-ran {
   --admin-option-fg: #15803d;
   --admin-option-bg: #ecfdf5;
-  --admin-option-border: #15803d;
 }
 
 body.admin-new-ui.light-mode :is(.opt-badge, .history-option-badge).opt-ran-plus {
   --admin-option-fg: #0369a1;
   --admin-option-bg: #f0f9ff;
-  --admin-option-border: #0369a1;
 }
 
 body.admin-new-ui.light-mode :is(.opt-badge, .history-option-badge).opt-sra {
   --admin-option-fg: #c2410c;
   --admin-option-bg: #fff7ed;
-  --admin-option-border: #c2410c;
 }
 
 body.admin-new-ui.light-mode :is(.opt-badge, .history-option-badge).opt-sra-plus {
   --admin-option-fg: #be123c;
   --admin-option-bg: #fff1f2;
-  --admin-option-border: #be123c;
 }
 
 body.admin-new-ui.light-mode :is(.opt-badge, .history-option-badge).opt-bass-mirror {
   --admin-option-fg: #6d28d9;
   --admin-option-bg: #f5f3ff;
-  --admin-option-border: #7c3aed;
 }
 
-/* Rival comparison: rows join without the public 3px vertical margin.
-   The own-account row keeps its blue highlight; all other rows share one surface. */
 body.admin-new-ui #rateCompareMask .rate-compare-body .rate-row.rate-rival-grid {
   margin-top: 0 !important;
   margin-bottom: 0 !important;

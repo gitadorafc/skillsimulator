@@ -121,7 +121,6 @@
 body.light-mode .rival-manage-dialog .favorite-user-row {
   border: 1px solid #cbd5e1 !important;
   background: #d8dde5 !important;
-  color: #111827 !important;
   border-color: #8b98aa !important;
   box-shadow: 0 1px 1px rgba(15,23,42,.05) !important;
 }
@@ -162,8 +161,6 @@ body.light-mode .rival-manage-dialog .favorite-user-open:active {
   background: #cfd5de !important;
 }
 
-/* Admin rival rows: independent user-info and delete surfaces.
-   Public rival cards retain the original layout. */
 body.admin-new-ui #rivalManageMask {
   --admin-rival-surface: #162235;
   --admin-rival-border: #3a4e67;

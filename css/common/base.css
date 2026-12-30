@@ -62,14 +62,6 @@ body:not(.light-mode) {
   --app-dark-control-bg: #111827;
 }
 
-/* Admin action palette: one source of truth for existing blue primary controls.
-   Public UI uses the common teal :root --app-accent palette. Semantic GF/DM,
-   share/save colors, danger, medals and rainbow skill effects are unchanged. */
-/* Admin-only destructive actions: one theme palette for all delete controls.
-   Replaces the disparate tag/account/rival styles without touching public UI.
-   Geometry (size/spacing) stays owned by each component. */
-/* Admin standard text-field geometry: match the registered-song search (42px).
-   This belongs to admin only; public fields and specialty controls are untouched. */
 body.admin-new-ui {
   --app-accent: #246b82;
   --app-accent-pressed: #19566a;

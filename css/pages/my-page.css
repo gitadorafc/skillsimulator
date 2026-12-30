@@ -184,8 +184,6 @@
 /* カード文字 */
 /* マイページ */
 body.light-mode .mypage-modal .mypage-sheet {
-  background: #f3f4f6 !important;
-  color: #111827 !important;
   border-color: #cbd5e1 !important;
 }
 

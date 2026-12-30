@@ -301,10 +301,6 @@ body.light-mode .support-dialog-body p {
   -webkit-text-fill-color: #111827 !important;
 }
 
-/* Administrator menu text hierarchy: heading > subheading > explanation.
-   Do not change dense song-card numerics, badges or public UI. */
-/* Menu form hierarchy: primary page title > field headings > help text.
-   app.css and the legacy inline label style must not shrink admin labels. */
 body.admin-new-ui :is(#featureSettingsMask .feature-setting-row strong, #mypageModal .mypage-sheet label, #tagSettingsMask .tag-settings-body label, #feedbackMask .feedback-body label) {
   font-size: 16px !important;
   line-height: 1.4;

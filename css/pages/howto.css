@@ -215,8 +215,6 @@ body.admin-new-ui.light-mode .admin-workspace-actions > :is(button, .menu-contex
   border-color: #94a3b8 !important;
 }
 
-/* The help screen uses the same readable body typography as other admin
-   menu descriptions; the old 11px rule was defined in common app.css. */
 body.admin-new-ui #howToMask .howto-body :is(p, li) {
   font-size: 14px !important;
   line-height: 1.65;

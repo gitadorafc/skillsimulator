@@ -61,8 +61,6 @@
 .skill-ranking-fixed-controls {
   position: relative;
   z-index: 1;
-  margin: 0;
-  padding: 0;
   background: #111827;
   box-shadow: none;
 }
@@ -327,7 +325,6 @@ body.light-mode .skill-ranking-body {
 
 body.light-mode .skill-ranking-fixed-controls {
   background: #f8fafc;
-  box-shadow: none;
 }
 
 body.light-mode .skill-ranking-metric strong {
@@ -350,10 +347,6 @@ body.light-mode .skill-ranking-comparison.neutral {
 
   .skill-ranking-body {
     padding: 0 9px 9px;
-  }
-
-  .skill-ranking-fixed-controls {
-    padding: 0;
   }
 
   .skill-ranking-range {

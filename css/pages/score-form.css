@@ -636,7 +636,6 @@ body.light-mode #formPrivateComment::placeholder {
 
 #domModal .f-group label {
   margin-bottom: 2px !important;
-  font-size: 10px !important;
   line-height: 1.2 !important;
 }
 
@@ -946,10 +945,6 @@ body.admin-new-ui #domModal .admin-score-mini-label::after {
   background: none;
 }
 
-/* The empty song-suggestion container inherits a full border from the public
-   form, which looks like a second horizontal rule under the title input.
-   Hide only the empty container in the admin editor; show it as soon as
-   suggestions exist. Keep the input's own single bottom border. */
 body.admin-new-ui #domModal .admin-score-editor #songSuggestions:empty {
   display: none !important;
   border: 0 !important;
@@ -1125,7 +1120,6 @@ body.admin-new-ui.light-mode #domModal .admin-score-footer .btn-delete-editing-s
   color: #991b1b !important;
 }
 
-/* Admin-only: Level uses the same read-only preview treatment as Skill. */
 body.admin-new-ui #domModal .admin-score-editor-content #formLevel[readonly] {
   height: 38px !important;
   min-height: 38px !important;
@@ -1147,7 +1141,6 @@ body.admin-new-ui.light-mode #domModal .admin-score-editor-content #formLevel[re
   border-color: #94a3b8 !important;
 }
 
-/* One admin-only report form: original public input/button elements are relocated here. */
 body.admin-new-ui #domModal .admin-score-correction .level-correction-head,
 body.admin-new-ui #domModal .admin-score-correction .level-correction-form {
   display: none !important;

@@ -455,13 +455,6 @@ body.admin-new-ui :is(#searchArea.admin-filters-expanded #btnAdminRecordFilters,
   background: #254d86;
 }
 
-/* iPhone Safari user detail: do not create a separate GPU layer here.
-   Own header and viewed detail keep the same public sparkle declarations;
-   a forced transform on the nested sticky header caused WebKit to repaint
-   its filtered text and borders differently from the own header. */
-/* Admin catalog/favorites use the same anchored filter popover as user list.
-   The existing public form markup is not touched. The panel overlays the
-   catalog instead of occupying the entire width or shifting list rows. */
 body.admin-new-ui #songCatalogMask .song-catalog-controls {
   display: block;
   position: relative;

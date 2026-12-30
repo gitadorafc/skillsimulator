@@ -175,15 +175,10 @@ body.light-mode .app-code-version {
   max-height: calc(100dvh - 32px) !important;
   margin: 0 !important;
   padding: 16px !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain !important;
   border-radius: 14px !important;
 }
 
 /* MENU内のVERSION末尾に余計な追加余白は入れない */
-#menuMask .app-menu-version {
-  padding-bottom: 0 !important;
-}
 
 @media (max-width: 600px) {
   #menuMask .app-menu-sheet {
@@ -409,8 +404,6 @@ body.admin-new-ui .admin-workspace-panel #btnLoadSkillRanking {
   text-align: center;
 }
 
-/* Administrator-only primary controls. Never change shared/public CSS.
-   Existing input geometry stays unchanged; only action buttons get compact widths. */
 body.admin-new-ui :is(#btnChangeUsername, #btnChangePassword, #btnSaveXId, #btnSaveFeatureSettings, #btnSaveTagSettings, #btnSubmitFeedback, #btnAddSwitchAccount, #btnOpenLevelCorrection, #btnShowSongCatalog, #btnCopyOfficialRankingScript, #btnCopySkillSync, #btnCopyAllScoreSync, #btnOpenEamusement, .support-ofuse-button) {
   background: var(--app-accent) !important;
   border-color: var(--app-accent) !important;

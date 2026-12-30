@@ -215,7 +215,6 @@ body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill, #viewAllManage
   animation-play-state: running !important;
 }
 
-/* Admin registered rows: layout only; reuse public UI color, badge, and skill tokens. */
 body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) {
   width: 100%;
   max-width: none;
@@ -271,8 +270,6 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
   min-width: 0;
 }
 
-/* Light theme: explicit contrast for admin cards. Layout, skill-color border,
-   and the shared public sparkle animation remain identical in both themes. */
 body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record {
   background: linear-gradient(#f3f4f6,#f3f4f6) padding-box,linear-gradient(rgba(255,255,255,var(--admin-border-pulse-alpha)),rgba(255,255,255,var(--admin-border-pulse-alpha))) border-box,var(--admin-song-border-image,linear-gradient(#475569,#475569)) border-box !important;
   color: #17243a;
@@ -511,8 +508,6 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
 }
 
 /* Viewed profiles are read-only. They inherit exactly the same card rules. */
-/* The public two-column rule targets all children of the registered list.
-   Our own nested HOT/OTHER wrapper must occupy its full width instead. */
 /* Admin skill-target screen reuses the exact registered card UI. */
 body.admin-new-ui :is(#viewSkill, #userDetailSkill, #userDetailRecords) .ar-table-head {
   display: none !important;
@@ -695,9 +690,6 @@ body.admin-new-ui.light-mode :is(#viewSkill, #viewAllManage, #userDetailSkill, #
   border-color: #257a9e;
 }
 
-/* ON card layout: base shared by all widths. The 700px breakpoint changes
-   only the compact card arrangement, not the HTML structure. OFF styles and
-   the public UI remain untouched. */
 body.admin-new-ui.skill-target-columns #viewAllManage .ar-table-head,
 body.admin-new-ui.skill-target-columns :is(#viewSkill, #viewAllManage, #userDetailSkill, #userDetailRecords) .ar-no,
 body.admin-new-ui.skill-target-columns :is(#viewSkill, #viewAllManage, #userDetailSkill, #userDetailRecords) .ar-title .ar-hot,
@@ -1159,9 +1151,6 @@ body.admin-new-ui :is(#userDetailSkill, #userDetailRecords) .ar-record.ar-readon
   display: none;
 }
 
-/* Admin viewed profiles share the own-page HOT/OTHER palette in both layouts.
-   The public legacy selector also matches #userDetailSkill, so the admin
-   headings need the same explicit semantic rule as the own page. */
 body.admin-new-ui #userDetailSkill .skill-hot-section > h2 {
   background: #450a0a !important;
   color: #fecaca !important;

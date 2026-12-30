@@ -265,7 +265,6 @@ body.app-scroll-layout :is(#appScreen:not(.hidden), #userDetailPage.user-detail-
   overflow: hidden !important;
 }
 
-/* Desktop viewed-user overlay owns its own inset in admin-app.css. */
 body.app-scroll-layout #userDetailPage.user-detail-open.ui-scroll-frame {
   width: auto;
 }
@@ -300,7 +299,6 @@ body.app-scroll-layout :is(#appScreen:not(.hidden), #userDetailPage.user-detail-
      name/skill/tab bar. Their existing markup and click handlers stay intact. */
   body.admin-new-ui #userDetailPage.user-detail-page {
     min-height: 0 !important;
-    overflow: hidden !important;
     z-index: 1100;
   }
 }
@@ -309,9 +307,6 @@ body.admin-new-ui #userDetailPage .user-detail-sticky {
   min-width: 0;
 }
 
-/* Use the same first-row height as the administrator's own header at
-   every logical width; below 400px JS scales the 400px-wide layout.
-   Viewed profiles remain read-only; public profile CSS is not affected. */
 body.admin-new-ui #userDetailPage .user-detail-header {
   height: 50px;
   min-height: 50px;
