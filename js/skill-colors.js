@@ -3,7 +3,7 @@
    配色を変更するときは原則ここだけ変更する。
 */
 const SKILL_COLOR_TABLE = Object.freeze([
-  // 9500帯は9000帯と同じ配色。文字の虹が流れるかどうかで区別する。
+  // 9500帯は9000帯と同じ配色。数字と曲カードの外枠の虹が流れるかどうかで区別する。
   { min: 9500, rank: 'sparkle-rainbow', type: 'gradient', direction: '90deg',
     stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
   { min: 9000, rank: 'deep-rainbow', type: 'gradient', direction: '90deg',
@@ -126,6 +126,11 @@ function installSkillColorCss() {
 
     return textRule + outlineRule + flowRule;
   }).join('\n');
+
+  // 9500帯の曲カードの外枠も、数字と同じ配色の虹を流す（css/pages/songs.css）。
+  const flow = SKILL_TEXT_COLORS['sparkle-rainbow'];
+  style.textContent += `\nbody{--skill-flow-paint:linear-gradient(${flow.dark.join(',')});}` +
+    `body.light-mode{--skill-flow-paint:linear-gradient(${flow.light.join(',')});}`;
 
   document.head.appendChild(style);
 }
