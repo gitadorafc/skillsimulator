@@ -336,6 +336,11 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
   animation: skill-frame-flow 2.2s linear infinite;
 }
 
+/* スクロール中は数字の虹（css/pages/user-list.css）と一緒に止める。 */
+body.app-scroll-layout.app-scrolling .ar-flow-frame::before {
+  animation-play-state: paused;
+}
+
 body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-flow-frame::after {
   content: "";
   position: absolute;
@@ -731,6 +736,7 @@ body.admin-new-ui.skill-target-columns #viewAllManage .ar-table-head,
 body.admin-new-ui.skill-target-columns :is(#viewSkill, #viewAllManage, #userDetailSkill, #userDetailRecords) .ar-no,
 body.admin-new-ui.skill-target-columns :is(#viewSkill, #viewAllManage, #userDetailSkill, #userDetailRecords) .ar-title .ar-hot,
 body.admin-new-ui :is(#viewSkill, #userDetailSkill) .ar-title .ar-hot,
+body.admin-new-ui :is(#viewAllManage, #userDetailRecords) .song-tabs[data-current="HOT"] ~ .ar-register-view .ar-title .ar-hot,
 body.admin-new-ui.skill-target-columns :is(#viewSkill, #viewAllManage, #userDetailSkill, #userDetailRecords) .ar-mini-label {
   display: none !important;
 }

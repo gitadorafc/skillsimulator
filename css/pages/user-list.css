@@ -461,7 +461,7 @@ body.app-scroll-layout .user-list-header-slot .user-list-sticky::before {
 
 body.light-mode.app-scroll-layout .user-list-header-slot,
 body.light-mode.app-scroll-layout .user-list-header-slot .user-list-sticky,
-body.light-mode.app-scroll-layout .user-list-header-slot :is(.users-toolbar, .user-list-sort-controls, .user-list-sort-field) {
+body.light-mode.app-scroll-layout .user-list-header-slot .users-toolbar {
   background: var(--app-light-page-bg) !important;
   background-color: var(--app-light-page-bg) !important;
 }
@@ -470,22 +470,6 @@ body.light-mode.app-scroll-layout .user-list-header-slot .users-toolbar input {
   -webkit-appearance: none !important;
   appearance: none !important;
   background: #ffffff !important;
-}
-
-body.light-mode.app-scroll-layout .user-list-header-slot .user-list-sort-field select {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  border-color: #94a3b8 !important;
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
-}
-
-body.light-mode.app-scroll-layout .user-list-header-slot .user-list-sort-controls {
-  border-color: #94a3b8 !important;
-}
-
-body.light-mode.app-scroll-layout .user-list-header-slot .user-list-sort-field {
-  color: #64748b !important;
 }
 
 /* ユーザー一覧はテーマごとに1種類の面色だけを使う。 */
@@ -658,7 +642,15 @@ body.light-mode #viewUsers .user-list-row {
 
 @media (max-width: 520px) {
   #viewUsers {
-    --user-list-columns: 20px minmax(0,1fr) 63px 63px 71px 42px;
+    --user-list-columns: calc(var(--user-list-digits, 3) * 7.5px + 4px) minmax(0,1fr) 63px 63px 71px 42px;
+  }
+
+  /* 番号は右にそろえ、桁数が増えても名前との間を同じだけ空ける。 */
+  body #viewUsers .user-list-position {
+    padding-right: 4px;
+    font-size: 11.5px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   body #viewUsers .user-list-name {
@@ -681,14 +673,9 @@ body.admin-new-ui.light-mode .favorite-toggle.active {
   -webkit-text-fill-color: #b45309 !important;
 }
 
-/* Admin user list: compact search with a registered-list-style filter popover. */
+/* ユーザー検索欄。 */
 body.admin-new-ui #userListHeaderSlot .users-toolbar #userSearch {
   grid-column: 1;
-}
-
-body.admin-new-ui #userListHeaderSlot #btnAdminUserFilters svg {
-  width: 21px;
-  height: 21px;
 }
 
 body.admin-new-ui #userListHeaderSlot {
@@ -706,71 +693,6 @@ body.admin-new-ui #userListHeaderSlot .user-list-sticky {
   overflow: visible;
   padding: 0;
   margin: 0;
-}
-
-body.admin-new-ui #userListHeaderSlot #userListSortControls {
-  display: none;
-}
-
-body.admin-new-ui #userListHeaderSlot.admin-user-filters-expanded #userListSortControls {
-  display: grid;
-  right: 0;
-  z-index: 55;
-  width: min(410px,100%);
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  margin: 0;
-}
-
-body.admin-new-ui #userListHeaderSlot #userListSortControls .user-list-sort-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: auto;
-  min-width: 0;
-}
-
-body.admin-new-ui #userListHeaderSlot #userListSortControls select {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 39px;
-  border: 1px solid #415671;
-  border-radius: 6px;
-  background: #111827;
-  padding: 0 8px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-body.admin-new-ui #userListHeaderSlot #userListSortControls .user-list-sort-field > span {
-  color: #cce4f5;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-/* Light filters share the workspace surface; no grey fill behind the two fields. */
-body.admin-new-ui.light-mode #userListHeaderSlot #userListSortControls {
-  background: #fff !important;
-  background-image: none !important;
-  border-color: #a6bad0 !important;
-}
-
-body.admin-new-ui.light-mode #userListHeaderSlot #userListSortControls .user-list-sort-field {
-  background: transparent !important;
-  background-image: none !important;
-}
-
-body.admin-new-ui.light-mode #userListHeaderSlot #userListSortControls .user-list-sort-field > span {
-  color: #344c67 !important;
-  -webkit-text-fill-color: #344c67 !important;
-}
-
-body.admin-new-ui.light-mode #userListHeaderSlot #userListSortControls select {
-  background: #fff !important;
-  color: #17243a !important;
-  -webkit-text-fill-color: #17243a !important;
-  border-color: #9db0c5 !important;
 }
 
 @media (min-width: 1100px) {

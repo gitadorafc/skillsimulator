@@ -488,7 +488,7 @@ body.light-mode .song-catalog-row summary::after {
   }
 }
 
-body.admin-new-ui :is(#searchArea.admin-filters-expanded #btnAdminRecordFilters, #userListHeaderSlot.admin-user-filters-expanded #btnAdminUserFilters, #songCatalogMask .admin-catalog-filter-toggle[aria-expanded="true"]) {
+body.admin-new-ui :is(#searchArea.admin-filters-expanded #btnAdminRecordFilters, #songCatalogMask .admin-catalog-filter-toggle[aria-expanded="true"]) {
   border-color: var(--app-accent);
   background: #254d86;
 }

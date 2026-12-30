@@ -240,7 +240,7 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
 }
 
 /* Existing admin-only filter interaction; keep this separate from responsive layout. */
-body.admin-new-ui :is(#searchArea #btnAdminRecordFilters, #userListHeaderSlot #btnAdminUserFilters, .admin-filter-toggle-button) {
+body.admin-new-ui :is(#searchArea #btnAdminRecordFilters, .admin-filter-toggle-button) {
   border: 1px solid #415671;
   background: #23344a;
   color: #eaf3ff;
@@ -274,7 +274,7 @@ body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row select {
   min-width: 0;
 }
 
-body.admin-new-ui :is(#searchArea #btnAdminRecordFilters, #userListHeaderSlot #btnAdminUserFilters, .admin-filter-toggle-button) svg {
+body.admin-new-ui :is(#searchArea #btnAdminRecordFilters, .admin-filter-toggle-button) svg {
   width: 21px;
   height: 21px;
   display: block;

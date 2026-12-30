@@ -47,7 +47,7 @@ export function renderUserListHead({ key, dir }) {
 
 // 一覧の上のHOT / OTHERなどのタブ。tabsは[値, 表示名, 曲数]の配列。
 export function renderSongTabs(tabs, current) {
-  return `<div class="song-tabs" role="group" aria-label="表示する曲">${tabs.map(([value, label, count]) =>
+  return `<div class="song-tabs" data-current="${current}" role="group" aria-label="表示する曲">${tabs.map(([value, label, count]) =>
     `<button type="button" class="${value === current ? 'active' : ''}" aria-pressed="${value === current}" data-song-tab="${value}">${label} <small>${count}曲</small></button>`
   ).join('')}</div>`;
 }
