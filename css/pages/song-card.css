@@ -50,7 +50,7 @@ body.light-mode .ar-record {
   font-size: 27px;
 }
 
-/* 難易度。ジャケットの右に続けて置く。 */
+/* 難易度。ジャケットの右に続けて置く。色はパートのバッジ（css/pages/admin-screen.css）と同じで、ギターとベースで変える。 */
 .ar-chart {
   grid-area: chart;
   display: grid;
@@ -58,20 +58,37 @@ body.light-mode .ar-record {
   justify-items: center;
   height: 46px;
   border-radius: 0 6px 6px 0;
-  background: #7634cf;
+  background: #c51edd;
   color: #fff;
 }
 
-.ar-chart-ext {
-  background: #cc2c3f;
+.ar-chart[data-part^="EXT"] {
+  background: #ef4444;
 }
 
-.ar-chart-adv {
-  background: #a87200;
+.ar-chart[data-part^="ADV"] {
+  background: #facc15;
+  color: #111827;
 }
 
-.ar-chart-bsc {
-  background: #1d6dcc;
+.ar-chart[data-part^="BSC"] {
+  background: #3b82f6;
+}
+
+.ar-chart[data-part="MAS-B"] {
+  background: #9333ea;
+}
+
+.ar-chart[data-part="EXT-B"] {
+  background: #c0264d;
+}
+
+.ar-chart[data-part="ADV-B"] {
+  background: #b7ac12;
+}
+
+.ar-chart[data-part="BSC-B"] {
+  background: #4f46e5;
 }
 
 .ar-chart span {
@@ -181,7 +198,7 @@ body.admin-new-ui .ar-option .opt-badge {
 
 /* 横並びオン。上にジャケット・難易度・曲名、下にオプション・達成率・スキル値を1行で並べる。 */
 body.skill-target-columns .ar-record {
-  grid-template: "art chart title title" 40px "option rate rate skill" 20px / 40px 38px minmax(0,1fr) 54px;
+  grid-template: "art chart title title" 34px "option rate rate skill" 20px / 34px 38px minmax(0,1fr) 54px;
   row-gap: 3px;
   padding: 5px 8px 3px;
 }
@@ -193,7 +210,7 @@ body.skill-target-columns .clear-line::after {
 
 body.skill-target-columns :is(.ar-art, .ar-chart) {
   width: 100%;
-  height: 40px;
+  height: 34px;
 }
 
 body.skill-target-columns .ar-chart span {
@@ -206,7 +223,7 @@ body.skill-target-columns .ar-chart strong {
   line-height: 16px;
 }
 
-/* 幅が狭いので、曲名は3行まで折り返す。 */
+/* 幅が狭いので、曲名は2行まで折り返す。ジャケットと難易度は曲名2行分の高さにそろえる。 */
 body.skill-target-columns .ar-title {
   display: grid;
   gap: 1px;
@@ -216,10 +233,10 @@ body.skill-target-columns .ar-title {
 body.skill-target-columns .ar-song-name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   font-size: 12px;
   letter-spacing: -.2px;
-  line-height: 13.4px;
+  line-height: 17px;
   overflow-wrap: anywhere;
   white-space: normal;
 }
@@ -232,7 +249,7 @@ body.skill-target-columns .ar-pending {
 }
 
 body.skill-target-columns .ar-title:has(.ar-pending) .ar-song-name {
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
 }
 
 body.skill-target-columns .ar-rate {
