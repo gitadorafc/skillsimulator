@@ -43,7 +43,20 @@
         <button id="btnLoadMoreSkillHistory" type="button" class="skill-history-more hidden">さらに読み込む</button>
       </div>
       <div id="skillHistoryPreviewView" class="hidden">
+        <div id="skillHistoryCompareControls" class="hidden">
+          <div id="skillHistorySyncChoices" class="skill-history-choices skill-history-sync-choices" role="group" aria-label="機種">
+            <button type="button" data-sync-comparison="GF" aria-pressed="false">GF</button>
+            <button type="button" data-sync-comparison="DM" aria-pressed="false">DM</button>
+          </div>
+          <div class="skill-history-compare">
+            <label for="skillHistoryCompareOld">前</label>
+            <select id="skillHistoryCompareOld"></select>
+            <label for="skillHistoryCompareNew">後</label>
+            <select id="skillHistoryCompareNew"></select>
+          </div>
+        </div>
         <button id="btnShareSkillHistory" type="button" class="skill-history-share">この画像を共有</button>
+        <div id="skillHistoryPreviewStatus" class="skill-history-status" role="status" aria-live="polite"></div>
         <img id="skillHistoryPreviewImage" class="skill-history-preview-image" alt="保存したスキル対象の共有画像">
       </div>
     </div>
@@ -369,10 +382,11 @@
       <section id="howto-share">
         <b>現在のスキル対象を共有・保存する</b>
         <p>メニュー →「共有・保存」からGF / DM / 両方を選び、画像の共有、履歴への保存、保存して共有ができます。</p>
+        <p>公式サイト同期のあとは、前回の保存からスキル値か対象曲が変わっていれば履歴へ自動で保存し、前回との比較画像を表示します（初回の保存では表示しません）。</p>
       </section>
       <section id="howto-history">
         <b>保存履歴と比較する</b>
-        <p>保存履歴の「比較」を押すと、当時と現在のスキル対象を曲名・パート単位で比較できます。「表示」を押すと、当時の画像を確認して共有できます。</p>
+        <p>保存履歴の「比較」を押すと、当時と現在のスキル対象を曲名・パート単位で比較できます。開いた画面の「前」「後」を選び直すと、保存した履歴どうしも比較できます（同じ機種・同じバージョンのみ）。「表示」を押すと、当時の画像を確認して共有できます。</p>
       </section>
       <section id="howto-tags">
         <b>タグで登録曲を整理する</b>

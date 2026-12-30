@@ -1,6 +1,6 @@
 // スキル対象曲の同期と、同期方法の案内画面。
 import { $ } from '../../utils/dom.js';
-import { PARTS } from '../../utils/song-constants.js';
+import { PARTS, partsForInstrument } from '../../utils/song-constants.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { closeMenu, openMenu } from '../../core/menu.js';
 import { recordMyActivity } from '../../core/profile.js';
@@ -14,6 +14,7 @@ import {
 import { detectSkillSyncGuideBrowser, getSkillSyncVisualGuideMarkup } from '../../skill-sync-guide.js';
 import { normalizeSongTitle } from '../../song-title.js';
 import { loadScores } from '../records/record-list.js';
+import { openSyncComparison, saveSkillHistoryAfterSync } from '../skill/skill-history.js';
 import { closeModal } from '../records/score-form.js';
 import { getEamusementSyncEntry, saveSyncRows } from './sync-common.js';
 import { closeRateComparison } from '../users/rate-comparison.js';
@@ -37,6 +38,31 @@ export function captureSkillSyncHash() {
   } finally {
     history.replaceState(null, '', location.pathname + location.search);
   }
+}
+
+// 同期した機種のスキル履歴を自動保存する。noticeは完了のお知らせに足す文。
+export async function saveSyncHistory(parts, scoresAreFresh) {
+  const instruments = ['GF', 'DM'].filter(instrument =>
+    partsForInstrument(instrument).some(part => parts.has(part)));
+  // 最新のスコアを読み込めなかったときは、古い内容を保存しない。
+  if (!scoresAreFresh) return { comparisons: [], notice: '\n\nスキル履歴は自動保存できませんでした。' };
+  const { saved, failed, comparisons } = await saveSkillHistoryAfterSync(instruments);
+  const lines = [];
+  if (saved.length) lines.push(`${saved.join('・')}のスキル対象を履歴に保存しました。`);
+  if (failed.length) lines.push(`${failed.join('・')}のスキル履歴は自動保存できませんでした。`);
+  if (comparisons.length) lines.push('OKを押すと、前回の保存との比較を表示します。');
+  return { comparisons, notice: lines.length ? `\n\n${lines.join('\n')}` : '' };
+}
+
+// 同期のあと、開いている画面を閉じてメインのスキル対象TOPへ戻す。
+export function returnToSkillTop() {
+  $('skillSyncMask').style.display = 'none';
+  $('menuMask').style.display = 'none';
+  closeModal();
+  closeRateComparison();
+  closeUserDetail();
+  switchTab('SKILL');
+  scrollMainPageTo(0);
 }
 
 export async function importSkillSyncRecords(payload) {
@@ -78,6 +104,7 @@ export async function importSkillSyncRecords(payload) {
   appState.skillSyncInProgress = true;
   $('skillSyncMask').style.display = 'flex';
   let completionMessage = '';
+  let history = null;
 
   try {
     const { saved, requested, skipped } = await saveSyncRows(rows, {
@@ -89,7 +116,8 @@ export async function importSkillSyncRecords(payload) {
     });
 
     await recordMyActivity('SYNC');
-    await loadScores();
+    const scoresAreFresh = await loadScores({ fresh: true });
+    history = await saveSyncHistory(new Set(rows.map(row => row.part)), scoresAreFresh);
 
     const countText = formatSkillSyncCountText(payload?.counts, rows.length);
 
@@ -105,15 +133,9 @@ export async function importSkillSyncRecords(payload) {
   }
 
   if (completionMessage) {
-    // 同期完了後は設定画面を残さず、メインのスキル対象TOPへ戻す。
-    $('skillSyncMask').style.display = 'none';
-    $('menuMask').style.display = 'none';
-    closeModal();
-    closeRateComparison();
-    closeUserDetail();
-    switchTab('SKILL');
-    scrollMainPageTo(0);
-    await showSiteDialog(completionMessage, '同期完了');
+    returnToSkillTop();
+    await showSiteDialog(completionMessage + history.notice, '同期完了');
+    if (history.comparisons.length) await openSyncComparison(history.comparisons);
   }
 }
 

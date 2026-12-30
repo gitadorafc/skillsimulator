@@ -58,6 +58,45 @@
   background: var(--app-accent);
 }
 
+.skill-history-sync-choices {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+.skill-history-choices button.active[data-sync-comparison="GF"] {
+  border-color: #d92a60;
+  background: #d92a60;
+}
+
+.skill-history-choices button.active[data-sync-comparison="DM"] {
+  border-color: #2b821c;
+  background: #2b821c;
+}
+
+.skill-history-compare {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.skill-history-compare label {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.skill-history-compare select {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding-left: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
 .skill-history-actions {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
@@ -180,11 +219,23 @@
   background: #07101d;
 }
 
+.skill-history-preview-image:not([src]) {
+  display: none;
+}
+
+.skill-history-preview-image.is-stale {
+  opacity: .4;
+}
+
+.skill-history-share:disabled {
+  opacity: .55;
+}
+
 body.light-mode .skill-history-dialog {
   color: #0f172a;
 }
 
-body.light-mode :is(.skill-history-label, .skill-history-status, .skill-history-list-title, .skill-history-date, .skill-history-empty) {
+body.light-mode :is(.skill-history-label, .skill-history-compare label, .skill-history-status, .skill-history-list-title, .skill-history-date, .skill-history-empty) {
   color: #475569;
 }
 
@@ -200,6 +251,7 @@ body.light-mode :is(.skill-history-choices button:not(.active), .skill-history-a
 
 @media (min-width: 1100px) {
   .skill-history-choices,
+  .skill-history-compare,
   .skill-history-actions {
     max-width: 520px;
   }
