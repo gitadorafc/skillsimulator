@@ -3,13 +3,10 @@
    配色を変更するときは原則ここだけ変更する。
 */
 const SKILL_COLOR_TABLE = Object.freeze([
-  // 9500帯は9000帯と同じ配色。画面では光の有無で区別する（下のRAINBOW_FLOW）。
-  { min: 9500, rank: 'sparkle-rainbow', type: 'gradient', direction: '90deg',
-    stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
-  { min: 9000, rank: 'deep-rainbow', type: 'gradient', direction: '90deg',
-    stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
-  { min: 8500, rank: 'rainbow', type: 'gradient', direction: '90deg',
-    stops: [['#ff8787',0],['#ffad6f',14.2857],['#f0d967',28.5714],['#7bd889',42.8571],['#6fd3d0',57.1429],['#7ca9f5',71.4286],['#aa88eb',85.7143],['#df82d4',100]] },
+  // 8500以上の虹の色は下のRAINBOW_FLOWで決める。
+  { min: 9500, rank: 'sparkle-rainbow' },
+  { min: 9000, rank: 'deep-rainbow' },
+  { min: 8500, rank: 'rainbow' },
   // 8000以下は公式のスキルカラー表から取った色。グラデーションは上が濃く、下が白っぽい。
   { min: 8000, rank: 'gold', type: 'gradient', direction: '180deg', stops: [['#d4a617',0],['#fbf888',100]] },
   { min: 7500, rank: 'silver', type: 'gradient', direction: '180deg', stops: [['#9e9e9e',0],['#e7f5f4',100]] },
@@ -42,10 +39,11 @@ const VIVID = {
   light: ['#0062e0', '#008a3a', '#a87900', '#d95000', '#e00020', '#a010c8']
 };
 const RAINBOW_SECONDS = 1.5; // 虹が1周する時間。3つのランクで共通。
+const GLOW_COLOR = '#ff7bd5';
 const RAINBOW_FLOW = Object.freeze({
   rainbow: { colors: PALE },
   'deep-rainbow': { colors: VIVID },
-  'sparkle-rainbow': { colors: VIVID, glow: { dark: '0 0 3px #ff7bd5', light: '0 0 2.5px #ff7bd5' } }
+  'sparkle-rainbow': { colors: VIVID, glow: { dark: `0 0 3px ${GLOW_COLOR}`, light: `0 0 2.5px ${GLOW_COLOR}` } }
 });
 // 端がつながる1周分の虹。上下に繰り返して並べ、1周分動かす。
 const rainbowPaint = colors => `linear-gradient(180deg,${[...colors, colors[0]].join(',')})`;
@@ -119,93 +117,15 @@ function installSkillColorCss() {
 }
 installSkillColorCss();
 
-function skillColorCanvasVerticalPaint(ctx, row, left, top, width, height) {
-  if (!row) return '#ffffff';
-
-  // 単色ランクは画面表示と同じ完全な単色にする。
-  // 白へのグラデーションは次の500刻みのグラデーション帯だけに適用する。
-  if (row.type === 'solid') {
-    return row.color;
-  }
-
-  const g = ctx.createLinearGradient(left, top, left, top + height);
-
-  // 9500帯は9000帯の配色を維持しながら、帯と枠の内部に白い輝きを挟む。
-  if (row.rank === 'sparkle-rainbow') {
-    [
-      ['#e60000', 0], ['#f05a00', .14], ['#ffffff', .22], ['#fff7c2', .245],
-      ['#e6b800', .29], ['#12a936', .43], ['#00aeb5', .56], ['#ffffff', .63],
-      ['#bfdbfe', .655], ['#1559e6', .72], ['#681fd1', .86], ['#bf16ad', 1]
-    ].forEach(([color, pos]) => g.addColorStop(pos, color));
-    return g;
-  }
-
-  row.stops.forEach(([color,pos]) => {
-    g.addColorStop(Number(pos) / 100, color);
-  });
-  return g;
-}
-
-// 共有画像のユーザー名 / TOTAL用。
-// 登録曲のRAINBOW外枠と同じ170deg相当の角度をCanvas上で再現する。
-// 8500未満のグラデーションは従来どおり縦方向のままにする。
-export function skillColorCanvasShareTextPaint(ctx, row, left, top, width, height) {
-  if (!row) return '#ffffff';
-
-  // 0・1000・2000…の単色帯は、画面表示と同じ完全な単色にする。
-  // 白へのグラデーションを加えると、次の500刻みのグラデーション帯と
-  // 同じ見た目になってしまう。
-  if (row.type === 'solid') return row.color;
-
-  if (!['rainbow', 'deep-rainbow', 'sparkle-rainbow'].includes(row.rank)) {
-    return skillColorCanvasVerticalPaint(ctx, row, left, top, width, height);
-  }
-
-  const angleRad = 170 * Math.PI / 180;
-  const directionX = Math.sin(angleRad);
-  const directionY = -Math.cos(angleRad);
-  const centerX = left + width / 2;
-  const centerY = top + height / 2;
-  const halfLength = (
-    Math.abs(width * directionX) + Math.abs(height * directionY)
-  ) / 2;
-  const g = ctx.createLinearGradient(
-    centerX - directionX * halfLength,
-    centerY - directionY * halfLength,
-    centerX + directionX * halfLength,
-    centerY + directionY * halfLength
-  );
-
-  row.stops.forEach(([color,pos]) => {
-    g.addColorStop(Number(pos) / 100, color);
-  });
-  return g;
-}
-
-export function drawSkillColorCanvasSparkle(ctx, centerX, centerY, size = 9, color = '#fff7c2') {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.fillStyle = '#ffffff';
-  ctx.lineWidth = Math.max(1.4, size * .14);
-  ctx.shadowColor = color;
-  ctx.shadowBlur = size * .75;
-  ctx.beginPath();
-  ctx.moveTo(centerX - size, centerY);
-  ctx.lineTo(centerX + size, centerY);
-  ctx.moveTo(centerX, centerY - size);
-  ctx.lineTo(centerX, centerY + size);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(centerX, centerY, Math.max(1.2, size * .16), 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-export function drawShareTotalSparkles(ctx, row, nameX, nameWidth, totalX, totalWidth, top, height) {
-  if (row?.rank !== 'sparkle-rainbow') return;
-
-  // ユーザー名とTOTAL値の周囲だけに、控えめな固定光点を描画する。
-  drawSkillColorCanvasSparkle(ctx, nameX + Math.min(nameWidth * .18, 72), top + 5, 8, '#f5d0fe');
-  drawSkillColorCanvasSparkle(ctx, totalX + totalWidth + 9, top + height * .22, 10, '#fef3c7');
-  drawSkillColorCanvasSparkle(ctx, totalX + totalWidth * .72, top + height + 3, 6, '#bfdbfe');
+// 共有画像の数字の塗り。サイトのダークモードの文字と同じ配色を、文字の中心と大きさに合わせて作る。
+// 虹は止まった1枚なので、1周分を文字の高さに収める。glowは9500帯の光の色。
+export function getSkillCanvasPaint(ctx, totalValue, centerY, fontSize) {
+  const row = getSkillColorRowByTotalValue(totalValue);
+  const flow = RAINBOW_FLOW[row.rank];
+  if (!flow && row.type === 'solid') return { fill: row.color, glow: '' };
+  const colors = flow ? [...flow.colors.dark, flow.colors.dark[0]] : row.stops.map(([color]) => color);
+  const [above, below] = flow ? [.5, .5] : [.34, .36];
+  const fill = ctx.createLinearGradient(0, centerY - fontSize * above, 0, centerY + fontSize * below);
+  colors.forEach((color, index) => fill.addColorStop(index / (colors.length - 1), color));
+  return { fill, glow: flow?.glow ? GLOW_COLOR : '' };
 }
