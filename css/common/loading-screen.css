@@ -218,9 +218,9 @@ body.light-mode .app-loading-stats {
 }
 
 .app-loading-cards b {
-  height: 30px;
-  border: 1px solid var(--bd-line);
-  background: var(--bd-head);
+  height: 13px;
+  margin: 0 5px;
+  background: linear-gradient(90deg,#e0525e,#d99a2b,#3fae62,#3f8fe0,#9a63dc);
 }
 
 .app-loading-cards u {

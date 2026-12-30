@@ -415,7 +415,6 @@ body.light-mode .rate-compare-title {
 /* 補助文言 */
 body.light-mode .mypage-sheet .section-note,
 body.light-mode .feature-setting-row small,
-body.light-mode .rate-skill,
 body.light-mode .rate-compare-label {
   color: #64748b !important;
   -webkit-text-fill-color: #64748b !important;

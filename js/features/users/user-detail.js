@@ -1,7 +1,6 @@
 // ほかのユーザーの詳細画面。
 import { $, escapeHtml } from '../../utils/dom.js';
 import { getUserPublicProfile } from '../../core/profile.js';
-import { scheduleAdminPublicPulsePhase } from '../../core/pulse-animation.js';
 import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId } from '../../core/version-and-instrument.js';
 import { renderAdminRegisteredRecords } from '../../admin-register-ui.js';
@@ -46,7 +45,7 @@ export function renderViewedUserSkill() {
     hotCount: target.hotRows.length,
     otherCount: target.otherRows.length
   });
-  requestAnimationFrame(() => { clampAdminTwoColumnTitles(); scheduleAdminPublicPulsePhase(); });
+  requestAnimationFrame(() => { clampAdminTwoColumnTitles(); });
 }
 
 function setUserDetailTab(tab) {
@@ -64,7 +63,7 @@ export function renderViewedUserRegisteredScores() {
   const visibleRows = getVisibleRegisteredRows(data, appState.viewedUserRegisteredBatch);
 
   $('userDetailRecords').innerHTML = renderRegisteredSongList(visibleRows, data.length, true);
-  requestAnimationFrame(() => { clampAdminTwoColumnTitles(); scheduleAdminPublicPulsePhase(); });
+  requestAnimationFrame(() => { clampAdminTwoColumnTitles(); });
 }
 
 async function loadViewedUserRegisteredScores() {

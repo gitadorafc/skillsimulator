@@ -1,22 +1,5 @@
 /* 曲の詳細・達成率の比較・更新履歴。 */
 
-/* 190.00以上の登録曲・スキル対象は、枠そのものだけを明滅させる。 */
-/* 9500帯は数字を含む親要素ではなく、四辺の枠だけを重ねた専用レイヤーを明滅させる。 */
-.rate-compare-dialog .rate-skill.skill-box-sparkle-rainbow::after {
-  animation: skill-sparkle-band-pulse var(--skill-sparkle-cycle) ease-in-out infinite !important;
-  content: "";
-  display: block;
-  position: absolute;
-  inset: 0;
-  background-image: var(--skill-frame-paint);
-  background-position: left top,right top,left top,left bottom;
-  background-size: 5px 100%,5px 100%,100% 2px,100% 2px;
-  background-repeat: no-repeat;
-  opacity: 1;
-  pointer-events: none;
-  z-index: 1;
-}
-
 .rate-compare-dialog {
   width: 100%;
   max-width: 440px;
@@ -199,7 +182,7 @@
 /* Rival comparison uses five stable columns even when FC or option is empty. */
 .rate-compare-dialog .rate-row.rate-rival-grid {
   display: grid !important;
-  grid-template-columns: minmax(0,1fr) 52px 60px 26px 70px !important;
+  grid-template-columns: minmax(0,1fr) 52px 60px 20px 70px !important;
   column-gap: 5px !important;
 }
 
@@ -255,14 +238,6 @@ body.light-mode .rate-compare-dialog .rate-row {
 
 body.light-mode .rate-compare-dialog .rate-row.self {
   background: #dbeafe !important;
-}
-
-/* 曲カード内のスキル帯も、カードと同じ明るさを維持する。 */
-body.light-mode .rate-compare-dialog .rate-skill[class*="skill-box-"] {
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
-  -webkit-text-stroke: 0 !important;
-  text-shadow: none !important;
 }
 
 @media (max-width: 520px) {
@@ -425,7 +400,7 @@ body.light-mode .rate-compare-edit-button {
   box-shadow: none !important;
 }
 
-.rate-compare-dialog .rate-skill[class*="skill-box-"] {
+.rate-compare-dialog .rate-skill {
   width: 65px !important;
   min-width: 65px !important;
   max-width: 65px !important;
@@ -437,18 +412,7 @@ body.light-mode .rate-compare-edit-button {
   height: 26px !important;
   min-height: 26px !important;
   max-height: 26px !important;
-  font-size: 12px !important;
-}
-
-/* 編集ボタンの文字をボタン内の見た目上の中央へ揃える。 */
-.rate-compare-dialog .rate-skill[class*="skill-box-"] {
-  position: relative !important;
-  padding: 0 !important;
-  border-top: 0 !important;
-  border-bottom: 0 !important;
-  overflow: hidden !important;
-  background-origin: border-box !important;
-  background-clip: border-box !important;
+  font-size: 13px !important;
 }
 
 .rate-compare-dialog .rate-skill > .dc-skill-value {
@@ -789,8 +753,8 @@ body.light-mode .song-history-empty {
 
 .rate-compare-dialog .rate-rival-grid .rate-rival-fc .ar-bear-medal {
   display: block;
-  width: 26px;
-  height: 26px;
+  width: 19px;
+  height: 19px;
   flex: none;
   filter: drop-shadow(0 1px 2px rgba(0,0,0,.3));
 }
@@ -811,8 +775,8 @@ body.light-mode .song-history-empty {
   }
 
   .rate-compare-dialog .rate-rival-grid .rate-rival-fc .ar-bear-medal {
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
   }
 }
 

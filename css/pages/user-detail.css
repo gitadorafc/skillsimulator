@@ -207,11 +207,6 @@ body.light-mode .user-detail-records-more {
   padding-bottom: 6px;
 }
 
-body.app-scroll-layout.app-scrolling :is(#appScreen > .p-container, .user-detail-body, .admin-body) .skill-box-sparkle-rainbow::before,
-body.app-scroll-layout.app-scrolling :is(#appScreen > .p-container, .user-detail-body, .admin-body) .skill-box-sparkle-rainbow::after {
-  animation-play-state: paused !important;
-}
-
 /* Canonical two-row scroll frame for both own and viewed-user pages.
    Both HTML shells carry ui-scroll-frame / ui-scroll-header / ui-scroll-body.
    The page header stays in row one; only the body in row two scrolls.

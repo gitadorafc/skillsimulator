@@ -1,6 +1,6 @@
 import { formatLevel, formatRate, formatSkill } from './scores.js';
 import { getSongSkillRank, getPartColorClass, getOptionBadgeMarkup } from './card-renderer.js';
-import { getSkillColorRowByTotalValue } from './skill-colors.js';
+import { getSkillColorRowByTotalValue, skillBorderPaint } from './skill-colors.js';
 import { escapeHtml } from './utils/dom.js';
 import { fetchJacketManifest, normalizeJacketTitle } from './utils/jacket-manifest.js';
 const jacketByTitle = new Map();
@@ -161,16 +161,13 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
   // Use the canonical total-equivalent color, including the existing 170deg border
   // gradient. This changes the admin card frame only, never the stored skill.
   const colorRow = getSkillColorRowByTotalValue((Number(record.skill) || 0) * 50);
-  const borderPaint = colorRow.type === 'solid'
-    ? colorRow.color
-    : `linear-gradient(170deg, ${colorRow.stops.map(([color, pos]) => `${color} ${pos}%`).join(', ')})`;
 
   const originalOption = getOptionBadgeMarkup(record.play_option);
   // Short label for DM bass mirror in the compact admin card; keep stored value unchanged.
   const option = record.play_option === 'BASS_MIRROR'
     ? originalOption.replace(/>[^<>]*</, '>B-MIR<')
     : originalOption;
-  return `<article class="ar-record${readOnly ? ' ar-readonly' : ''} skill-row-${skillRank}" style="--admin-song-border-image:${escapeHtml(colorRow.type === 'solid' ? `linear-gradient(${colorRow.color}, ${colorRow.color})` : borderPaint)}" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}>
+  return `<article class="ar-record${readOnly ? ' ar-readonly' : ''} skill-row-${skillRank}" style="--admin-song-border-image:${skillBorderPaint(colorRow)};--admin-song-border-image-light:${skillBorderPaint(colorRow, true)}" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}>
     <div class="ar-no">${String(index + 1).padStart(3,'0')}</div>
     <div class="ar-art">${artwork}</div>
     <div class="ar-title">${record.is_hot ? '<span class="hot-tag ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span>${pendingBadge}</div>
@@ -181,7 +178,7 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
       <div class="ar-fc-cell">${fcIcon(record)}</div>
       <div class="ar-option">${option}</div>
     </div>
-    <div class="ar-skill skill-box-${skillRank}"><span class="dc-skill-value">${formatSkill(record.skill)}</span></div>
+    <div class="ar-skill"><span class="dc-skill-value score-rank-${skillRank}">${formatSkill(record.skill)}</span></div>
     ${readOnly ? '' : `<div class="ar-edit"><button type="button" data-edit="${escapeHtml(record.score_id)}" aria-label="${title} を編集" title="編集">✎</button></div>`}
   </article>`;
 }
