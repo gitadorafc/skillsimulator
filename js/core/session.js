@@ -7,6 +7,7 @@ import { appState } from './state.js';
 import {
   activeVersionId, applyInstrumentUI, loadGameVersionOptions, updateDmBassMirrorFieldVisibility
 } from './version-and-instrument.js';
+import { isAdmin } from '../admin.js';
 import { getSession } from '../auth.js';
 import { supabase } from '../supabase.js';
 import { closeAccountSwitch, rememberAdminAccountSession } from '../features/account/account-switch.js';
@@ -19,7 +20,8 @@ import {
   captureOfficialRankingTokenRequest, processOfficialRankingTokenRequest
 } from '../features/ranking/official-ranking.js';
 import { closeSkillTargetRanking } from '../features/ranking/skill-target-ranking.js';
-import { loadScores } from '../features/records/record-list.js';
+import { fetchMyScoreRows, loadScores } from '../features/records/record-list.js';
+import { fetchTagData } from '../features/records/tags.js';
 import {
   applyDisplayCustomization, applyLightMode, syncMyDisplaySettings
 } from '../features/settings/display-settings.js';
@@ -30,19 +32,13 @@ import { captureSkillSyncHash, processPendingSkillSync } from '../features/sync/
 
 export let currentUserId = null;
 
-export async function showApp(session) {
-  setAppLoading('プロフィールを確認中...');
-  hide('introScreen');
-  hide('authScreen');
-  show('appScreen');
-  applyAppScrollLayout(true);
-  clearAdminUserListCache();
-  currentUserId = session?.user?.id || null;
+// 先に始めた通信が、使われる前に失敗しても未処理エラーにしない。失敗は使う側で受け取る。
+function startEarly(promise) {
+  promise.catch(() => {});
+  return promise;
+}
 
-  let username =
-    session?.user?.user_metadata?.username ||
-    session?.user?.email?.split('@')[0] || '';
-
+async function fetchCurrentUsername(session) {
   // ユーザー名変更後も常にprofiles側の最新値を表示
   try {
     const { data: profile } = await supabase
@@ -50,21 +46,40 @@ export async function showApp(session) {
       .select('username')
       .eq('id', session.user.id)
       .maybeSingle();
-
-    if (profile?.username) username = profile.username;
+    if (profile?.username) return profile.username;
   } catch (e) {
     console.warn('プロフィール取得失敗:', e);
   }
+  return session?.user?.user_metadata?.username || session?.user?.email?.split('@')[0] || '';
+}
 
-  $('headerUsername').textContent = username;
+export async function showApp(session) {
+  setAppLoading('データを読み込み中...');
+  hide('introScreen');
+  hide('authScreen');
+  show('appScreen');
+  applyAppScrollLayout(true);
+  clearAdminUserListCache();
+  currentUserId = session?.user?.id || null;
+
+  // 互いに結果を待つ必要のない通信は、ここでまとめて始める。
+  // スコアは前回のバージョンで先に取り始め、バージョンが変わっていれば loadScores() が取り直す。
+  const adminCheck = startEarly(isAdmin());
+  const tagData = startEarly(fetchTagData());
+  const prefetchedScores = activeVersionId
+    ? { versionId: activeVersionId, rows: startEarly(fetchMyScoreRows(activeVersionId)) }
+    : null;
+  const usernameRequest = fetchCurrentUsername(session);
+
   document.body.classList.remove('admin-new-ui');
   updateAdminUiVersion();
-  setAppLoading('表示設定を読み込み中...');
-  await syncMyDisplaySettings();
-  setAppLoading('バージョン情報を取得中...');
-  await loadGameVersionOptions();
+  await Promise.all([
+    usernameRequest.then(username => { $('headerUsername').textContent = username; }),
+    syncMyDisplaySettings(),
+    loadGameVersionOptions()
+  ]);
   setAppLoading('スキルデータを準備中...');
-  await Promise.all([loadScores(), checkAdminAccess()]);
+  await Promise.all([loadScores({ prefetched: prefetchedScores }), checkAdminAccess({ adminCheck, tagData })]);
   setAppLoading('画面を準備中...');
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   finishAppLoading();

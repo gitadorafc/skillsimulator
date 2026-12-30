@@ -57,8 +57,12 @@ export async function refreshScoreTagChoices(scoreId = null) {
   }
 }
 
-export async function loadTagData() {
-  [myTags, scoreTagMap] = await Promise.all([getMyTags(), getMyScoreTagMap()]);
+export function fetchTagData() {
+  return Promise.all([getMyTags(), getMyScoreTagMap()]);
+}
+
+export async function loadTagData(tagData = fetchTagData()) {
+  [myTags, scoreTagMap] = await tagData;
   renderTagFilterOptions();
   render();
 }

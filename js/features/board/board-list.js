@@ -11,6 +11,7 @@ let mainBoardThreads = [];
 let mainBoardThreadPage = 1;
 let mainBoardThreadsLoadedAt = 0;
 const BOARD_LIST_CACHE_MS = 60 * 1000;
+let prefetchedThreads = null;
 
 // The board toolbar is in the fixed header, while threads are inside the
 // scrollable content. Resolve their actual horizontal bounds, not guessed
@@ -75,17 +76,29 @@ function renderMainBoardThreadPage() {
   scheduleAdminBoardHeaderAlignment();
 }
 
+function isBoardCacheFresh() {
+  return mainBoardThreads.length > 0 && (Date.now() - mainBoardThreadsLoadedAt) < BOARD_LIST_CACHE_MS;
+}
+
+// 次の loadMainBoard() が1回だけ使う。
+export function prefetchMainBoardThreads() {
+  if (isBoardCacheFresh()) return;
+  prefetchedThreads = adminBoard.getAdminBoardThreads();
+  prefetchedThreads.catch(() => {});
+}
+
 export async function loadMainBoard({ showLoading = true, force = false } = {}) {
   const body = $('boardMainBody');
   if (!body || !currentUserId) return;
-  const cacheFresh = mainBoardThreads.length > 0 && (Date.now() - mainBoardThreadsLoadedAt) < BOARD_LIST_CACHE_MS;
-  if (!force && cacheFresh) {
+  const prefetched = force ? null : prefetchedThreads;
+  prefetchedThreads = null;
+  if (!force && isBoardCacheFresh()) {
     renderMainBoardThreadPage();
     return;
   }
   if (showLoading) body.innerHTML = '<div class="empty-state">読み込み中...</div>';
   try {
-    mainBoardThreads = await adminBoard.getAdminBoardThreads();
+    mainBoardThreads = await (prefetched || adminBoard.getAdminBoardThreads());
     mainBoardThreadsLoadedAt = Date.now();
     renderMainBoardThreadPage();
   } catch (error) {

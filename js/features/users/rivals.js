@@ -5,10 +5,9 @@ import { closeMenu, openMenu } from '../../core/menu.js';
 import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId, switchInstrument } from '../../core/version-and-instrument.js';
 import { formatSkill } from '../../scores.js';
-import { calcTargetTotals } from '../../skill-targets.js';
 import { supabase } from '../../supabase.js';
 import { renderFavoriteRows } from '../../user-renderer.js';
-import { getMyFavorites, getUserSkillTargets, removeFavorite } from '../../users.js';
+import { getMyRivals, removeFavorite } from '../../users.js';
 import { clearAdminUserListCache } from '../admin/users.js';
 import { getTotalSkillRank } from '../skill/skill-view.js';
 import { openUserDetail } from './user-detail.js';
@@ -176,45 +175,20 @@ async function removeFavoriteFromManage(userId, instrument) {
 async function loadFavorites() {
   const requestSeq = ++favoriteListLoadSeq;
   try {
-    const [gf, dm] = await Promise.all([
-      getMyFavorites('GF'),
-      getMyFavorites('DM')
-    ]);
-
-    const enrich = async (rows, instrument) => {
-      return Promise.all((rows ?? []).map(async fav => {
-        try {
-          const targetRows = await getUserSkillTargets(
-            fav.favorite_user_id,
-            instrument,
-            activeVersionId
-          );
-          const target = calcTargetTotals(targetRows);
-          return { ...fav, total_skill: target.total };
-        } catch (error) {
-          console.warn(`${instrument}ライバルスキル取得失敗:`, fav.favorite_user_id, error);
-          return { ...fav, total_skill: null };
-        }
-      }));
-    };
-
-    const [gfWithSkill, dmWithSkill] = await Promise.all([
-      enrich(gf, 'GF'),
-      enrich(dm, 'DM')
-    ]);
+    const rivals = await getMyRivals(activeVersionId);
 
     // 連続操作中に古い取得結果が返っても、現在の一覧を巻き戻さない。
     if (requestSeq !== favoriteListLoadSeq) return;
 
-    const excludePendingRemovals = (rows, instrument) => rows.filter(
-      favorite => !pendingFavoriteRemovals.has(
+    const excludePendingRemovals = instrument => rivals.filter(
+      favorite => favorite.instrument === instrument && !pendingFavoriteRemovals.has(
         `${instrument}:${favorite.favorite_user_id}`
       )
     );
 
     favoriteUsers = {
-      GF: excludePendingRemovals(gfWithSkill, 'GF'),
-      DM: excludePendingRemovals(dmWithSkill, 'DM')
+      GF: excludePendingRemovals('GF'),
+      DM: excludePendingRemovals('DM')
     };
     renderFavorites();
   } catch (e) {

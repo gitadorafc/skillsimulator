@@ -14,7 +14,6 @@ const PARTIAL_URLS = [
 
 async function fetchPartial(url) {
   const response = await fetch(new URL(`${url}?v=${APP_VERSION}`, import.meta.url), {
-    cache: 'no-cache',
     credentials: 'same-origin'
   });
   if (!response.ok) throw new Error(`UIの読み込みに失敗しました: ${response.status}`);

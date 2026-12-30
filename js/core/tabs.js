@@ -6,7 +6,7 @@ import { scrollMainPageTo, syncUserListHeaderVisibility } from './scroll.js';
 import { appState } from './state.js';
 import { formatSkill } from '../scores.js';
 import {
-  formatBoardAccessWait, getCurrentBoardAccessStatus, loadMainBoard,
+  formatBoardAccessWait, getCurrentBoardAccessStatus, loadMainBoard, prefetchMainBoardThreads,
   scheduleAdminBoardHeaderAlignment
 } from '../features/board/board-list.js';
 import { renderManage } from '../features/records/record-list.js';
@@ -60,6 +60,8 @@ export function render() {
 export async function switchTab(tab) {
   if (tab === 'BOARD' && activeTabName !== 'BOARD') {
     try {
+      // 利用可否の確認を待つ間に、スレッド一覧も取り始める。
+      prefetchMainBoardThreads();
       const access = await getCurrentBoardAccessStatus();
       if (!access?.can_access) {
         await showSiteDialog(formatBoardAccessWait(access?.remaining_seconds), '掲示板');
