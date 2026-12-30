@@ -98,10 +98,9 @@ body.light-mode .ar-record {
 }
 
 .ar-chart strong {
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: -.3px;
-  line-height: 18px;
+  line-height: 16px;
 }
 
 .ar-title {
@@ -219,8 +218,8 @@ body.skill-target-columns .ar-chart span {
 }
 
 body.skill-target-columns .ar-chart strong {
-  font-size: 14px;
-  line-height: 16px;
+  font-size: 11px;
+  line-height: 13px;
 }
 
 /* 幅が狭いので、曲名は2行まで折り返す。ジャケットと難易度は曲名2行分の高さにそろえる。 */
