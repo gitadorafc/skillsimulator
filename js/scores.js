@@ -77,7 +77,8 @@ export async function saveScore({
   requestId = null,
   achievementRate,
   fc = '',
-  playOption = 'NORMAL'
+  playOption = 'NORMAL',
+  keepChart = false
 }) {
   const rate = Number(achievementRate);
 
@@ -85,7 +86,7 @@ export async function saveScore({
     throw new Error('達成率は0.00〜100.00の範囲で入力してください。');
   }
 
-  if (!songId && !requestId) {
+  if (!keepChart && !songId && !requestId) {
     throw new Error('曲マスターまたは登録依頼が必要です。');
   }
 
@@ -94,8 +95,8 @@ export async function saveScore({
   }
 
   const payload = {
-    song_id: songId,
-    song_request_id: requestId,
+    // 保留中のスコアの編集では、どの譜面のスコアかを変えない。開いている間に承認されても元へ戻さないため。
+    ...(keepChart ? {} : { song_id: songId, song_request_id: requestId }),
     // 達成率は小数第2位までを保持する。浮動小数点誤差による0.01%の切り捨てを防ぐ。
     achievement_rate: Math.floor(rate * 100 + 1e-9) / 100,
     fc: fc || null,
@@ -113,9 +114,10 @@ export async function saveScore({
   const query = scoreId
     ? supabase.from('user_scores').update(payload).eq('id', scoreId)
     : supabase.from('user_scores').insert({ user_id: sessionUser.id, ...payload });
-  const { data, error } = await query.select('id').single();
+  const { data, error } = await query.select('id').maybeSingle();
 
   if (error) throw error;
+  if (!data) throw new Error('この登録は承認されたか、削除されています。画面を更新してください。');
   return data.id;
 }
 

@@ -27,7 +27,15 @@ export async function loadAdminBody(fetchMarkup, { table = false, quiet = false 
   return loaded;
 }
 
+// 「管理」ボタンには、全タブの合計を出す。
+const openCounts = {};
+
 export function setAdminTabCount(tab, count) {
+  openCounts[tab] = count;
+  const total = Object.values(openCounts).reduce((sum, value) => sum + value, 0);
+  const totalBadge = $('adminOpenCount');
+  totalBadge.textContent = String(total);
+  totalBadge.classList.toggle('hidden', !total);
   const badge = document.querySelector(`.admin-tab[data-admin-tab="${tab}"] .admin-tab-count`);
   if (!badge) return;
   badge.textContent = String(count);

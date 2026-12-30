@@ -235,7 +235,7 @@ export function renderManage() {
   });
 }
 
-// 登録曲カード。曲の詳細を開く。曲データの申請中のカード（data-edit）は編集を直接開く。
+// 登録曲カード。曲の詳細を開く。保留中のカード（data-edit）は編集を直接開く。
 async function handleRecordClick(e) {
   const compareCard = e.target.closest('[data-compare-song]');
   const edit = e.target.closest('[data-edit]');

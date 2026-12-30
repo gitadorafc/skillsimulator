@@ -3,7 +3,8 @@ export function buildSkillSyncBookmarklet() {
   return "javascript:void(!function(d){var s=d.createElement('script');s.src='https://gitadorafc.github.io/skillsimulator/js/eamusement-sync.js?t='+Date.now();d.head.appendChild(s)}(document))";
 }
 
-export function normalizeSkillSyncRecords(records, parts, normalizeTitle) {
+// hotKnown: HOT / OTHER別のページから取得したとき。全曲同期のページでは分からないので送らない。
+export function normalizeSkillSyncRecords(records, parts, normalizeTitle, { hotKnown = false } = {}) {
   const unique = new Map();
 
   for (const row of records) {
@@ -24,7 +25,8 @@ export function normalizeSkillSyncRecords(records, parts, normalizeTitle) {
       // Math.floorでは80.71が浮動小数誤差で80.70になるため、表示桁へ正規化する。
       rate: Number(rate.toFixed(2)),
       level: Number(level.toFixed(2)),
-      category
+      category,
+      ...(hotKnown ? { is_hot: category === 'HOT' } : {})
     });
   }
 
