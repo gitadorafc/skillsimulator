@@ -13,15 +13,12 @@ import { supabase } from '../../supabase.js';
 import { openScoreModal } from './score-form.js';
 import { scoreTagMap } from './tags.js';
 import { clampAdminTwoColumnTitles, syncAdminTwoColumnViewport } from '../skill/skill-view.js';
-import { getPublicSongCatalog } from '../songs/song-catalog.js';
 import { openRateComparison } from '../users/rate-comparison.js';
 import { renderViewedUserRegisteredScores } from '../users/user-detail.js';
 
 const REGISTERED_RECORD_BATCH_SIZE = 50;
 const REGISTERED_RECORD_COLUMN_BATCH_SIZE = 25;
 
-// The public RPCs retain their existing return schemas; supply master order for UI sorting.
-const officialOrderMaps = new Map();
 let scoreLoadInFlight = null;
 let scoreLoadRequestSeq = 0;
 
@@ -34,28 +31,6 @@ const setAdminFilterOpen = (open) => {
   adminFilterButton.setAttribute('aria-expanded', String(open));
   adminFilterButton.setAttribute('aria-label', open ? 'フィルタを閉じる' : 'フィルタを開く');
 };
-
-export async function attachMasterOrder(rows, versionId) {
-  if (!versionId || !rows?.length) return rows;
-  let orderPromise = officialOrderMaps.get(versionId);
-  if (!orderPromise) {
-    orderPromise = getPublicSongCatalog(versionId).then(catalog => new Map(
-      catalog.map(song => [song.title, song.official_order])
-    ));
-    officialOrderMaps.set(versionId, orderPromise);
-  }
-  let orderByTitle;
-  try { orderByTitle = await orderPromise; }
-  catch (error) {
-    officialOrderMaps.delete(versionId);
-    console.warn('曲マスターの並び順を取得できませんでした:', error);
-    return rows;
-  }
-  return rows.map(row => ({
-    ...row,
-    official_order: orderByTitle.get(row.title) ?? null
-  }));
-}
 
 export async function getPublicUserRegisteredScores(userId, instrument = activeInstrument, versionId = activeVersionId) {
   const pageSize = 1000;
@@ -80,7 +55,7 @@ export async function getPublicUserRegisteredScores(userId, instrument = activeI
     from += pageSize;
   }
 
-  return attachMasterOrder(rows, versionId);
+  return rows;
 }
 
 export async function loadScores({ silent = false } = {}) {

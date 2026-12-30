@@ -12,7 +12,7 @@ import { getUserSkillTargets } from '../../users.js';
 import { refreshUserDetailBoardBan } from '../board/board-moderation.js';
 import { adminBoardCurrentThreadId } from '../board/board-thread.js';
 import {
-  attachMasterOrder, getPublicUserRegisteredScores, getVisibleRegisteredRows,
+  getPublicUserRegisteredScores, getVisibleRegisteredRows,
   renderRegisteredSongList, showMoreRegisteredSongs
 } from '../records/record-list.js';
 import { clampAdminTwoColumnTitles, getTotalSkillRank } from '../skill/skill-view.js';
@@ -110,7 +110,7 @@ export async function openUserDetail(userId, username, returnTarget = null) {
       getUserPublicProfile(userId)
     ]);
 
-    appState.viewedUserScores = await attachMasterOrder(skillRows, activeVersionId);
+    appState.viewedUserScores = skillRows;
     viewedUserProfile = profile;
     renderViewedUserSkill();
 
