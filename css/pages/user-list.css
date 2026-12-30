@@ -638,6 +638,21 @@ body #viewUsers .favorite-toggle.active {
   color: #facc15;
 }
 
+.favorite-toggle svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.favorite-toggle.active svg {
+  fill: currentColor;
+}
+
 body.light-mode #viewUsers .user-list-row {
   border-color: #dbe1e9 !important;
 }
@@ -740,8 +755,11 @@ body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-
 }
 
 body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total) .user-list-skill-value {
+  align-self: center !important;
   font-size: 16px !important;
   font-weight: 700 !important;
+  /* 行の高さぶんに色が付く。1まで詰めると数字の上が欠ける。 */
+  line-height: 22px !important;
 }
 
 body #viewUsers .favorite-toggle {
