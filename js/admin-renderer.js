@@ -19,13 +19,17 @@ export function renderAdminSongPickerOptions(rows) {
 
 const hasJacket = row => Boolean(row.jacket_image_url || row.jacket_storage_path);
 
+const renderDragHandle = canDrag =>
+  `<span class="admin-drag-handle ${canDrag ? '' : 'is-disabled'}" aria-hidden="true"></span>`;
+
 const hasPosition = row => Boolean(row.initial_group) && row.official_order != null;
 
-function renderMasterRowInputs(row, index, parts, formatLevel) {
+function renderMasterRowInputs(row, index, parts, formatLevel, canDrag) {
   const title = escapeHtml(row.title);
   return `
     <td class="master-title-cell">
       <div class="master-title-controls">
+        ${renderDragHandle(canDrag && hasPosition(row))}
         <input type="text" data-master-title aria-label="曲名" value="${title}" placeholder="曲名">
         <button type="button" class="admin-btn ${hasJacket(row) ? '' : 'is-missing'}"
           data-admin-jacket-open="${index}" aria-label="${title}のジャケット画像を編集"
@@ -51,22 +55,29 @@ export function renderAdminMasterTable({
   totalPages,
   currentPage,
   parts,
+  canDrag,
   formatLevel
 }) {
   return `
     <div class="admin-master-summary">
       <span>${totalCount.toLocaleString('ja-JP')}曲</span>
       <span>${currentPage + 1} / ${totalPages}ページ</span>
+      <span class="admin-master-drag-note">${canDrag
+        ? 'つまみをドラッグして、同じ頭文字の中で並び替え'
+        : '検索や種別・画像の絞り込み中は、ドラッグで動かせません。'}</span>
     </div>
     <div class="admin-master-mobile-list">
       ${rows.map((row, index) => `
-        <button type="button" class="admin-master-mobile-row" data-admin-master-mobile-open="${index}">
+        <div class="admin-master-mobile-row" data-song-index="${index}">
+        ${renderDragHandle(canDrag && hasPosition(row))}
+        <button type="button" data-admin-master-mobile-open="${index}">
           <span class="admin-master-mobile-title">${escapeHtml(row.title)}</span>
           ${row.is_hot ? '<span class="admin-tag hot">HOT</span>' : ''}
           ${hasPosition(row) ? '' : '<span class="admin-master-missing">位置なし</span>'}
           ${hasJacket(row) ? '' : '<span class="admin-master-missing">画像なし</span>'}
           <span class="admin-chevron">›</span>
-        </button>`).join('')}
+        </button>
+        </div>`).join('')}
     </div>
     <table class="master-sheet" id="adminMasterTable">
       <colgroup>
@@ -88,8 +99,8 @@ export function renderAdminMasterTable({
       </thead>
       <tbody>
         ${rows.map((row, index) => `
-          <tr data-master-row="${index}" data-original-title="${escapeHtml(row.title)}">
-            ${renderMasterRowInputs(row, index, parts, formatLevel)}
+          <tr data-master-row="${index}" data-song-index="${index}" data-original-title="${escapeHtml(row.title)}">
+            ${renderMasterRowInputs(row, index, parts, formatLevel, canDrag)}
             <td class="master-action-cell">
               <div class="master-row-actions">
                 <button type="button" class="admin-btn primary" data-admin-save-master-row="${index}" disabled>保存</button>

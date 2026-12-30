@@ -10,12 +10,11 @@ import { formatLevel } from '../../scores.js';
 import { loadAdminBody } from './admin-body.js';
 import { openAdminJacket } from './jackets.js';
 import { openAdminSongForm } from './song-form.js';
-import { moveSong } from './song-order.js';
+import { chooseSongPosition } from './song-move.js';
 import { renderAdminSongPickerCandidates } from './song-picker.js';
-import { openSongPosition } from './song-position.js';
 
 const ADMIN_SONG_PAGE_SIZE = 100;
-let adminMasterRows = [];
+export let adminMasterRows = [];
 let adminSongSearchTimer = null;
 const FILTER_IDS = ['adminSongSearch', 'adminMasterInitialFilter', 'adminSongTypeFilter', 'adminSongImageFilter'];
 let appliedFilters = ['', '', '', ''];
@@ -108,27 +107,10 @@ export async function reloadMasterSongs() {
   await loadAdminSongs({ quiet: true });
 }
 
-// PCの表の「位置」。選んだ時点で保存し、入力中のほかの項目はそのまま残す。
-async function changeSongPosition(row) {
-  const versionId = activeVersionId;
-  const placement = await openSongPosition({ title: row.title, initialGroup: row.initial_group, versionId });
-  if (!placement) return;
-  try {
-    await moveSong(versionId, row.title, placement);
-    await reloadMasterSongs();
-  } catch (error) {
-    await showSiteDialog('位置を変更できませんでした: ' + error.message, 'エラー');
-    return;
-  }
-  const moved = [...$('adminBody').querySelectorAll('tr[data-master-row]')]
-    .find(tr => tr.dataset.originalTitle === row.title);
-  if (moved) {
-    moved.scrollIntoView({ block: 'center' });
-    moved.classList.add('is-moved');
-    return;
-  }
-  const place = placement.afterTitle == null ? 'いちばん上' : `「${placement.afterTitle}」の次`;
-  await showSiteDialog(`「${row.title}」を${placement.initialGroup}の${place}へ移しました。`, '位置を変更しました');
+// 検索や種別・画像で絞り込むと隣の曲が抜けるので、ドラッグでは動かせない。頭文字の絞り込みは問題ない。
+export function canDragSongs() {
+  const [keyword, , type, image] = appliedFilters;
+  return !keyword.trim() && !type && !image;
 }
 
 export async function loadAdminSongs({ quiet = false, discardEdits = false } = {}) {
@@ -156,6 +138,7 @@ export async function loadAdminSongs({ quiet = false, discardEdits = false } = {
       totalPages: Math.max(1, Math.ceil(result.total / result.pageSize)),
       currentPage: appState.adminSongPage,
       parts: MASTER_PARTS,
+      canDrag: canDragSongs(),
       formatLevel
     });
   }, { table: true, quiet });
@@ -196,7 +179,7 @@ async function handleMasterTableClick(e) {
   }
 
   if (adminSongPosition) {
-    await changeSongPosition(adminMasterRows[Number(adminSongPosition.dataset.adminSongPosition)]);
+    await chooseSongPosition(adminMasterRows[Number(adminSongPosition.dataset.adminSongPosition)]);
     return;
   }
 

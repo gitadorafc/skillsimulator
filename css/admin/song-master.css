@@ -58,7 +58,7 @@
 /* PC：1行で1曲を直接編集する表 */
 .master-sheet {
   width: 100%;
-  min-width: 1144px;
+  min-width: 1168px;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -108,7 +108,7 @@
   border-left: 2px solid var(--adm-line-strong);
 }
 
-.master-title-col { width: 238px; }
+.master-title-col { width: 262px; }
 .master-hot-col { width: 42px; }
 .master-position-col { width: 84px; }
 .master-level-col { width: 56px; }
@@ -144,7 +144,122 @@
   white-space: nowrap;
 }
 
+/* 並び替えのつまみ。ここを押して動かしたときだけ、画面のスクロールより優先する */
+.admin-drag-handle {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: 24px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.admin-drag-handle::before {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 14px;
+  height: 10px;
+  border: solid var(--adm-sub);
+  border-width: 2px 0;
+  background: linear-gradient(var(--adm-sub), var(--adm-sub)) center / 100% 2px no-repeat;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.admin-drag-handle.is-disabled {
+  cursor: default;
+  opacity: .3;
+  touch-action: auto;
+}
+
+.admin-position-row .admin-drag-handle {
+  width: 40px;
+  min-height: 40px;
+  margin: 0 -4px 0 -14px;
+}
+
+.is-dragging {
+  opacity: .4;
+}
+
+body:has(.is-dragging) {
+  cursor: grabbing;
+}
+
+.admin-drag-line {
+  position: fixed;
+  z-index: 6;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--adm-link);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.admin-drag-ghost {
+  position: fixed;
+  z-index: 7;
+  max-width: 240px;
+  padding: 8px 12px;
+  border: 1px solid var(--adm-link);
+  border-radius: 8px;
+  background: var(--adm-card);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .35);
+  color: var(--adm-text);
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  transform: translate(28px, -50%);
+  white-space: nowrap;
+}
+
+.is-saving-move .admin-drag-handle {
+  cursor: progress;
+}
+
+.admin-move-toast {
+  position: absolute;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  min-height: 52px;
+  margin: 0 auto;
+  padding: 6px 8px 6px 16px;
+  border: 1px solid var(--adm-link);
+  border-radius: 10px;
+  background: var(--adm-card);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .35);
+  color: var(--adm-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.admin-move-toast.hidden {
+  display: none;
+}
+
+.admin-move-toast span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-move-toast .admin-btn {
+  flex: none;
+}
+
 /* 位置を変えた行を短く光らせて、移動先を分かりやすくする */
+.admin-master-mobile-row.is-moved,
 .master-sheet .is-moved td {
   animation: master-row-moved 2.5s ease-out;
 }
@@ -173,14 +288,25 @@
 
 .admin-master-mobile-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 12px;
   border: 1px solid var(--adm-line);
   border-radius: 8px;
   background: var(--adm-card);
+}
+
+.admin-master-mobile-row .admin-drag-handle {
+  width: 40px;
+}
+
+.admin-master-mobile-row button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 12px 8px 2px;
+  border: 0;
+  background: none;
   color: var(--adm-text);
   font-family: inherit;
   text-align: left;
@@ -400,6 +526,15 @@
 }
 
 @media (max-width: 768px) {
+  .admin-master-summary {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+
+  .admin-master-drag-note {
+    flex-basis: 100%;
+  }
+
   .admin-song-toolbar {
     display: grid;
     grid-template-columns: minmax(0,1fr) auto;

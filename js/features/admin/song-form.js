@@ -7,7 +7,7 @@ import { deleteMasterSongTitle, getAdminSongMasterPage, saveMasterSongRows } fro
 import { formatLevel } from '../../scores.js';
 import { normalizeSongTitle } from '../../song-title.js';
 import { supabase } from '../../supabase.js';
-import { checkJacketInput, openAdminJacket, saveJacket } from './jackets.js';
+import { checkJacketFile, openAdminJacket, saveJacket } from './jackets.js';
 import { reloadMasterSongs } from './song-master.js';
 import { fetchSongGroup, guessInitialGroup, guessSongIndex, reserveSongOrder, startsWithKanji } from './song-order.js';
 import { openSongPosition } from './song-position.js';
@@ -55,7 +55,6 @@ export function openAdminSongForm(row = null) {
   $('adminSongFormInitial').value = row?.initial_group || '';
   $('adminSongFormType').value = row ? (row.is_hot ? 'HOT' : 'OTHER') : '';
   $('adminSongFormJacketFile').value = '';
-  $('adminSongFormJacketUrl').value = '';
   renderLevelInputs(row?.levels);
   showTitleNote('');
   showPlacement();
@@ -210,10 +209,7 @@ async function saveForm(button, addNext = false) {
   const buttons = $('adminSongFormMask').querySelectorAll('.admin-dialog-actions button');
   const isNew = !editingRow;
   const versionId = activeVersionId;
-  const jacket = {
-    file: isNew ? $('adminSongFormJacketFile').files?.[0] : null,
-    url: isNew ? $('adminSongFormJacketUrl').value.trim() : ''
-  };
+  const jacketFile = isNew ? $('adminSongFormJacketFile').files?.[0] : null;
   let jacketError = null;
   let title;
   try {
@@ -223,15 +219,15 @@ async function saveForm(button, addNext = false) {
     if (isNew) await checkNewTitle();
     const song = collectSong();
     title = song.title;
-    checkJacketInput(jacket);
+    if (jacketFile) checkJacketFile(jacketFile);
     song.initialGroup = placement?.initialGroup ?? editingRow.initial_group;
     song.officialOrder = placement
       ? await reserveSongOrder(versionId, song.originalTitle || title, placement)
       : editingRow.official_order;
     await saveMasterSongRows([song], versionId);
-    if (jacket.file || jacket.url) {
+    if (jacketFile) {
       try {
-        await saveJacket(title, jacket);
+        await saveJacket(title, jacketFile);
       } catch (error) {
         jacketError = error;
       }

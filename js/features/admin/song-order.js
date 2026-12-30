@@ -108,22 +108,45 @@ async function updateSong(versionId, title, values) {
   if (!data?.length) throw new Error(`「${title}」が見つかりません。再読み込みしてください。`);
 }
 
-// 置き場所 { initialGroup, afterTitle } から、その曲の番号を決める。
-// 隣の曲をずらす必要があるときは、先にずらしておく。afterTitle が null なら先頭。
-export async function reserveSongOrder(versionId, title, { initialGroup, afterTitle }) {
+// 置き場所は { initialGroup, afterTitle } か { initialGroup, beforeTitle }。afterTitle が null なら先頭。
+// 隣の曲をずらす必要があるときは先にずらす。その曲の番号と、ずらした曲の元の番号を返す。
+async function makeRoom(versionId, title, { initialGroup, afterTitle, beforeTitle }) {
   const songs = (await fetchSongGroup(versionId, initialGroup)).filter(song => song.title !== title);
-  const index = afterTitle == null ? 0 : songs.findIndex(song => song.title === afterTitle) + 1;
-  if (afterTitle != null && !index) {
-    throw new Error(`「${afterTitle}」が見つかりません。位置を選び直してください。`);
+  const neighbor = beforeTitle ?? afterTitle;
+  const neighborIndex = songs.findIndex(song => song.title === neighbor);
+  if (neighbor != null && neighborIndex < 0) {
+    throw new Error(`「${neighbor}」が見つかりません。位置を選び直してください。`);
   }
+  const index = neighbor == null ? 0 : neighborIndex + (beforeTitle == null ? 1 : 0);
   const orders = planSongOrders(songs, index, title, initialGroup);
-  for (const [neighbor, order] of orders) {
-    if (neighbor !== title) await updateSong(versionId, neighbor, { official_order: order });
-  }
-  return orders.get(title);
+  const shifted = songs.filter(song => orders.has(song.title));
+  for (const song of shifted) await updateSong(versionId, song.title, { official_order: orders.get(song.title) });
+  return { order: orders.get(title), shifted };
 }
 
+export async function reserveSongOrder(versionId, title, placement) {
+  return (await makeRoom(versionId, title, placement)).order;
+}
+
+// 曲を動かして保存し、元の番号へ戻す処理を返す。
 export async function moveSong(versionId, title, placement) {
-  const order = await reserveSongOrder(versionId, title, placement);
+  const { data, error } = await supabase
+    .from('songs')
+    .select('initial_group,official_order')
+    .eq('version_id', versionId)
+    .eq('title', title)
+    .limit(1);
+  if (error) throw error;
+  const [original] = data ?? [];
+  if (!original) throw new Error(`「${title}」が見つかりません。再読み込みしてください。`);
+
+  const { order, shifted } = await makeRoom(versionId, title, placement);
   await updateSong(versionId, title, { initial_group: placement.initialGroup, official_order: order });
+  return {
+    title,
+    async run() {
+      await updateSong(versionId, title, original);
+      for (const song of shifted) await updateSong(versionId, song.title, { official_order: song.order });
+    }
+  };
 }
