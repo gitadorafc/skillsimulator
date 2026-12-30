@@ -372,6 +372,11 @@ body.admin-new-ui .menu-screen-dialog {
     padding: 16px !important;
     border-radius: 14px !important;
   }
+
+  /* 読み込み後に下へ広がらないように、一覧を読み込む画面は最初から画面いっぱいの高さで開く。 */
+  body.admin-new-ui :is(#skillHistoryMask, #skillRankingMask, #rivalManageMask, #feedbackMask) > .menu-screen-dialog {
+    min-height: calc(100dvh - 32px);
+  }
 }
 
 @media (max-width: 600px) {
@@ -382,6 +387,10 @@ body.admin-new-ui .menu-screen-dialog {
   body.admin-new-ui :is(#menuMask > .app-menu-sheet, #mypageModal > .mypage-sheet, #featureSettingsMask > .menu-screen-dialog, #tagSettingsMask > .menu-screen-dialog, #skillSyncMask > .menu-screen-dialog, #allScoreSyncMask > .menu-screen-dialog, #skillShareMask > .menu-screen-dialog, #skillHistoryMask > .menu-screen-dialog, #skillRankingMask > .menu-screen-dialog, #officialSkillRankingMask > .menu-screen-dialog, #rivalManageMask > .menu-screen-dialog, #songPlayersMask > .menu-screen-dialog, #songCatalogMask > .menu-screen-dialog, #howToMask > .menu-screen-dialog, #feedbackMask > .menu-screen-dialog, #supportMask > .menu-screen-dialog, #accountSwitchMask > .menu-screen-dialog) {
     max-width: 460px !important;
     max-height: calc(100dvh - 24px) !important;
+  }
+
+  body.admin-new-ui :is(#skillHistoryMask, #skillRankingMask, #rivalManageMask, #feedbackMask) > .menu-screen-dialog {
+    min-height: calc(100dvh - 24px);
   }
 }
 

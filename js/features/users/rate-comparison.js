@@ -2,11 +2,19 @@
 import { $, escapeHtml } from '../../utils/dom.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
-import { activeVersionId } from '../../core/version-and-instrument.js';
+import { activeInstrument, activeVersionId } from '../../core/version-and-instrument.js';
 import { createCommentHistory } from '../../comment-history.js';
-import { renderOptionSummary, renderPersonalBest, renderRateComparisonRows } from '../../score-detail-renderer.js';
+import {
+  renderOptionSummary,
+  renderOptionSummaryNote,
+  renderPersonalBest,
+  renderPersonalBestNote,
+  renderRateComparisonLoading,
+  renderRateComparisonRows
+} from '../../score-detail-renderer.js';
 import { getSongOptionDistribution, getSongPersonalBestHistory, getSongRateComparison } from '../../users.js';
 import { openScoreModal } from '../records/score-form.js';
+import { getRivalCount } from './rivals.js';
 
 let rateComparisonEditScoreId = null;
 let rateComparisonRequestSeq = 0;
@@ -21,6 +29,26 @@ function resolveAdminComparisonScoreId({songId, part, editScoreId, scores}) {
   return own ? String(own.score_id) : null;
 }
 
+// 読み込み中に置いておく行数。自分とライバルの人数で、ライバルを未取得のときは前に開いた曲の行数を使う。
+const rowCountKey = () => `gitadora_rate_rows_${activeInstrument}`;
+const expectedRowCount = () => {
+  const rivals = getRivalCount(activeInstrument);
+  return rivals === null ? Number(localStorage.getItem(rowCountKey())) || 4 : rivals + 1;
+};
+const rememberRowCount = count => {
+  if (count > (Number(localStorage.getItem(rowCountKey())) || 0)) localStorage.setItem(rowCountKey(), count);
+};
+
+// 読み込み中の表示で決まった高さのまま使い、データが届いても画面の大きさと位置を変えない。
+function openAtFixedHeight() {
+  const mask = $('rateCompareMask');
+  const dialog = mask.querySelector('.rate-compare-dialog');
+  dialog.style.height = '';
+  mask.style.display = 'flex';
+  mask.querySelector('.rate-compare-scroll').scrollTop = 0;
+  dialog.style.height = getComputedStyle(dialog).height;
+}
+
 export async function openRateComparison(songId, title, part, editScoreId = null) {
   const requestSeq = ++rateComparisonRequestSeq;
   const candidateEditScoreId = resolveAdminComparisonScoreId({songId, part, editScoreId, scores: appState.scores});
@@ -31,12 +59,10 @@ export async function openRateComparison(songId, title, part, editScoreId = null
   $('rateCompareEditArea')?.classList.toggle('hidden', !rateComparisonEditScoreId);
   $('btnEditRateCompare')?.classList.toggle('hidden', !rateComparisonEditScoreId);
   void commentHistory.open(songId, activeVersionId);
-  $('ratePersonalBest').classList.add('hidden');
-  $('ratePersonalBest').innerHTML = '';
-  $('rateOptionSummary').innerHTML =
-    '<div class="option-share-title">オプション利用割合を読み込み中...</div>';
-  $('rateCompareBody').innerHTML = '<div class="empty-state">読み込み中...</div>';
-  $('rateCompareMask').style.display = 'flex';
+  $('ratePersonalBest').innerHTML = renderPersonalBestNote('…');
+  $('rateOptionSummary').innerHTML = renderOptionSummaryNote('…');
+  $('rateCompareBody').innerHTML = renderRateComparisonLoading(expectedRowCount());
+  openAtFixedHeight();
 
   try {
     // Rate比較は自分+自分が登録したライバルのみ。
@@ -49,20 +75,14 @@ export async function openRateComparison(songId, title, part, editScoreId = null
 
     if (requestSeq !== rateComparisonRequestSeq) return;
 
-    const personalBestMarkup = renderPersonalBest(personalBest, part);
-    if (personalBestMarkup) {
-      $('ratePersonalBest').classList.remove('hidden');
-      $('ratePersonalBest').innerHTML = personalBestMarkup;
-    } else {
-      $('ratePersonalBest').classList.add('hidden');
-      $('ratePersonalBest').innerHTML = '';
-    }
-
+    $('ratePersonalBest').innerHTML = renderPersonalBest(personalBest, part);
     $('rateOptionSummary').innerHTML = renderOptionSummary(optionRows, part);
     $('rateCompareBody').innerHTML = renderRateComparisonRows(rows);
+    rememberRowCount(rows?.length ?? 0);
   } catch (e) {
     if (requestSeq !== rateComparisonRequestSeq) return;
-    $('rateOptionSummary').innerHTML = '';
+    $('ratePersonalBest').innerHTML = renderPersonalBestNote('—');
+    $('rateOptionSummary').innerHTML = renderOptionSummaryNote('—');
     $('rateCompareBody').innerHTML = `<div class="empty-state">比較データの取得に失敗しました: ${escapeHtml(e.message)}</div>`;
   }
 }
