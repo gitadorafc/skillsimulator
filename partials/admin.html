@@ -1,160 +1,190 @@
 <div id="adminModal" class="admin-modal">
   <div class="admin-header">
     <div class="admin-title-row">
-      <div class="admin-title-wrap"><div class="admin-title">管理者画面</div><div class="admin-code-version">CODE VER: 4.34.5</div></div>
-      <button id="btnCloseAdmin" class="admin-close">閉じる</button>
+      <div class="admin-title">管理者画面</div>
+      <button id="btnAdminReload" type="button" class="screen-close">再読み込み</button>
+      <button id="btnCloseAdmin" type="button" class="screen-close">戻る</button>
     </div>
     <div class="admin-tabs">
-      <button class="admin-tab active" data-admin-tab="songs">曲マスター</button>
-      <button class="admin-tab" data-admin-tab="requests">登録依頼</button>
-      <button class="admin-tab" data-admin-tab="users">ユーザー</button>
-      <button class="admin-tab" data-admin-tab="board">掲示板</button>
-      <button class="admin-tab" data-admin-tab="feedback">要望・不具合</button>
-      <button class="admin-tab" data-admin-tab="settings">設定利用率</button>
-      <button class="admin-tab" data-admin-tab="versions">バージョン管理</button>
+      <button type="button" class="admin-tab active" data-admin-tab="songs">曲マスター</button>
+      <button type="button" class="admin-tab" data-admin-tab="requests">登録依頼<span class="admin-tab-count hidden"></span></button>
+      <button type="button" class="admin-tab" data-admin-tab="users">ユーザー</button>
+      <button type="button" class="admin-tab" data-admin-tab="board">掲示板<span class="admin-tab-count hidden"></span></button>
+      <button type="button" class="admin-tab" data-admin-tab="feedback">要望・不具合<span class="admin-tab-count hidden"></span></button>
+      <button type="button" class="admin-tab" data-admin-tab="settings">設定利用率</button>
+      <button type="button" class="admin-tab" data-admin-tab="versions">バージョン</button>
     </div>
-    <div id="adminBulkDeleteArea" class="admin-bulk-delete-area hidden" aria-label="管理者専用の登録データ操作">
-      <button id="btnAdminBulkDeleteScores" type="button" class="admin-bulk-delete-btn">登録曲を一括削除</button>
-    </div>
-    <div id="adminSongToolbar" class="admin-toolbar">
-      <input id="adminSongSearch" placeholder="曲名・頭文字を検索...">
-      <div class="admin-song-toolbar-actions">
-        <select id="adminMasterInitialFilter" class="admin-toolbar-select" aria-label="頭文字で絞り込み">
-          <option value="">頭文字：すべて</option>
+    <div class="admin-toolbar admin-song-toolbar" data-admin-toolbar="songs">
+      <input id="adminSongSearch" type="search" placeholder="曲名・頭文字を検索" aria-label="曲名・頭文字を検索">
+      <button id="btnAdminAddSong" type="button" class="admin-btn primary">＋新規曲</button>
+      <div class="admin-song-filters">
+        <select id="adminMasterInitialFilter" aria-label="頭文字で絞り込み">
+          <option value="">頭文字</option>
         </select>
-        <select id="adminSongTypeFilter" class="admin-toolbar-select" aria-label="曲種別">
-          <option value="">種別：すべて</option>
+        <select id="adminSongTypeFilter" aria-label="曲種別で絞り込み">
+          <option value="">種別</option>
           <option value="HOT">HOT</option>
           <option value="OTHER">OTHER</option>
         </select>
-        <select id="adminSongImageFilter" class="admin-toolbar-select" aria-label="ジャケット画像の有無">
-          <option value="">画像：すべて</option>
+        <select id="adminSongImageFilter" aria-label="ジャケット画像の有無で絞り込み">
+          <option value="">画像</option>
           <option value="WITH">画像あり</option>
           <option value="WITHOUT">画像なし</option>
         </select>
-        <button id="btnAdminAddSong">＋新規曲</button>
-        <button id="btnAdminSaveAllSongs" type="button">まとめて保存</button>
-        <button id="btnAdminCsvDownload" type="button">CSVダウンロード</button>
-        <button id="btnAdminCsvUpload" type="button">CSVアップロード</button>
+        <button id="btnAdminCsvUpload" type="button" class="admin-btn">CSV</button>
       </div>
+      <button id="btnAdminSaveAllSongs" type="button" class="admin-btn primary" disabled>変更を保存</button>
     </div>
-    <div id="adminRequestToolbar" class="admin-toolbar hidden">
-      <input id="adminRequestSearch" placeholder="依頼された曲名を検索...">
+    <div class="admin-toolbar hidden" data-admin-toolbar="requests">
+      <input id="adminRequestSearch" type="search" placeholder="依頼された曲名を検索" aria-label="依頼された曲名を検索">
     </div>
-    <div id="adminUserToolbar" class="admin-toolbar hidden">
-      <input id="adminUserSearch" placeholder="ユーザー名を検索...">
+    <div class="admin-toolbar admin-user-toolbar hidden" data-admin-toolbar="users">
+      <input id="adminUserSearch" type="search" placeholder="ユーザー名を検索" aria-label="ユーザー名を検索">
       <select id="adminUserSortKey" aria-label="ユーザーの並び順項目">
         <option value="username">ユーザー名</option>
         <option value="activity_level">アクティブ度</option>
         <option value="last_open_at">最終アクセス</option>
         <option value="last_update_at">最終更新</option>
         <option value="created_at" selected>登録日時</option>
-        <option value="last_sign_in_at">最終ログイン日時</option>
+        <option value="last_sign_in_at">最終ログイン</option>
       </select>
       <select id="adminUserSortDir" aria-label="ユーザーの並び順">
         <option value="desc">降順</option>
         <option value="asc">昇順</option>
       </select>
-      <button id="btnAdminDeleteSelectedUsers" type="button" class="admin-delete-selected" disabled>選択を削除 <span id="adminSelectedUserCount">0</span></button>
+      <button id="btnAdminDeleteSelectedUsers" type="button" class="admin-btn hidden">選択した<span id="adminSelectedUserCount">0</span>人を削除</button>
     </div>
-    <div id="adminBoardToolbar" class="admin-toolbar admin-board-toolbar hidden">
-      <button id="btnAdminBoardBlockedUsers" type="button" class="active">投稿禁止ユーザー</button>
-      <button id="btnAdminBoardReports" type="button">通報</button>
-      <button id="btnAdminBoardRefresh" type="button">再読み込み</button>
-      <span id="adminBoardStorageUsage" class="admin-board-storage-usage">掲示板画像 使用量確認中...</span>
+    <div class="admin-toolbar hidden" data-admin-toolbar="board">
+      <div class="admin-segment">
+        <button id="btnAdminBoardReports" type="button">通報</button>
+        <button id="btnAdminBoardBlockedUsers" type="button">投稿禁止ユーザー</button>
+      </div>
+      <span id="adminBoardStorageUsage" class="admin-board-storage-usage">画像の使用量を確認中...</span>
+    </div>
+    <div class="admin-toolbar hidden" data-admin-toolbar="feedback">
+      <choice-buttons id="adminFeedbackFilter" class="admin-segment">
+        <button type="button" data-value="open">未対応</button>
+        <button type="button" data-value="resolved">対応済み</button>
+      </choice-buttons>
     </div>
   </div>
   <div id="adminBody" class="admin-body"></div>
+  <div id="adminBulkDeleteArea" class="admin-bulk-delete-area hidden">
+    <span>自分の登録曲（表示中のバージョン・GF/DM）をすべて消します。</span>
+    <button id="btnAdminBulkDeleteScores" type="button" class="admin-btn">登録曲を一括削除</button>
+  </div>
 </div>
 
-
-<div id="adminJacketMask" class="admin-form-mask" style="display:none;z-index:12000">
-  <div class="admin-form-sheet admin-jacket-sheet" role="dialog" aria-modal="true" aria-labelledby="adminJacketHeading">
-    <h3 id="adminJacketHeading">ジャケット画像</h3>
-    <p id="adminJacketTitle" style="overflow-wrap:anywhere"></p>
-    <img id="adminJacketPreview" alt="ジャケットプレビュー" style="display:none" />
-    <label for="adminJacketUrl">画像URL（https://）</label>
-    <input id="adminJacketUrl" type="url" placeholder="https://..." style="width:100%">
-    <label for="adminJacketFile">または画像ファイルを登録（JPEG/PNG/WebP、1MBまで）</label>
-    <input id="adminJacketFile" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%">
-    <p id="adminJacketError" role="status" style="color:#ffaaaa"></p>
-    <div class="admin-jacket-actions">
-      <button type="button" id="adminJacketCancel">閉じる</button>
-      <button type="button" id="adminJacketClear">画像を削除</button>
-      <button type="button" id="adminJacketSave">保存</button>
+<div id="adminMasterMobileMask" class="admin-form-mask">
+  <div class="admin-form-sheet admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminMasterMobileHeading">
+    <div class="admin-dialog-head">
+      <h3 id="adminMasterMobileHeading">曲を編集</h3>
+      <button id="btnAdminMasterMobileClose" type="button" class="screen-close">戻る</button>
+    </div>
+    <div class="admin-dialog-body">
+      <label for="adminMasterMobileTitle">曲名</label>
+      <input id="adminMasterMobileTitle" type="text" placeholder="曲名">
+      <div class="admin-master-mobile-two">
+        <div>
+          <label for="adminMasterMobileInitial">頭文字</label>
+          <select id="adminMasterMobileInitial"></select>
+        </div>
+        <div>
+          <label for="adminMasterMobileOrder">並び順</label>
+          <input id="adminMasterMobileOrder" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0">
+        </div>
+      </div>
+      <div class="admin-master-mobile-two">
+        <label class="admin-check"><input id="adminMasterMobileHot" type="checkbox">HOT曲</label>
+        <button id="adminMasterMobileJacketButton" type="button" class="admin-btn">ジャケット画像</button>
+      </div>
+      <div id="adminMasterMobileLevels" class="admin-master-mobile-levels"></div>
+    </div>
+    <div class="admin-dialog-actions">
+      <button id="btnAdminMasterMobileDelete" type="button" class="admin-btn">曲を削除</button>
+      <button id="btnAdminMasterMobileSave" type="button" class="admin-btn primary">保存</button>
     </div>
   </div>
 </div>
-<div id="adminMasterMobileMask" class="admin-form-mask">
-  <div class="admin-form-sheet admin-master-mobile-sheet">
-    <div class="admin-master-mobile-head">
-      <h3 id="adminMasterMobileHeading">曲マスター編集</h3>
-      <button id="btnAdminMasterMobileClose" type="button">閉じる</button>
+
+<div id="adminJacketMask" class="admin-form-mask">
+  <div class="admin-form-sheet admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminJacketHeading">
+    <div class="admin-dialog-head">
+      <h3 id="adminJacketHeading">ジャケット画像</h3>
+      <button type="button" id="adminJacketCancel" class="screen-close">戻る</button>
     </div>
-    <label for="adminMasterMobileTitle">曲名</label>
-    <input id="adminMasterMobileTitle" type="text" placeholder="曲名">
-    <div class="admin-master-mobile-two">
-      <label>
-        <span>頭文字</span>
-        <select id="adminMasterMobileInitial"></select>
-      </label>
-      <label>
-        <span>並び順</span>
-        <input id="adminMasterMobileOrder" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0">
-      </label>
+    <div class="admin-dialog-body">
+      <p id="adminJacketTitle" class="admin-dialog-subject"></p>
+      <img id="adminJacketPreview" alt="ジャケットプレビュー">
+      <label for="adminJacketFile">画像ファイル（JPEG/PNG/WebP、1MBまで）</label>
+      <input id="adminJacketFile" type="file" accept="image/jpeg,image/png,image/webp">
+      <label for="adminJacketUrl">または画像のURL</label>
+      <input id="adminJacketUrl" type="url" placeholder="https://...">
+      <p id="adminJacketError" class="admin-dialog-error" role="status"></p>
     </div>
-    <label class="hot-switch admin-master-mobile-hot"><input id="adminMasterMobileHot" type="checkbox"> HOT曲として扱う</label>
-    <div id="adminMasterMobileLevels" class="admin-master-mobile-levels"></div>
-    <div class="admin-master-mobile-actions">
-      <button id="btnAdminMasterMobileDelete" type="button" class="danger">削除</button>
-      <button id="btnAdminMasterMobileSave" type="button">保存</button>
+    <div class="admin-dialog-actions">
+      <button type="button" id="adminJacketClear" class="admin-btn admin-delete">画像を削除</button>
+      <button type="button" id="adminJacketSave" class="admin-btn primary">保存</button>
     </div>
   </div>
 </div>
 
 <div id="adminCsvMask" class="admin-form-mask">
-  <div class="admin-form-sheet admin-csv-sheet">
-    <h3>曲マスターCSVアップロード</h3>
-    <div class="admin-csv-note">
-      全件CSVと差分CSVの両方に対応しています。CSVにない曲は変更しません。<br>
-      曲IDあり：空欄の項目は既存値を維持します。難易度を削除する場合は「削除」と入力します。<br>
-      曲IDなし：新規曲として登録します。HOTは「1」でON、「0」でOFFです。
+  <div class="admin-form-sheet admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminCsvHeading">
+    <div class="admin-dialog-head">
+      <h3 id="adminCsvHeading">曲マスターCSV</h3>
+      <button id="btnAdminCsvCancel" type="button" class="screen-close">戻る</button>
     </div>
-    <label for="adminCsvVersion">登録先バージョン</label>
-    <select id="adminCsvVersion"></select>
+    <div class="admin-dialog-body">
+      <h4>書き出し</h4>
+      <button id="btnAdminCsvDownload" type="button" class="admin-btn admin-btn-wide">表示中のバージョンをダウンロード</button>
 
-    <div id="adminCsvNewVersionFields" class="admin-csv-new-version hidden">
-      <label for="adminCsvCode">バージョンコード</label>
-      <input id="adminCsvCode" type="text" placeholder="例：GALAXY_WAVE_NEXT">
-      <label for="adminCsvName">表示名</label>
-      <input id="adminCsvName" type="text" placeholder="例：GALAXY WAVE NEXT">
-      <label for="adminCsvSlug">e-amusementスラッグ</label>
-      <input id="adminCsvSlug" type="text" placeholder="例：gitadora_galaxywave_next">
-      <label class="admin-csv-current">
-        <input id="adminCsvMakeCurrent" type="checkbox" checked>
-        このバージョンを最新版に設定する
-      </label>
+      <h4>取り込み</h4>
+      <label for="adminCsvVersion">登録先バージョン</label>
+      <select id="adminCsvVersion"></select>
+
+      <div id="adminCsvNewVersionFields" class="admin-csv-new-version hidden">
+        <label for="adminCsvCode">バージョンコード</label>
+        <input id="adminCsvCode" type="text" placeholder="例：GALAXY_WAVE_NEXT">
+        <label for="adminCsvName">表示名</label>
+        <input id="adminCsvName" type="text" placeholder="例：GALAXY WAVE NEXT">
+        <label for="adminCsvSlug">e-amusementスラッグ</label>
+        <input id="adminCsvSlug" type="text" placeholder="例：gitadora_galaxywave_next">
+        <label class="admin-check"><input id="adminCsvMakeCurrent" type="checkbox" checked>このバージョンを最新版に設定する</label>
+      </div>
+
+      <label for="adminCsvFile">CSVファイル</label>
+      <input id="adminCsvFile" type="file" accept=".csv,text/csv">
+      <div id="adminCsvStatus" class="admin-csv-status" aria-live="polite"></div>
+      <details class="admin-help">
+        <summary>CSVの書き方</summary>
+        <ul>
+          <li>全件でも、変更する曲だけでも取り込めます。CSVにない曲は変わりません。</li>
+          <li>曲IDがある行は更新です。空欄の項目は今の値のままです。難易度を消すときは「削除」と入力します。</li>
+          <li>曲IDがない行は新規曲です。</li>
+          <li>HOTは「1」でON、「0」でOFFです。</li>
+        </ul>
+      </details>
     </div>
-
-    <label for="adminCsvFile">CSVファイル</label>
-    <input id="adminCsvFile" type="file" accept=".csv,text/csv">
-    <div id="adminCsvStatus" class="admin-csv-status" aria-live="polite"></div>
-    <div class="admin-csv-actions">
-      <button id="btnAdminCsvImport" type="button">アップロード</button>
-      <button id="btnAdminCsvCancel" type="button">キャンセル</button>
+    <div class="admin-dialog-actions">
+      <button id="btnAdminCsvImport" type="button" class="admin-btn primary">取り込む</button>
     </div>
   </div>
 </div>
 
 <div id="adminPasswordMask" class="admin-form-mask">
-  <div class="admin-form-sheet">
-    <h3 style="font-size:16px;margin-bottom:10px;">ユーザーパスワード変更</h3>
-    <div id="adminPasswordUsername" style="font-weight:900;margin-bottom:10px;"></div>
-    <label>新しいパスワード</label>
-    <input id="adminPasswordValue" type="password" minlength="8" autocomplete="new-password" placeholder="8文字以上">
-    <div class="btn-block">
-      <button id="btnAdminPasswordSave" class="btn-submit">変更する</button>
-      <button id="btnAdminPasswordCancel" class="btn-cancel">戻る</button>
+  <div class="admin-form-sheet admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminPasswordHeading">
+    <div class="admin-dialog-head">
+      <h3 id="adminPasswordHeading">パスワード変更</h3>
+      <button id="btnAdminPasswordCancel" type="button" class="screen-close">戻る</button>
+    </div>
+    <div class="admin-dialog-body">
+      <p id="adminPasswordUsername" class="admin-dialog-subject"></p>
+      <label for="adminPasswordValue">新しいパスワード（8文字以上）</label>
+      <input id="adminPasswordValue" type="password" minlength="8" autocomplete="new-password">
+    </div>
+    <div class="admin-dialog-actions">
+      <button id="btnAdminPasswordSave" type="button" class="admin-btn primary">変更する</button>
     </div>
   </div>
 </div>

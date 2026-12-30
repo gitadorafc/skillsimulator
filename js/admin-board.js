@@ -446,24 +446,30 @@ export function renderSelectedFilePreview(files) {
 export function renderAdminBoardBlockedUsers(users) {
   const rows = Array.from(users || []).filter(user => user?.board_posting_blocked);
   if (!rows.length) return '<div class="empty-state">投稿禁止ユーザーはいません。</div>';
-  return `<div class="admin-board-blocked-list">${rows.map(user => `
-    <article class="admin-card admin-board-blocked-card">
-      <div class="admin-card-meta">ユーザー</div>
-      <button type="button" class="admin-board-report-user" data-board-open-user="${user.id}" data-board-open-user-name="${escapeHtml(user.username || '')}">${escapeHtml(user.username || '不明')}</button>
-      <div class="admin-card-meta admin-board-blocked-reason-label">理由</div>
-      <div class="admin-board-blocked-reason">${escapeHtml(user.board_blocked_reason || '理由なし')}</div>
-      <button type="button" class="admin-board-unblock" data-board-unblock-user="${user.id}">解除</button>
+  return `<div class="admin-list">${rows.map(user => `
+    <article class="admin-card">
+      <div class="admin-card-top">
+        <div class="admin-card-title"><button type="button" class="admin-text-button" data-board-open-user="${user.id}" data-board-open-user-name="${escapeHtml(user.username || '')}">${escapeHtml(user.username || '不明')}</button></div>
+        <button type="button" class="admin-btn" data-board-unblock-user="${user.id}">禁止を解除</button>
+      </div>
+      <div class="admin-card-meta">理由</div>
+      <div class="admin-card-text">${escapeHtml(user.board_blocked_reason || '理由なし')}</div>
     </article>`).join('')}</div>`;
 }
 
 export function renderAdminBoardReports(reports) {
   if (!reports.length) return '<div class="empty-state">未対応の通報はありません。</div>';
-  return `<div class="admin-board-report-list">${reports.map(report => `
+  return `<div class="admin-list">${reports.map(report => `
     <article class="admin-card admin-board-report-card" data-board-report-open="1" data-board-report-thread-id="${report.target_thread_id || report.thread_id || ''}" data-board-report-post-id="${report.target_post_id || report.post_id || ''}">
-      <div class="admin-card-meta">通報されたユーザー <button type="button" class="admin-board-report-user" data-board-open-user="${report.target_author_id || ''}" data-board-open-user-name="${escapeHtml(report.target_username || '')}">${escapeHtml(report.target_username || '不明')}</button></div>
-      <strong>${escapeHtml(report.reason)}</strong>
-      ${report.details ? `<div class="admin-board-report-details">${escapeHtml(report.details)}</div>` : '<div class="admin-board-report-details is-empty">詳細なし</div>'}
-      <div class="admin-card-meta">通報者 ${escapeHtml(report.reporter_username)} / ${formatDate(report.created_at)}</div>
-      <button type="button" data-board-resolve-report="${report.id}">対応済みにする</button>
+      <div class="admin-card-top">
+        <span class="admin-tag">${escapeHtml(report.reason)}</span>
+        <div class="admin-card-title"><button type="button" class="admin-text-button" data-board-open-user="${report.target_author_id || ''}" data-board-open-user-name="${escapeHtml(report.target_username || '')}">${escapeHtml(report.target_username || '不明')}</button> の投稿</div>
+      </div>
+      <div class="admin-card-text">${escapeHtml(report.details || '詳細なし')}</div>
+      <div class="admin-card-meta"><span>通報者 ${escapeHtml(report.reporter_username)}</span><span>${formatDate(report.created_at)}</span></div>
+      <div class="admin-card-actions">
+        <button type="button" class="admin-btn">投稿を見る</button>
+        <button type="button" class="admin-btn primary" data-board-resolve-report="${report.id}">対応済みにする</button>
+      </div>
     </article>`).join('')}</div>`;
 }

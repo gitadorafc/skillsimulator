@@ -28,7 +28,7 @@ export function openAdminMasterMobile(row = null, index = null) {
   if (!mask) return;
   adminMasterMobileIndex = index;
   adminMasterMobileIsNew = !row;
-  $('adminMasterMobileHeading').textContent = row ? '曲マスター編集' : '曲マスター追加';
+  $('adminMasterMobileHeading').textContent = row ? '曲を編集' : '曲を追加';
   $('adminMasterMobileTitle').value = row?.title || '';
   $('adminMasterMobileInitial').innerHTML = [
     '<option value="">選択</option>',
@@ -37,33 +37,22 @@ export function openAdminMasterMobile(row = null, index = null) {
   $('adminMasterMobileInitial').value = row?.initial_group || '';
   $('adminMasterMobileOrder').value = row?.official_order == null ? '' : row.official_order;
   $('adminMasterMobileHot').checked = Boolean(row?.is_hot);
-  let jacketBtn = $('adminMasterMobileJacketButton');
-  if (!jacketBtn) { jacketBtn = document.createElement('button'); jacketBtn.id = 'adminMasterMobileJacketButton'; jacketBtn.type = 'button'; jacketBtn.textContent = 'ジャケット画像を編集'; jacketBtn.addEventListener('click', () => openAdminJacket(adminMasterRows[adminMasterMobileIndex])); $('adminMasterMobileLevels').before(jacketBtn); }
-  jacketBtn.style.display = row ? '' : 'none';
+  $('adminMasterMobileJacketButton').classList.toggle('hidden', !row);
   const levelValue = part => row?.levels?.[part] != null ? escapeHtml(formatLevel(row.levels[part])) : '';
   const levelInput = part => `
     <input type="text" inputmode="decimal" autocomplete="off"
       aria-label="${escapeHtml(part)}" data-mobile-master-level="${escapeHtml(part)}"
       value="${levelValue(part)}" placeholder="-">`;
+  const levels = ['BSC', 'ADV', 'EXT', 'MAS'];
   $('adminMasterMobileLevels').innerHTML = `
-    <div class="admin-master-level-corner"></div>
-    <div class="admin-master-level-head bsc">BSC</div>
-    <div class="admin-master-level-head adv">ADV</div>
-    <div class="admin-master-level-head ext">EXT</div>
-    <div class="admin-master-level-head mas">MAS</div>
-
-    <div class="admin-master-level-row-label dm">DM</div>
-    ${levelInput('BSC-D')}${levelInput('ADV-D')}${levelInput('EXT-D')}${levelInput('MAS-D')}
-
-    <div class="admin-master-level-row-label gf-g">GF Guitar</div>
-    ${levelInput('BSC-G')}${levelInput('ADV-G')}${levelInput('EXT-G')}${levelInput('MAS-G')}
-
-    <div class="admin-master-level-row-label gf-b">GF Bass</div>
-    ${levelInput('BSC-B')}${levelInput('ADV-B')}${levelInput('EXT-B')}${levelInput('MAS-B')}
-  `;
+    <span></span>
+    ${levels.map(level => `<span class="admin-level-head ${level.toLowerCase()}">${level}</span>`).join('')}
+    ${[['DRUM', 'D'], ['GUITAR', 'G'], ['BASS', 'B']].map(([label, side]) =>
+      `<span>${label}</span>${levels.map(level => levelInput(`${level}-${side}`)).join('')}`).join('')}`;
   $('btnAdminMasterMobileDelete').classList.toggle('hidden', !row);
   mask.style.display = 'flex';
-  setTimeout(() => $('adminMasterMobileTitle')?.focus(), 0);
+  mask.querySelector('.admin-dialog-body').scrollTop = 0;
+  if (!row) setTimeout(() => $('adminMasterMobileTitle').focus(), 0);
 }
 
 function collectAdminMasterMobileRow() {
@@ -99,7 +88,7 @@ async function saveAdminMasterMobile() {
     appState.adminSongPickerKey = '';
     appState.adminSongPickerChoices = [];
     closeAdminMasterMobile();
-    await loadAdminSongs();
+    await loadAdminSongs({ quiet: true });
     await showSiteDialog(wasNew ? '新規曲を登録しました。' : '曲マスターを保存しました。', '保存完了');
   } catch (e) {
     await showSiteDialog('曲マスター保存に失敗しました: ' + e.message, 'エラー');
@@ -122,7 +111,7 @@ async function deleteAdminMasterMobile() {
     button.disabled = true;
     await deleteMasterSongTitle(row.title, activeVersionId);
     closeAdminMasterMobile();
-    await loadAdminSongs();
+    await loadAdminSongs({ quiet: true });
   } catch (e) {
     await showSiteDialog('曲マスター削除に失敗しました: ' + e.message, 'エラー');
   } finally {
@@ -134,7 +123,5 @@ export function bindAdminSongMasterMobileEvents() {
   $('btnAdminMasterMobileClose')?.addEventListener('click', closeAdminMasterMobile);
   $('btnAdminMasterMobileSave')?.addEventListener('click', saveAdminMasterMobile);
   $('btnAdminMasterMobileDelete')?.addEventListener('click', deleteAdminMasterMobile);
-  $('adminMasterMobileMask')?.addEventListener('click', event => {
-    if (event.target === $('adminMasterMobileMask')) closeAdminMasterMobile();
-  });
+  $('adminMasterMobileJacketButton')?.addEventListener('click', () => openAdminJacket(adminMasterRows[adminMasterMobileIndex]));
 }

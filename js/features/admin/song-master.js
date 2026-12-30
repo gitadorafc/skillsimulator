@@ -1,5 +1,5 @@
 // 管理画面の曲マスター一覧と保存。
-import { $, escapeHtml } from '../../utils/dom.js';
+import { $ } from '../../utils/dom.js';
 import { INITIAL_GROUPS, MASTER_PARTS } from '../../utils/song-constants.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
@@ -7,6 +7,7 @@ import { activeVersionId } from '../../core/version-and-instrument.js';
 import { renderAdminMasterTable } from '../../admin-renderer.js';
 import { deleteMasterSongTitle, getAdminSongMasterPage, saveMasterSongRows } from '../../admin.js';
 import { formatLevel } from '../../scores.js';
+import { loadAdminBody } from './admin-body.js';
 import { openAdminJacket } from './jackets.js';
 import { isMobileAdminMaster, openAdminMasterMobile } from './song-master-mobile.js';
 import { renderAdminSongPickerCandidates } from './song-picker.js';
@@ -16,7 +17,8 @@ const ADMIN_SONG_PAGE_SIZE = 100;
 let adminNewSongRowVisible = false;
 export let adminMasterRows = [];
 let adminSongSearchTimer = null;
-const adminMasterInitialFilter = $('adminMasterInitialFilter');
+const FILTER_IDS = ['adminSongSearch', 'adminMasterInitialFilter', 'adminSongTypeFilter', 'adminSongImageFilter'];
+let appliedFilters = ['', '', '', ''];
 
 function collectMasterSongRow(tr) {
   const levels = {};
@@ -29,15 +31,17 @@ function collectMasterSongRow(tr) {
   const officialOrder = String(orderRaw).trim() === ''
     ? null
     : Number(String(orderRaw).replace(/,/g, ''));
+  const title = tr.querySelector('[data-master-title]')?.value || '';
+  const label = title ? `「${title}」の` : '';
   if (officialOrder != null && (!Number.isFinite(officialOrder) || officialOrder < 0)) {
-    throw new Error('並び順は0以上の数値で入力してください。');
+    throw new Error(`${label}並び順は0以上の数値で入力してください。`);
   }
-  if (!initialGroup) throw new Error('頭文字を選択してください。');
-  if (officialOrder == null) throw new Error('並び順を入力してください。');
+  if (!initialGroup) throw new Error(`${label}頭文字を選択してください。`);
+  if (officialOrder == null) throw new Error(`${label}並び順を入力してください。`);
 
   return {
     originalTitle: tr.dataset.originalTitle || '',
-    title: tr.querySelector('[data-master-title]')?.value || '',
+    title,
     initialGroup,
     officialOrder,
     isHot: Boolean(tr.querySelector('[data-master-hot]')?.checked),
@@ -45,87 +49,123 @@ function collectMasterSongRow(tr) {
   };
 }
 
-async function saveVisibleMasterSongs() {
-  const rows = Array.from(
-    $('adminBody').querySelectorAll('tr[data-master-row]')
-  ).map(collectMasterSongRow);
+// 表の入力欄は、描画したときの値（defaultValue など）と比べて変更の有無を調べる。
+const rowControls = tr => [...tr.querySelectorAll('input, select')];
+const isEdited = control => control.type === 'checkbox'
+  ? control.checked !== control.defaultChecked
+  : control.tagName === 'SELECT'
+    ? !control.selectedOptions[0]?.defaultSelected && Boolean(control.value || control.querySelector('[selected]'))
+    : control.value !== control.defaultValue;
+const editedRows = () => [...$('adminBody').querySelectorAll('tr[data-master-row], tr[data-master-new-row]')]
+  .filter(tr => rowControls(tr).some(isEdited));
 
-  if (!rows.length) throw new Error('保存対象の曲がありません。');
+function updateMasterEditState() {
+  const edited = new Set(editedRows());
+  for (const tr of $('adminBody').querySelectorAll('tr[data-master-row]')) {
+    tr.classList.toggle('is-edited', edited.has(tr));
+    tr.querySelector('[data-admin-save-master-row]').disabled = !edited.has(tr);
+  }
+  const count = [...edited].filter(tr => tr.matches('[data-master-row]')).length;
+  const button = $('btnAdminSaveAllSongs');
+  button.disabled = !count;
+  button.textContent = count ? `変更を保存（${count}曲）` : '変更を保存';
+}
+
+// ページ移動・絞り込み・タブ切り替えの前に、表の未保存の変更を捨ててよいか確認する。
+export async function confirmDiscardMasterEdits() {
+  const count = editedRows().length;
+  return !count || await showSiteConfirm(
+    `${count}曲の変更がまだ保存されていません。保存せずに移動しますか？`,
+    '保存していない変更',
+    '保存せずに移動'
+  );
+}
+
+function collectMasterEdits() {
+  return new Map(editedRows().map(tr => [
+    tr.dataset.originalTitle ?? null,
+    rowControls(tr).map(control => control.type === 'checkbox' ? control.checked : control.value)
+  ]));
+}
+
+function restoreMasterEdits(edits) {
+  for (const tr of $('adminBody').querySelectorAll('tr[data-master-row], tr[data-master-new-row]')) {
+    const values = edits.get(tr.dataset.originalTitle ?? null);
+    if (!values) continue;
+    rowControls(tr).forEach((control, index) => {
+      if (control.type === 'checkbox') control.checked = values[index];
+      else control.value = values[index];
+    });
+  }
+}
+
+async function saveEditedMasterSongs() {
+  const targets = editedRows().filter(tr => tr.matches('[data-master-row]'));
+  const rows = targets.map(collectMasterSongRow);
+  if (!rows.length) throw new Error('変更した曲がありません。');
 
   const savedCount = await saveMasterSongRows(rows, activeVersionId);
-  appState.adminSongPickerKey = '';
-  appState.adminSongPickerChoices = [];
-  await loadAdminSongs();
+  await reloadAfterSave(targets);
   return savedCount;
 }
 
-export async function loadAdminSongs() {
-  $('adminBody').classList.add('admin-body-table');
-  $('adminBody').innerHTML = '<div class="empty-state">読み込み中...</div>';
+// 保存・削除した行だけ入力内容を捨てて読み直す。ほかの行の未保存の変更は残す。
+async function reloadAfterSave(rows) {
+  appState.adminSongPickerKey = '';
+  appState.adminSongPickerChoices = [];
+  for (const tr of rows) tr.remove();
+  await loadAdminSongs({ quiet: true });
+}
 
-  try {
-    const keyword = $('adminSongSearch').value;
+export async function loadAdminSongs({ quiet = false, discardEdits = false } = {}) {
+  const edits = discardEdits ? new Map() : collectMasterEdits();
+  appliedFilters = FILTER_IDS.map(id => $(id).value);
+  let isPageOutOfRange = false;
+
+  const shown = await loadAdminBody(async () => {
+    const [keyword, initial, type, image] = appliedFilters;
     const result = await getAdminSongMasterPage(
-      keyword,
-      appState.adminSongPage,
-      ADMIN_SONG_PAGE_SIZE,
-      activeVersionId,
-      $('adminSongTypeFilter')?.value || '',
-      $('adminSongImageFilter')?.value || '',
-      $('adminMasterInitialFilter')?.value || ''
+      keyword, appState.adminSongPage, ADMIN_SONG_PAGE_SIZE, activeVersionId, type, image, initial
     );
-
-    const rows = result.rows;
-    adminMasterRows = rows;
-    const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
-
-    // 検索結果が減って現在ページが範囲外になった場合は先頭へ戻す
-    if (appState.adminSongPage >= totalPages && appState.adminSongPage > 0) {
-      appState.adminSongPage = 0;
-      return loadAdminSongs();
+    // 該当曲が減って現在のページがなくなると0件が返るので、先頭のページを読み直す。
+    if (!result.rows.length && appState.adminSongPage > 0) {
+      isPageOutOfRange = true;
+      return '';
     }
-
-    $('adminBody').innerHTML = renderAdminMasterTable({
-      rows,
+    adminMasterRows = result.rows;
+    if (!result.rows.length && !adminNewSongRowVisible) {
+      return '<div class="empty-state">該当する曲がありません</div>';
+    }
+    return renderAdminMasterTable({
+      rows: result.rows,
       totalCount: result.total,
-      totalPages,
+      totalPages: Math.max(1, Math.ceil(result.total / result.pageSize)),
       currentPage: appState.adminSongPage,
       parts: MASTER_PARTS,
       newSongRowVisible: adminNewSongRowVisible,
       formatLevel
     });
+  }, { table: true, quiet });
 
-    if (!rows.length && !adminNewSongRowVisible) {
-      $('adminBody').innerHTML = '<div class="empty-state">該当する曲がありません</div>';
-      return;
-    }
-
-    const pager = $('adminBody').querySelector('.admin-master-pager');
-    pager?.addEventListener('click', async event => {
-      const navButton = event.target.closest('[data-admin-master-page]');
-      if (!navButton || navButton.disabled) return;
-      const nextPage = navButton.dataset.adminMasterPage === 'prev'
-        ? appState.adminSongPage - 1
-        : appState.adminSongPage + 1;
-
-      if (!Number.isInteger(nextPage) || nextPage < 0 || nextPage >= totalPages) return;
-      appState.adminSongPage = nextPage;
-      await loadAdminSongs();
-      $('adminBody').scrollTo({ top:0, left:0, behavior:'auto' });
-    });
-
-    pager?.addEventListener('change', async event => {
-      const select = event.target.closest('[data-admin-master-page-select]');
-      if (!select) return;
-      const nextPage = Number(select.value);
-      if (!Number.isInteger(nextPage) || nextPage < 0 || nextPage >= totalPages) return;
-      appState.adminSongPage = nextPage;
-      await loadAdminSongs();
-      $('adminBody').scrollTo({ top:0, left:0, behavior:'auto' });
-    });
-  } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
+  if (shown && isPageOutOfRange) {
+    appState.adminSongPage = 0;
+    return loadAdminSongs({ quiet, discardEdits });
   }
+  if (shown) restoreMasterEdits(edits);
+  updateMasterEditState();
+}
+
+// 検索・絞り込み・ページ移動。未保存の変更を残す場合は、検索欄を元の条件へ戻す。
+async function moveMasterPage(page) {
+  if (!await confirmDiscardMasterEdits()) {
+    FILTER_IDS.forEach((id, index) => { $(id).value = appliedFilters[index]; });
+    const select = $('adminBody').querySelector('[data-admin-master-page-select]');
+    if (select) select.value = String(appState.adminSongPage);
+    return;
+  }
+  adminNewSongRowVisible = false;
+  appState.adminSongPage = page;
+  await loadAdminSongs({ discardEdits: true });
 }
 
 // 曲マスター表の各行のボタン。
@@ -153,10 +193,8 @@ async function handleMasterTableClick(e) {
     try {
       adminRegisterMasterRow.disabled = true;
       await saveMasterSongRow(collectMasterSongRow(tr));
-      appState.adminSongPickerKey = '';
-      appState.adminSongPickerChoices = [];
       adminNewSongRowVisible = false;
-      await loadAdminSongs();
+      await reloadAfterSave([tr]);
       await showSiteDialog('新規曲を登録しました。', '登録完了');
     } catch (e) {
       await showSiteDialog('新規曲の登録に失敗しました: ' + e.message, 'エラー');
@@ -170,7 +208,8 @@ async function handleMasterTableClick(e) {
 
   if (adminCancelMasterRow) {
     adminNewSongRowVisible = false;
-    await loadAdminSongs();
+    adminCancelMasterRow.closest('tr').remove();
+    updateMasterEditState();
     return;
   }
 
@@ -181,13 +220,10 @@ async function handleMasterTableClick(e) {
     try {
       adminSaveMasterRow.disabled = true;
       await saveMasterSongRow(collectMasterSongRow(tr));
-      appState.adminSongPickerKey = '';
-      appState.adminSongPickerChoices = [];
-      await loadAdminSongs();
+      await reloadAfterSave([tr]);
     } catch (e) {
-      await showSiteDialog('曲マスター保存に失敗しました: ' + e.message, 'エラー');
-    } finally {
       adminSaveMasterRow.disabled = false;
+      await showSiteDialog('曲マスター保存に失敗しました: ' + e.message, 'エラー');
     }
   }
 
@@ -203,7 +239,7 @@ async function handleMasterTableClick(e) {
 
     try {
       await deleteMasterSongTitle(title, activeVersionId);
-      await loadAdminSongs();
+      await reloadAfterSave([tr]);
     } catch (e) {
       await showSiteDialog('曲マスター削除に失敗しました: ' + e.message, 'エラー');
     }
@@ -213,23 +249,22 @@ async function handleMasterTableClick(e) {
 export function bindAdminSongMasterEvents() {
   $('adminSongSearch').addEventListener('input', () => {
     clearTimeout(adminSongSearchTimer);
-    appState.adminSongPage = 0;
-    adminSongSearchTimer = setTimeout(loadAdminSongs,250);
+    adminSongSearchTimer = setTimeout(() => moveMasterPage(0), 250);
   });
+  for (const group of INITIAL_GROUPS) $('adminMasterInitialFilter').add(new Option(group, group));
+  for (const id of FILTER_IDS.slice(1)) $(id).addEventListener('change', () => moveMasterPage(0));
 
-  if (adminMasterInitialFilter) {
-    for (const group of INITIAL_GROUPS) {
-      adminMasterInitialFilter.add(new Option(group, group));
-    }
-    adminMasterInitialFilter.addEventListener('change', () => {
-      appState.adminSongPage = 0;
-      loadAdminSongs();
-    });
-  }
-  $('adminSongImageFilter')?.addEventListener('change', () => { appState.adminSongPage = 0; loadAdminSongs(); });
-  $('adminSongTypeFilter')?.addEventListener('change', () => {
-    appState.adminSongPage = 0;
-    loadAdminSongs();
+  $('adminBody').addEventListener('input', event => {
+    if (event.target.closest('#adminMasterTable')) updateMasterEditState();
+  });
+  $('adminBody').addEventListener('change', event => {
+    if (event.target.closest('#adminMasterTable')) updateMasterEditState();
+    const pageSelect = event.target.closest('[data-admin-master-page-select]');
+    if (pageSelect) moveMasterPage(Number(pageSelect.value));
+  });
+  $('adminBody').addEventListener('click', event => {
+    const button = event.target.closest('[data-admin-master-page]');
+    if (button) moveMasterPage(appState.adminSongPage + (button.dataset.adminMasterPage === 'prev' ? -1 : 1));
   });
 
   $('btnAdminAddSong').addEventListener('click', async () => {
@@ -238,32 +273,22 @@ export function bindAdminSongMasterEvents() {
       return;
     }
     adminNewSongRowVisible = true;
-    appState.adminSongPage = 0;
-    $('adminSongSearch').value = '';
-    await loadAdminSongs();
+    await loadAdminSongs({ quiet: true });
+    $('adminBody').scrollTo({ top: 0, left: 0 });
     const titleInput = $('adminBody').querySelector('[data-master-new-row] [data-master-title]');
     titleInput?.focus();
   });
 
   $('btnAdminSaveAllSongs')?.addEventListener('click', async () => {
     const button = $('btnAdminSaveAllSongs');
-    const originalText = button.textContent;
     try {
       button.disabled = true;
       button.textContent = '保存中...';
-      const savedCount = await saveVisibleMasterSongs();
-      await showSiteDialog(
-        `表示中の${savedCount}曲をまとめて保存しました。`,
-        '保存完了'
-      );
+      const savedCount = await saveEditedMasterSongs();
+      await showSiteDialog(`変更した${savedCount}曲を保存しました。`, '保存完了');
     } catch (error) {
-      await showSiteDialog(
-        '曲マスターの一括保存に失敗しました: ' + error.message,
-        'エラー'
-      );
-    } finally {
-      button.disabled = false;
-      button.textContent = originalText;
+      updateMasterEditState();
+      await showSiteDialog('曲マスターの保存に失敗しました: ' + error.message, 'エラー');
     }
   });
   $('adminSongInitialFilter')?.addEventListener('change', () => {

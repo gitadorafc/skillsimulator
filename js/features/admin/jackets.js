@@ -108,7 +108,7 @@ async function persistAdminJacket(clear = false) {
     const {error} = await supabase.rpc('admin_save_song_jacket', {p_title:title,p_image_url:clear || file ? null : (url || null),p_storage_path:storagePath,p_clear:clear});
     if (error) throw error;
     closeAdminJacket();
-    await loadAdminSongs();
+    await loadAdminSongs({ quiet: true });
   } catch(e) { $('adminJacketError').textContent = '保存失敗: ' + (e.message || e); }
   finally { save.disabled = false; clearButton.disabled = false; }
 }

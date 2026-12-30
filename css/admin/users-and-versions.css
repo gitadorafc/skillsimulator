@@ -1,429 +1,282 @@
 /* 管理画面のユーザー・利用状況・バージョン管理。管理画面を開いたときに読み込む。 */
 
-#adminUserToolbar {
+.admin-user-toolbar {
   display: grid;
-  align-items: center;
-  grid-template-columns: minmax(150px,1fr) minmax(112px,auto) 74px minmax(132px,auto);
+  grid-template-columns: minmax(150px,1fr) 150px 90px auto;
 }
 
-.admin-usage-summary {
+/* ユーザー */
+.admin-user-list {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-user {
+  padding: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+
+.admin-user-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding: 11px;
-  border: 1px solid #334155;
-  border-radius: 9px;
-  background: #111827;
 }
 
-.admin-usage-summary > div {
-  display: grid;
-  gap: 3px;
-}
-
-.admin-usage-summary strong {
-  color: #f8fafc;
-  font-size: 14px;
-}
-
-.admin-usage-summary small {
-  color: #94a3b8;
-  font-size: 10px;
-}
-
-.admin-usage-summary button {
-  min-height: 34px;
-  padding: 5px 10px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--app-accent);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.admin-usage-section-title {
-  margin: 12px 2px 6px;
-  color: #cbd5e1;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.admin-usage-grid {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 7px;
-}
-
-.admin-usage-options {
-  grid-template-columns: repeat(5,minmax(0,1fr));
-}
-
-.admin-usage-card {
-  display: grid;
-  gap: 3px;
-  padding: 10px;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #111827;
-}
-
-.admin-usage-card strong {
-  color: #111827;
-  font-size: 19px;
-}
-
-.admin-usage-card small {
-  color: #64748b;
-  font-size: 9px;
-}
-
-.admin-version-manager {
-  display: grid;
-  gap: 10px;
-}
-
-.admin-version-heading {
+.admin-card .admin-user-select {
   display: flex;
+  align-self: stretch;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #0f172a;
-}
-
-.admin-version-heading h2 {
   margin: 0;
-  color: #f8fafc;
+  padding: 0 6px 0 12px;
+}
+
+.admin-user-toggle {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 26px minmax(0,1fr) auto 14px;
+  align-items: center;
+  gap: 0 9px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 12px 8px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-activity-badge {
+  border-radius: 6px;
+  background: #64748b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+
+.admin-activity-badge.level-s { background: #e11d48; }
+.admin-activity-badge.level-a { background: #c2410c; }
+.admin-activity-badge.level-b { background: #a16207; }
+.admin-activity-badge.level-c { background: #15803d; }
+.admin-activity-badge.level-d { background: #0369a1; }
+
+.admin-user-name {
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.admin-user-name small {
+  display: block;
+  color: var(--adm-sub);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.admin-user-name .admin-tag {
+  margin-left: 4px;
+}
+
+.admin-user-skills {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.admin-user-skills b {
+  color: var(--adm-sub);
+}
+
+.admin-user .admin-chevron {
+  transition: transform .15s;
+}
+
+.admin-user.is-open .admin-chevron {
+  transform: rotate(90deg);
+}
+
+.admin-user-detail {
+  display: none;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--adm-line);
+}
+
+@media (max-width: 1099px) {
+  .admin-user.is-open .admin-user-detail {
+    display: block;
+  }
+}
+
+.admin-user-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+
+.admin-user-dates dt {
+  color: var(--adm-sub);
+  font-size: 11px;
+}
+
+/* 設定利用率 */
+.admin-usage-section {
+  max-width: 720px;
+  margin-bottom: 18px;
+}
+
+.admin-usage-section h2 {
+  margin-bottom: 8px;
   font-size: 15px;
 }
 
-.admin-version-heading p {
-  margin: 3px 0 0;
-  color: #94a3b8;
-  font-size: 10px;
-  line-height: 1.45;
+.admin-usage-note {
+  margin-bottom: 14px;
+  color: var(--adm-sub);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.admin-version-heading button,
-.admin-version-actions button {
-  min-height: 36px;
-  border: 1px solid #475569;
-  border-radius: 7px;
-  background: #1e293b;
-  color: #f8fafc;
-  font-weight: 900;
+.admin-usage-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto 52px;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--adm-line);
+  font-size: 14px;
 }
 
-.admin-version-heading button {
-  padding: 0 12px;
+.admin-usage-row small {
+  color: var(--adm-sub);
+  font-size: 12px;
+}
+
+.admin-usage-row strong {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.admin-usage-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--adm-button);
+  overflow: hidden;
+}
+
+.admin-usage-bar i {
+  display: block;
+  height: 100%;
   background: var(--app-accent);
-  border-color: var(--app-accent-pressed);
+}
+
+/* バージョン管理 */
+.admin-version-manager {
+  max-width: 720px;
 }
 
 .admin-version-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 8px;
 }
 
 .admin-version-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #111827;
-  color: #f8fafc;
 }
 
 .admin-version-info {
+  flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.admin-version-name {
-  font-weight: 900;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
-.admin-version-current {
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: var(--app-accent-pressed);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 900;
-}
-
 .admin-version-info small {
-  flex-basis: 100%;
-  color: #94a3b8;
-  font-size: 9px;
+  display: block;
+  color: var(--adm-sub);
+  font-size: 11px;
 }
 
 .admin-version-actions {
-  flex: 0 0 auto;
   display: flex;
+  flex: none;
   gap: 6px;
 }
 
-.admin-version-actions button {
-  min-width: 38px;
-  padding: 4px 10px;
+.admin-version-actions .admin-btn {
+  min-width: 42px;
 }
 
-body.light-mode .admin-version-heading,
-body.light-mode .admin-version-row {
-  border-color: #94a3b8;
-  background: #ffffff;
-  color: #111827;
+.admin-bulk-delete-area {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--adm-line);
+  color: var(--adm-sub);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-body.light-mode .admin-version-heading h2,
-body.light-mode .admin-version-name {
-  color: #111827;
-}
-
-body.light-mode .admin-version-heading p,
-body.light-mode .admin-version-info small {
-  color: #64748b;
-}
-
-body.light-mode .admin-version-actions button {
-  border-color: #94a3b8;
-  background: #e2e8f0;
-  color: #111827;
-}
-
-@media (max-width: 520px) {
-  .admin-version-row {
-    align-items: flex-start;
-    flex-direction: column;
+/* PC幅では開閉せず、日付と操作を1行に出す */
+@media (min-width: 1100px) {
+  .admin-user {
+    display: grid;
+    grid-template-columns: 340px minmax(0,1fr);
   }
 
-  .admin-version-actions {
-    width: 100%;
+  .admin-user-toggle {
+    grid-template-columns: 26px minmax(0,1fr) auto;
+    cursor: default;
   }
 
-  .admin-version-actions button {
+  .admin-user :is(.admin-chevron, .admin-user-name small) {
+    display: none;
+  }
+
+  .admin-user-detail {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px;
+    border-top: 0;
+    border-left: 1px solid var(--adm-line);
+  }
+
+  .admin-user-dates {
     flex: 1;
+    grid-template-columns: repeat(4, minmax(0,1fr)) 126px;
+    font-size: 12px;
   }
-}
 
-body.light-mode .admin-usage-summary {
-  border-color: #cbd5e1;
-  background: #ffffff;
-}
+  .admin-user .admin-card-actions {
+    flex: none;
+    margin: 0;
+  }
 
-body.light-mode .admin-usage-summary strong {
-  color: #111827;
-}
-
-body.light-mode .admin-usage-summary small,
-body.light-mode .admin-usage-section-title {
-  color: #64748b;
-}
-
-body.light-mode .admin-usage-card {
-  border-color: #cbd5e1;
-  background: #ffffff;
-}
-
-@media (max-width: 620px) {
-  #adminUserToolbar input {
+  .admin-user .admin-card-actions .admin-btn {
+    flex: none;
     min-width: 0;
-    font-size: 10px;
-    grid-column: 1 / -1;
-  }
-
-  .admin-usage-grid,
-  .admin-usage-options {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    padding: 0 10px;
   }
 }
 
-.admin-card-user-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.admin-activity-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  border-radius: 7px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 900;
-}
-
-.admin-activity-badge.level-s {
-  background: #e11d48;
-}
-
-.admin-activity-badge.level-a {
-  background: #ea580c;
-}
-
-.admin-activity-badge.level-b {
-  background: #ca8a04;
-}
-
-.admin-activity-badge.level-c {
-  background: #16a34a;
-}
-
-.admin-activity-badge.level-d {
-  background: #0284c7;
-}
-
-.admin-activity-badge.level-e {
-  background: #64748b;
-}
-
-.admin-activity-legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px 10px;
-  margin-bottom: 9px;
-  padding: 8px 10px;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #111827;
-  color: #94a3b8;
-  font-size: 9px;
-}
-
-.admin-activity-legend b {
-  color: #e2e8f0;
-}
-
-body.light-mode .admin-activity-legend {
-  border-color: #cbd5e1;
-  background: #fff;
-  color: #64748b;
-}
-
-body.light-mode .admin-activity-legend b {
-  color: #111827;
-}
-
-@media (max-width: 620px) {
-  #adminUserToolbar select {
-    width: 100%;
-    min-width: 0;
-  }
-}
-
-.admin-user-select {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 26px;
-  height: 28px;
-  cursor: pointer;
-}
-
-.admin-user-select input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--app-accent);
-}
-
-.admin-user-skills {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  margin-left: auto;
-  color: #cbd5e1;
-  font-size: 10px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.admin-user-skills span {
-  display: inline-flex;
-  gap: 3px;
-  align-items: baseline;
-}
-
-.admin-user-skills b {
-  color: #94a3b8;
-  font-size: 9px;
-}
-
-#btnAdminDeleteSelectedUsers:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-#adminSelectedUserCount {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  margin-left: 3px;
-  border-radius: 999px;
-  background: rgba(255,255,255,.16);
-  font-size: 9px;
-}
-
-body.light-mode .admin-user-skills {
-  color: #334155;
-}
-
-body.light-mode .admin-user-skills b {
-  color: #64748b;
-}
-
-@media (max-width: 720px) {
-  .admin-card-user-heading {
-    flex-wrap: wrap;
-  }
-
-  .admin-user-skills {
-    width: 100%;
-    margin-left: 36px;
-    justify-content: flex-start;
-  }
-}
-
-#btnAdminDeleteSelectedUsers {
-  min-width: 132px;
-  white-space: nowrap;
-}
-
-@media (max-width: 620px) {
-  #adminUserToolbar {
+@media (max-width: 768px) {
+  .admin-user-toolbar {
     grid-template-columns: minmax(0,1fr) 96px;
   }
 
-  #btnAdminDeleteSelectedUsers {
+  .admin-user-toolbar > :is(input, .admin-btn) {
     grid-column: 1 / -1;
-    width: 100%;
-    min-width: 0;
   }
 }

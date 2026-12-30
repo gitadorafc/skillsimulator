@@ -102,19 +102,6 @@ body:not(.skill-target-columns) .skill-jump + .skill-hot-section > h2 {
   font-size: 12px;
 }
 
-.pending-badge {
-  display: inline-block;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fcd34d;
-  font-size: 9px;
-  font-weight: 900;
-  vertical-align: middle;
-  margin-right: 4px;
-}
-
 /* 行側もSkill帯に合わせて薄く配色 */
 .skill-row-orange {
   background: linear-gradient(90deg,rgba(255,122,34,.14),#111827 42%) !important;

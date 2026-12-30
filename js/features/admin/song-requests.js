@@ -1,38 +1,33 @@
 // 管理画面の登録依頼の承認・却下。
-import { $, escapeHtml } from '../../utils/dom.js';
+import { $ } from '../../utils/dom.js';
 import { PARTS } from '../../utils/song-constants.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
 import { renderAdminRequestList } from '../../admin-renderer.js';
 import { approveSongRequest, getPendingSongRequests, rejectSongRequest } from '../../admin.js';
 import { formatLevel } from '../../scores.js';
 import { supabase } from '../../supabase.js';
+import { loadAdminBody, setAdminTabCount } from './admin-body.js';
 
 let adminRequests = [];
 let adminRequestSearchTimer = null;
 
-export async function loadAdminRequests() {
-  $('adminBody').classList.remove('admin-body-table');
-  $('adminBody').innerHTML = '<div class="empty-state">読み込み中...</div>';
-  try {
-    adminRequests = await getPendingSongRequests($('adminRequestSearch').value);
-    for (const req of adminRequests) {
-      if (req.request_type === 'level_correction' && req.current_song_id) {
-        const { data: currentSong } = await supabase
-          .from('songs')
-          .select('level')
-          .eq('id', req.current_song_id)
-          .maybeSingle();
-        req.current_level = currentSong?.level ?? null;
-      }
+export async function loadAdminRequests({ quiet = false } = {}) {
+  await loadAdminBody(async () => {
+    const keyword = $('adminRequestSearch').value;
+    adminRequests = await getPendingSongRequests(keyword);
+    if (!keyword.trim()) setAdminTabCount('requests', adminRequests.length);
+
+    const corrections = adminRequests.filter(req => req.request_type === 'level_correction' && req.current_song_id);
+    if (corrections.length) {
+      const { data } = await supabase
+        .from('songs')
+        .select('id,level')
+        .in('id', [...new Set(corrections.map(req => req.current_song_id))]);
+      const levels = new Map((data ?? []).map(song => [song.id, song.level]));
+      for (const req of corrections) req.current_level = levels.get(req.current_song_id) ?? null;
     }
-    $('adminBody').innerHTML = renderAdminRequestList({
-      requests: adminRequests,
-      parts: PARTS,
-      formatLevel
-    });
-  } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
-  }
+    return renderAdminRequestList({ requests: adminRequests, parts: PARTS, formatLevel });
+  }, { quiet });
 }
 
 async function approveEditedNewSongRequest(requestId, req, title, part, level, isHot) {
@@ -70,7 +65,7 @@ async function approveEditedNewSongRequest(requestId, req, title, part, level, i
   }
 }
 
-// 「修正して承認」と「HOTで承認」の共通処理。
+// 「承認」と「HOTで承認」の共通処理。
 async function approveAdminRequest(requestId, isHot) {
   try {
     const req = adminRequests.find(r => r.id === requestId);
@@ -104,7 +99,7 @@ async function approveAdminRequest(requestId, isHot) {
     } else {
       await approveEditedNewSongRequest(requestId, req, title, part, numericLevel, isHot);
     }
-    await loadAdminRequests();
+    await loadAdminRequests({ quiet: true });
   } catch (e) {
     await showSiteDialog(`${isHot ? 'HOT承認' : '承認'}に失敗しました: ` + e.message, 'エラー');
   }
@@ -128,7 +123,7 @@ async function handleRequestClick(e) {
     if (!await showSiteConfirm('この登録依頼を却下しますか？', '登録依頼の却下', '却下する')) return;
     try {
       await rejectSongRequest(adminRejectRequest.dataset.adminRejectRequest);
-      await loadAdminRequests();
+      await loadAdminRequests({ quiet: true });
     } catch (e) {
       await showSiteDialog('却下に失敗しました: ' + e.message, 'エラー');
     }
@@ -138,7 +133,7 @@ async function handleRequestClick(e) {
 export function bindAdminSongRequestsEvents() {
   $('adminRequestSearch').addEventListener('input', () => {
     clearTimeout(adminRequestSearchTimer);
-    adminRequestSearchTimer = setTimeout(loadAdminRequests,250);
+    adminRequestSearchTimer = setTimeout(() => loadAdminRequests(), 250);
   });
 
   document.addEventListener('click', handleRequestClick);

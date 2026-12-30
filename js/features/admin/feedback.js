@@ -1,16 +1,16 @@
 // 管理画面の要望・不具合一覧。
-import { $, escapeHtml } from '../../utils/dom.js';
+import { $ } from '../../utils/dom.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
 import { renderAdminFeedbackList } from '../../admin-renderer.js';
 import { supabase } from '../../supabase.js';
+import { loadAdminBody, setAdminTabCount } from './admin-body.js';
 
-let adminFeedback = [];
-
-export async function loadAdminFeedback() {
-  $('adminBody').classList.remove('admin-body-table');
-  $('adminBody').innerHTML = '<div class="empty-state">読み込み中...</div>';
-
-  try {
+export async function loadAdminFeedback({ quiet = false } = {}) {
+  const filter = $('adminFeedbackFilter');
+  filter.value ||= 'open';
+  const showResolved = filter.value === 'resolved';
+  const drafts = quiet ? collectReplyDrafts() : [];
+  const shown = await loadAdminBody(async () => {
     const { data, error } = await supabase
       .from('user_feedback')
       .select('id,user_id,category,message,status,created_at,resolved_at,admin_reply,replied_at,device_name,browser_name')
@@ -19,20 +19,11 @@ export async function loadAdminFeedback() {
 
     if (error) throw error;
 
-    // 表示順:
-    // 1. 未対応 最新 → 古い
-    // 2. 対応済み 最新 → 古い
-    adminFeedback = [...(data ?? [])].sort((a, b) => {
-      const aDone = a.status === 'resolved' ? 1 : 0;
-      const bDone = b.status === 'resolved' ? 1 : 0;
-      if (aDone !== bDone) return aDone - bDone;
+    const all = data ?? [];
+    setAdminTabCount('feedback', all.filter(row => row.status !== 'resolved').length);
+    const items = all.filter(row => (row.status === 'resolved') === showResolved);
 
-      const aTime = new Date(a.created_at || 0).getTime();
-      const bTime = new Date(b.created_at || 0).getTime();
-      return bTime - aTime;
-    });
-
-    const userIds = [...new Set(adminFeedback.map(row => row.user_id).filter(Boolean))];
+    const userIds = [...new Set(items.map(row => row.user_id).filter(Boolean))];
     const usernameMap = new Map();
 
     if (userIds.length) {
@@ -45,13 +36,29 @@ export async function loadAdminFeedback() {
       (profiles ?? []).forEach(profile => usernameMap.set(profile.id, profile.username));
     }
 
-    $('adminBody').innerHTML = renderAdminFeedbackList({
-      items: adminFeedback,
+    return renderAdminFeedbackList({
+      items,
+      showResolved,
       getUsername: userId => usernameMap.get(userId),
       formatDate: value => new Date(value).toLocaleString('ja-JP')
     });
-  } catch (e) {
-    $('adminBody').innerHTML = `<div class="empty-state">取得失敗: ${escapeHtml(e.message)}</div>`;
+  }, { quiet });
+  if (shown) restoreReplyDrafts(drafts);
+}
+
+// 1件を処理して一覧を描き直しても、ほかの書きかけの返信は残す。
+function collectReplyDrafts() {
+  return [...document.querySelectorAll('[data-admin-feedback-reply-input]')]
+    .filter(input => input.value.trim())
+    .map(input => [input.dataset.adminFeedbackReplyInput, input.value]);
+}
+
+function restoreReplyDrafts(drafts) {
+  for (const [id, value] of drafts) {
+    const input = document.querySelector(`[data-admin-feedback-reply-input="${id}"]`);
+    if (!input) continue;
+    input.value = value;
+    input.closest('details').open = true;
   }
 }
 
@@ -75,7 +82,7 @@ async function replyAdminFeedbackOnce(id, reply) {
     throw new Error('この報告には既に返信済みです。追加返信はできません。');
   }
 
-  await loadAdminFeedback();
+  await loadAdminFeedback({ quiet: true });
 }
 
 async function updateAdminFeedbackStatus(id, status) {
@@ -90,7 +97,7 @@ async function updateAdminFeedbackStatus(id, status) {
     .eq('id', id);
 
   if (error) throw error;
-  await loadAdminFeedback();
+  await loadAdminFeedback({ quiet: true });
 }
 
 async function deleteAdminFeedback(id) {
@@ -106,7 +113,7 @@ async function deleteAdminFeedback(id) {
     .eq('id', id);
 
   if (error) throw error;
-  await loadAdminFeedback();
+  await loadAdminFeedback({ quiet: true });
 }
 
 // 要望・不具合一覧の「返信」「削除」「対応状況」ボタン。
@@ -174,5 +181,6 @@ async function handleAdminFeedbackClick(e) {
 }
 
 export function bindAdminFeedbackEvents() {
+  $('adminFeedbackFilter').addEventListener('change', () => loadAdminFeedback());
   document.addEventListener('click', handleAdminFeedbackClick);
 }

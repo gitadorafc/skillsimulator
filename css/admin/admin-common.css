@@ -1,125 +1,573 @@
 /* 管理画面の共通部分。管理画面を開いたときに読み込む。 */
 
-.admin-bulk-delete-area {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 6px;
+/* 色はここだけで決める。ダーク・ライトの違いもこの変数の差し替えだけで済ませる。 */
+:is(#adminModal, #adminMasterMobileMask, #adminJacketMask, #adminCsvMask, #adminPasswordMask) {
+  --adm-bg: #0b1220;
+  --adm-bar: #0f172a;
+  --adm-card: #151f32;
+  --adm-control: #0d1627;
+  --adm-button: #26354c;
+  --adm-line: #334155;
+  --adm-line-strong: #53647e;
+  --adm-text: #f1f5f9;
+  --adm-sub: #a9b6c8;
+  --adm-link: #7cc4dc;
+  --adm-warn: #fbbf24;
+  --adm-edited: #17303f;
 }
 
-.admin-bulk-delete-btn {
-  min-height: 34px;
+body.light-mode :is(#adminModal, #adminMasterMobileMask, #adminJacketMask, #adminCsvMask, #adminPasswordMask) {
+  --adm-bg: #fff;
+  --adm-bar: #fff;
+  --adm-card: #fff;
+  --adm-control: #fff;
+  --adm-button: #eef2f7;
+  --adm-line: #cbd5e1;
+  --adm-line-strong: #94a3b8;
+  --adm-text: #111827;
+  --adm-sub: #526075;
+  --adm-link: #195568;
+  --adm-warn: #b45309;
+  --adm-edited: #e4f1f3;
+}
+
+/* 入力欄・ボタン */
+:is(.admin-modal, .admin-dialog) :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--adm-line-strong) !important;
+  border-radius: 8px;
+  background-color: var(--adm-control) !important;
+  color: var(--adm-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+body :is(.admin-modal, .admin-dialog) select {
+  padding-right: 26px !important;
+  background-position: calc(100% - 7px) 50% !important;
+  background-size: 14px 14px !important;
+  background-repeat: no-repeat !important;
+  text-overflow: ellipsis;
+}
+
+body.light-mode :is(.admin-modal, .admin-dialog) select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+:is(.admin-modal, .admin-dialog) :is(input, textarea)::placeholder {
+  color: var(--adm-sub) !important;
+  -webkit-text-fill-color: var(--adm-sub) !important;
+  opacity: .8 !important;
+}
+
+:is(.admin-modal, .admin-dialog) input[type="search"] {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+:is(.admin-modal, .admin-dialog) input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--app-accent);
+}
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
   padding: 0 12px;
-  border: 1px solid #b91c1c;
-  border-radius: 7px;
-  background: #3f0d12;
-  color: #fca5a5;
-  font-size: 10px;
-  font-weight: 900;
+  border: 1px solid var(--adm-line-strong);
+  border-radius: 8px;
+  background: var(--adm-button);
+  color: var(--adm-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.admin-bulk-delete-btn:disabled {
-  opacity: .55;
+.admin-btn.primary {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #fff;
 }
 
-body.light-mode .admin-bulk-delete-btn {
-  background: #fee2e2 !important;
-  color: #b91c1c !important;
-  -webkit-text-fill-color: #b91c1c !important;
-  border-color: #ef4444 !important;
+.admin-btn:disabled {
+  opacity: .45 !important;
 }
 
-body.light-mode .admin-header {
-  background: #ffffff !important;
-  color: #111827 !important;
-  border-bottom-color: #cbd5e1 !important;
+.admin-btn-wide {
+  width: 100%;
 }
 
-body.light-mode .admin-title,
-body.light-mode .admin-card-title {
-  color: #111827 !important;
+/* 画面の枠 */
+.admin-modal {
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--adm-bg);
+  color: var(--adm-text);
+  overflow: hidden;
 }
 
-body.light-mode .admin-close {
-  background: #ffffff !important;
-  color: var(--app-accent-pressed) !important;
-  -webkit-text-fill-color: var(--app-accent-pressed) !important;
-  border: 1px solid #94a3b8 !important;
+.admin-header {
+  flex: none;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--adm-line);
+  background: var(--adm-bar);
 }
 
-body.light-mode .admin-tab {
-  background: #e2e8f0 !important;
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
-  border: 1px solid transparent !important;
+.admin-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-body.light-mode .admin-tab.active {
-  background: var(--app-accent) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border-color: var(--app-accent-pressed) !important;
+.admin-title {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 700;
 }
 
-body.light-mode .admin-toolbar input {
-  background: #ffffff !important;
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
-  caret-color: #111827 !important;
-  border-color: #94a3b8 !important;
-  box-shadow: none !important;
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  gap: 6px;
+  margin-top: 8px;
 }
 
-body.light-mode .admin-toolbar input::placeholder {
-  color: #64748b !important;
-  -webkit-text-fill-color: #64748b !important;
+.admin-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 2px;
+  border: 1px solid var(--adm-line);
+  border-radius: 8px;
+  background: var(--adm-card);
+  color: var(--adm-sub);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-body.light-mode .admin-toolbar input:focus {
-  outline: 2px solid rgba(37,99,235,.20) !important;
-  border-color: var(--app-accent-pressed) !important;
+.admin-tab.active,
+.admin-segment button.active {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #fff;
 }
 
-body.light-mode .admin-toolbar button {
-  background: var(--app-accent) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+/* 対応が必要な件数 */
+.admin-tab-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
 }
 
-body.light-mode .admin-card {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 1px 3px rgba(15,23,42,.12) !important;
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-body.light-mode .admin-form-sheet label {
-  color: #475569 !important;
+.admin-toolbar > input {
+  flex: 1;
 }
 
-body.light-mode .feedback-admin-message,
-body.light-mode .feedback-admin-reply-box {
-  background: #fff !important;
-  color: #1e293b !important;
-  border-color: #cbd5e1 !important;
+.admin-segment {
+  display: flex;
+  flex: none;
+  gap: 6px;
 }
 
-body.light-mode .feedback-admin-reply-label {
-  color: #475569 !important;
+.admin-segment button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--adm-line-strong);
+  border-radius: 8px;
+  background: var(--adm-control);
+  color: var(--adm-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.admin-card-meta b {
-  color: inherit;
-  font-weight: 900;
+.admin-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 10px calc(16px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
-#btnAdminSaveAllSongs {
-  background: #059669;
+.admin-body .empty-state {
+  color: var(--adm-sub);
+  font-size: 14px;
+}
+
+/* カード */
+.admin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  align-items: start;
+  gap: 10px;
+}
+
+.admin-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+  background: var(--adm-card);
+  color: var(--adm-text);
+}
+
+.admin-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.admin-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 6px;
+  color: var(--adm-sub);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-card-text {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-card label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--adm-sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.admin-card-actions .admin-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.admin-tag {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  color: var(--adm-warn);
+  font-size: 11px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-#btnAdminSaveAllSongs:disabled {
-  opacity: .55;
+.admin-tag.hot {
+  color: #ef4444;
 }
 
-body.light-mode #btnAdminSaveAllSongs {
-  color: #fff;
+.admin-text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--adm-link);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.admin-help {
+  margin-bottom: 10px;
+  color: var(--adm-sub);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-help summary {
+  padding: 4px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-help ul {
+  padding-left: 18px;
+}
+
+/* 登録依頼 */
+.request-edit-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.request-edit-fields .request-title-field {
+  grid-column: 1 / -1;
+}
+
+/* 要望・不具合 */
+.feedback-admin-env,
+.feedback-admin-replied {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--adm-line-strong);
+  border-radius: 4px;
+  background: var(--adm-bg);
+  color: var(--adm-sub);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+body.light-mode :is(.feedback-admin-env, .feedback-admin-replied) {
+  background: #f5f7fa;
+  color: var(--adm-sub);
+}
+
+.feedback-admin-replied {
+  border-left-color: var(--app-accent);
+}
+
+.feedback-admin-replied p {
+  color: var(--adm-text);
+  white-space: pre-wrap;
+}
+
+.feedback-admin-reply {
+  margin-top: 10px;
+}
+
+.feedback-admin-reply summary {
+  padding: 4px 0;
+  color: var(--adm-link);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-card .feedback-admin-reply textarea {
+  min-height: 110px;
+  margin: 4px 0 8px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* 掲示板 */
+.admin-board-storage-usage {
+  margin-left: auto;
+  color: var(--adm-sub);
+  font-size: 12px;
+}
+
+.admin-board-storage-usage.warning {
+  color: var(--adm-warn);
+}
+
+.admin-board-storage-usage.danger {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.admin-board-report-card {
+  cursor: pointer;
+}
+
+/* 編集用のダイアログ */
+.admin-form-mask:has(> .admin-dialog) {
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+#adminJacketMask {
+  z-index: 1310;
+}
+
+.admin-form-sheet.admin-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--adm-line-strong);
+  border-radius: 12px;
+  background: var(--adm-bar) !important;
+  color: var(--adm-text) !important;
+  overflow: hidden;
+}
+
+.admin-dialog-head,
+.admin-dialog-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.admin-dialog-head {
+  border-bottom: 1px solid var(--adm-line);
+}
+
+.admin-dialog-head h3 {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.admin-dialog-body {
+  min-height: 0;
+  padding: 6px 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-dialog-body h4 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+
+.admin-dialog-body h4 ~ h4 {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--adm-line);
+}
+
+.admin-form-sheet.admin-dialog label {
+  margin: 10px 0 4px;
+  color: var(--adm-sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-form-sheet.admin-dialog .admin-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--adm-text);
+  font-size: 14px;
+}
+
+.admin-dialog-subject {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.admin-dialog-error {
+  color: #ef4444;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-dialog-error:not(:empty) {
+  margin-top: 10px;
+}
+
+.admin-dialog-actions {
+  border-top: 1px solid var(--adm-line);
+}
+
+.admin-dialog-actions .admin-btn {
+  min-height: 44px;
+}
+
+.admin-dialog-actions .admin-btn.primary {
+  flex: 1;
+  font-size: 15px;
+}
+
+.admin-help :is(ul, li) {
+  font-weight: 400;
+}
+
+/* PC幅で管理画面からユーザーのスキルを開いたとき、管理画面の後ろに隠れないようにする */
+body.admin-new-ui:has(#adminModal[style*="flex"]) #userDetailPage.user-detail-page {
+  inset: 0 !important;
+  z-index: 1250 !important;
+}
+
+/* 横に広い表をタッチでも横へ動かせるようにする */
+.admin-body {
+  touch-action: pan-x pan-y;
+}
+
+@media (max-width: 768px) {
+  .admin-tabs {
+    grid-template-columns: repeat(12, minmax(0,1fr));
+    gap: 5px;
+  }
+
+  .admin-tab {
+    grid-column: span 3;
+    min-height: 38px;
+    font-size: 12px;
+  }
+
+  .admin-tab:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+
+  .admin-toolbar:has(> .admin-segment) {
+    flex-wrap: wrap;
+  }
+
+  .admin-segment {
+    width: 100%;
+  }
+
+  .admin-segment button {
+    flex: 1;
+    padding: 0 6px;
+  }
 }
