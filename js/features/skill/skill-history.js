@@ -7,7 +7,7 @@ import {
   CURRENT_HISTORY_ID, formatSkillHistoryDate, isSameSkillTarget, renderCurrentSkillRow, renderSkillHistoryRows,
   serializeSkillHistoryRow
 } from '../../skill-history.js';
-import { shareGeneratedSkillFiles } from '../../skill-share.js';
+import { isAppleMobile, saveGeneratedSkillFile, shareGeneratedSkillFiles } from '../../skill-share.js';
 import { supabase } from '../../supabase.js';
 import { createSkillShareFile, shareSkillImage } from './skill-share-actions.js';
 import { getTotalSkillRank, totals } from './skill-view.js';
@@ -23,6 +23,9 @@ let skillHistoryPreviewSnapshot = null;
 // 比較する2つ。選んだ順に並べ、「現在」はCURRENT_HISTORY_ID、保存履歴はsnapshot_idで持つ。
 let comparisonSelection = [];
 let historyLoadSeq = 0;
+// 「現在」を保存できるか。changed: 前回の保存から変わった / saved: 変わっていない / wait: 確認中・保存中・対象曲なし
+let currentSaveState = 'wait';
+let saveStateSeq = 0;
 let listScrollTop = 0;
 // 表示中の比較。{ instrument, versionName, oldId, newId, current（newIdが「現在」のとき）, image }
 let comparison = null;
@@ -38,6 +41,11 @@ function releaseSkillHistoryPreview() {
   if (image) image.removeAttribute('src');
 }
 
+function setImageActionsDisabled(disabled) {
+  $('btnShareSkillHistory').disabled = disabled;
+  $('btnSaveSkillHistoryImage').disabled = disabled;
+}
+
 function resetComparison() {
   comparison = null;
   comparisonRequestSeq++;
@@ -46,7 +54,7 @@ function resetComparison() {
   $('skillHistorySyncChoices').classList.add('hidden');
   $('skillHistoryPreviewStatus').textContent = '';
   $('skillHistoryPreviewImage').classList.remove('is-stale');
-  $('btnShareSkillHistory').disabled = false;
+  setImageActionsDisabled(false);
 }
 
 function showSkillHistoryListView() {
@@ -77,11 +85,41 @@ function renderCurrentRow() {
     selectedInstruments().map(instrument => ({ instrument, total: totals(instrument).total })),
     getTotalSkillRank
   );
+  renderSaveButton();
+}
+
+function renderSaveButton() {
+  const button = document.querySelector('[data-current-skill-action="save"]');
+  button.disabled = currentSaveState !== 'changed';
+  button.textContent = currentSaveState === 'saved' ? '保存済み' : '保存';
+}
+
+const currentTargets = () => selectedInstruments().map(captureCurrentTarget).filter(Boolean);
+
+// 前回の保存から変わっていなければ、「保存」を「保存済み」にして押せなくする。
+async function refreshSaveState() {
+  const requestSeq = ++saveStateSeq;
+  const targets = currentTargets();
+  let state = 'wait';
+  currentSaveState = state;
+  renderSaveButton();
+  if (targets.length) {
+    try {
+      const unchanged = await Promise.all(targets.map(async target => (await checkLatestHistory(target)).unchanged));
+      state = unchanged.every(Boolean) ? 'saved' : 'changed';
+    } catch (error) {
+      // 確認できなくても保存は試せるようにする。保存するときにもう一度確認する。
+      console.warn('skill history save state check failed:', error);
+      state = 'changed';
+    }
+  }
+  if (requestSeq !== saveStateSeq) return;
+  currentSaveState = state;
+  renderSaveButton();
 }
 
 // 選択の印と「比較」ボタンの状態を、いまの選択に合わせる。messageがなければ選び方を案内する。
 function updateComparisonSelection(message = '') {
-  const both = skillUnifiedSelection === 'BOTH';
   document.querySelectorAll('[data-select-skill-history]').forEach(button => {
     const checked = comparisonSelection.includes(button.dataset.selectSkillHistory);
     button.setAttribute('aria-checked', String(checked));
@@ -89,7 +127,7 @@ function updateComparisonSelection(message = '') {
   });
   $('btnCompareSkillHistory').disabled = comparisonSelection.length !== 2;
   $('skillHistoryStatus').textContent = message
-    || (both ? 'GFかDMを選ぶと、保存履歴と比較を使えます。'
+    || (skillUnifiedSelection === 'BOTH' ? ''
       : comparisonSelection.length === 2 ? '2つ選択中です。'
         : comparisonSelection.length === 1 ? '比べたいものをあと1つ選んでください。'
           : '比べたいものを2つ選んでください。');
@@ -200,14 +238,19 @@ async function selectSkillHistoryInstrument(selection) {
     button.setAttribute('aria-pressed', String(active));
   });
   const both = selection === 'BOTH';
+  // 「両方」では比較も保存履歴も使えないので出さない。
+  $('btnCompareSkillHistory').classList.toggle('hidden', both);
   $('skillHistorySaved').classList.toggle('hidden', both);
   // 「現在」を先に選んでおき、履歴を1つ押すだけで現在と比べられるようにする。
   comparisonSelection = !both && captureCurrentTarget(selection) ? [CURRENT_HISTORY_ID] : [];
   renderCurrentRow();
   updateComparisonSelection();
-  if (both) return;
-  skillHistoryInstrument = selection;
-  await loadSkillHistory(true);
+  const saveStateCheck = refreshSaveState();
+  if (!both) {
+    skillHistoryInstrument = selection;
+    await loadSkillHistory(true);
+  }
+  await saveStateCheck;
 }
 
 // いまのスキル対象。対象曲がなければnull。
@@ -242,33 +285,50 @@ async function saveSkillHistory(target) {
   if (error) throw error;
 }
 
-async function saveSkillHistoryForInstrument(instrument) {
-  const target = captureCurrentTarget(instrument);
-  if (!target) throw new Error(`${instrument}に保存できるスキル対象がありません。`);
-  await saveSkillHistory(target);
+// 同じ機種・同じバージョンの最新の履歴と、そこから変わっていないかを調べる。
+async function checkLatestHistory(target) {
+  const latestId = await findLatestHistoryId(target.instrument, target.versionName);
+  const unchanged = Boolean(latestId) && isSameSkillTarget(await getSkillHistorySnapshot(latestId), target);
+  return { latestId, unchanged };
+}
+
+async function saveCurrentTargets() {
+  // 押したあとに変わらないよう、先に内容を決めておく。変わっていない機種は保存しない。
+  const targets = currentTargets();
+  const saved = [];
+  for (const target of targets) {
+    if ((await checkLatestHistory(target)).unchanged) continue;
+    await saveSkillHistory(target);
+    saved.push(target.instrument);
+  }
+  return saved;
 }
 
 async function executeUnifiedSkillAction(action) {
+  const selection = skillUnifiedSelection;
   const buttons = [...document.querySelectorAll('[data-current-skill-action]')];
   const source = buttons.find(button => button.dataset.currentSkillAction === action);
   const original = source.textContent;
-  const instruments = selectedInstruments();
   buttons.forEach(button => { button.disabled = true; });
   source.textContent = action === 'share' ? '作成中' : '保存中';
   try {
     if (action === 'share') {
-      await shareSkillImage(skillUnifiedSelection);
-    } else {
-      for (const instrument of instruments) await saveSkillHistoryForInstrument(instrument);
-      if (instruments.length === 1) await loadSkillHistory(true);
-      updateComparisonSelection(`${instruments.join('・')}の現在のスキル対象を保存しました。`);
+      await shareSkillImage(selection);
+      return;
     }
+    const saved = await saveCurrentTargets();
+    // 保存中に機種を切り替えていたら、切り替えた先の表示をそのまま使う。
+    if (selection !== skillUnifiedSelection) return;
+    // 開いたときと同じ表示に戻す。離れた所に古い選択が残らないようにする。
+    await selectSkillHistoryInstrument(selection);
+    if (saved.length) updateComparisonSelection(`${saved.join('・')}の現在のスキル対象を保存しました。`);
   } catch (error) {
     console.error('unified skill share/save failed:', error);
     await showSiteDialog(`処理できませんでした：${error?.message || '不明なエラー'}`, 'エラー');
   } finally {
     buttons.forEach(button => { button.disabled = false; });
     source.textContent = original;
+    renderSaveButton();
   }
 }
 
@@ -345,7 +405,6 @@ async function renderComparison() {
   const requestSeq = ++comparisonRequestSeq;
   const status = $('skillHistoryPreviewStatus');
   const image = $('skillHistoryPreviewImage');
-  const shareButton = $('btnShareSkillHistory');
   $('skillHistorySyncChoices').classList.toggle('hidden', syncComparisons.length < 2);
   document.querySelectorAll('[data-sync-comparison]').forEach(button => {
     const active = button.dataset.syncComparison === shown.instrument;
@@ -355,7 +414,7 @@ async function renderComparison() {
   $('skillHistoryContext').textContent = `${shown.instrument} / ${shown.versionName}`;
   status.textContent = '比較画像を作成しています...';
   image.classList.add('is-stale');
-  shareButton.disabled = true;
+  setImageActionsDisabled(true);
   try {
     const { file, total } = await createComparisonImage(shown);
     if (requestSeq !== comparisonRequestSeq) return;
@@ -365,7 +424,7 @@ async function renderComparison() {
     skillHistoryPreviewSnapshot = { instrument: shown.instrument, total };
     image.src = skillHistoryPreviewUrl;
     status.textContent = '';
-    shareButton.disabled = false;
+    setImageActionsDisabled(false);
   } catch (error) {
     if (requestSeq !== comparisonRequestSeq) return;
     console.error('skill history comparison failed:', error);
@@ -406,8 +465,8 @@ export async function saveSkillHistoryAfterSync(instruments) {
   for (const current of targets) {
     const { instrument } = current;
     try {
-      const oldId = await findLatestHistoryId(instrument, current.versionName);
-      if (oldId && isSameSkillTarget(await getSkillHistorySnapshot(oldId), current)) continue;
+      const { latestId: oldId, unchanged } = await checkLatestHistory(current);
+      if (unchanged) continue;
       await saveSkillHistory(current);
       result.saved.push(instrument);
       // 初めての保存では比べる相手がないので、比較は出さない。
@@ -451,6 +510,21 @@ async function shareSkillHistoryPreview() {
   }
 }
 
+async function saveSkillHistoryPreview() {
+  if (!skillHistoryPreviewFile) return;
+  const status = $('skillHistoryPreviewStatus');
+  status.textContent = '';
+  setImageActionsDisabled(true);
+  try {
+    status.textContent = await saveGeneratedSkillFile(skillHistoryPreviewFile);
+  } catch (error) {
+    console.error('skill image save failed:', error);
+    status.textContent = '保存できませんでした。下の画像を長押しして保存してください。';
+  } finally {
+    setImageActionsDisabled(false);
+  }
+}
+
 async function deleteSkillHistory(snapshotId) {
   const row = skillHistoryRows.find(item => item.snapshot_id === snapshotId);
   const confirmed = await showSiteConfirm(
@@ -465,7 +539,7 @@ async function deleteSkillHistory(snapshotId) {
       p_snapshot_id: snapshotId
     });
     if (error) throw error;
-    await loadSkillHistory(true);
+    await Promise.all([loadSkillHistory(true), refreshSaveState()]);
     updateComparisonSelection('履歴を削除しました。');
   } catch (error) {
     await showSiteDialog(`履歴を削除できませんでした：${error?.message || '不明なエラー'}`, 'エラー');
@@ -499,6 +573,8 @@ export function bindSkillHistoryEvents() {
   $('btnCompareSkillHistory').addEventListener('click', () => compareSelectedHistories().catch(console.error));
   $('btnLoadMoreSkillHistory').addEventListener('click', () => loadSkillHistory(false));
   $('btnShareSkillHistory').addEventListener('click', shareSkillHistoryPreview);
+  $('btnSaveSkillHistoryImage').addEventListener('click', saveSkillHistoryPreview);
+  $('skillHistorySaveHint').classList.toggle('hidden', !isAppleMobile());
   document.querySelectorAll('[data-sync-comparison]').forEach(button => {
     button.addEventListener('click', () => {
       comparison = syncComparisons.find(item => item.instrument === button.dataset.syncComparison);

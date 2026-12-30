@@ -46,7 +46,11 @@
           <button type="button" data-sync-comparison="GF" aria-pressed="false">GF</button>
           <button type="button" data-sync-comparison="DM" aria-pressed="false">DM</button>
         </div>
-        <button id="btnShareSkillHistory" type="button" class="skill-history-share">この画像を共有</button>
+        <div class="skill-history-image-actions">
+          <button id="btnShareSkillHistory" type="button" class="skill-history-share">画像を共有</button>
+          <button id="btnSaveSkillHistoryImage" type="button" class="skill-history-save-image">画像を保存</button>
+        </div>
+        <div id="skillHistorySaveHint" class="skill-history-save-hint hidden">保存は、次に出るメニューで「画像を保存」を選ぶと写真アプリに入ります。</div>
         <div id="skillHistoryPreviewStatus" class="skill-history-status" role="status" aria-live="polite"></div>
         <img id="skillHistoryPreviewImage" class="skill-history-preview-image" alt="保存したスキル対象の共有画像">
       </div>
@@ -372,12 +376,12 @@
       </section>
       <section id="howto-share">
         <b>現在のスキル対象を共有・保存する</b>
-        <p>メニュー →「共有・保存」でGF / DM / 両方を選び、「現在」の右の「保存」で履歴に保存、「共有」で画像を共有できます。</p>
+        <p>メニュー →「共有・保存」でGF / DM / 両方を選び、「現在」の右の「保存」で履歴に保存、「共有」で画像を共有できます。前回の保存からスキル値も対象曲も変わっていないときは「保存済み」と表示されます。</p>
         <p>公式サイト同期のあとは、前回の保存からスキル値か対象曲が変わっていれば履歴へ自動で保存し、前回との比較画像を表示します（初回の保存では表示しません）。</p>
       </section>
       <section id="howto-history">
         <b>保存履歴と比較する</b>
-        <p>「現在」と保存履歴の中から2つ選び、上の「比較」を押すと、スキル対象を曲名・パート単位で比較できます（同じ機種・同じバージョンのみ）。「表示」を押すと、当時の画像を確認して共有できます。</p>
+        <p>「現在」と保存履歴の中から2つ選び、上の「比較」を押すと、スキル対象を曲名・パート単位で比較できます（同じ機種・同じバージョンのみ）。「表示」を押すと、当時の画像を確認できます。どちらの画像も、共有と端末への保存ができます。</p>
       </section>
       <section id="howto-tags">
         <b>タグで登録曲を整理する</b>
