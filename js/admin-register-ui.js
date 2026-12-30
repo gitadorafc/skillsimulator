@@ -103,7 +103,7 @@ function recordCard(record, readOnly = false) {
   const compareAttributes = record.song_id
     ? ` data-compare-song="${escapeHtml(record.song_id)}" data-compare-title="${title}" data-compare-part="${escapeHtml(record.part)}"`
     : '';
-  const pendingBadge = record.pending_master ? '<span class="ar-pending">申請中</span>' : '';
+  const pendingBadge = record.pending_master ? '<span class="ar-pending">保留中</span>' : '';
   const normalized = normalizeJacketTitle(record.title);
   const urls = jacketByTitle.get(normalized) || [];
   // Useful diagnostics without exposing private score data or credentials.
@@ -120,7 +120,7 @@ function recordCard(record, readOnly = false) {
   const option = record.play_option === 'BASS_MIRROR'
     ? originalOption.replace(/>[^<>]*</, '>B-MIR<')
     : originalOption;
-  // カードを押すと曲の詳細が開き、そこから編集へ進む。曲データの申請中は詳細がないため、編集を直接開く。
+  // カードを押すと曲の詳細が開き、そこから編集へ進む。保留中は詳細がないため、編集を直接開く。
   const editAttribute = !readOnly && !record.song_id ? ` data-edit="${escapeHtml(record.score_id)}"` : '';
   const part = escapeHtml(record.part);
   return `<article class="ar-record" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}${editAttribute}>

@@ -260,59 +260,28 @@ export async function getAdminFeatureSettingUsage() {
   return data ?? [];
 }
 
+// 確認待ちの登録依頼と、同期で見つかった違い。同じ譜面の依頼は1件にまとまっている。
 export async function getPendingSongRequests(keyword = '') {
-  const rows = [];
-  const pageSize = 1000;
-  for (let from = 0; ; from += pageSize) {
-    let query = supabase
-    .from('song_requests')
-    .select(`
-      id,
-      requester_id,
-      title,
-      part,
-      proposed_level,
-      status,
-      created_at,
-      request_type,
-      current_song_id,
-      version_id,
-      game_versions!song_requests_version_id_fkey(name),
-      profiles!song_requests_requester_id_fkey(username)
-    `)
-    .eq('status', 'pending')
-    .order('created_at', { ascending: true })
-    .order('id', { ascending: true })
-    .range(from, from + pageSize - 1);
-
-    if (keyword.trim()) query = query.ilike('title', `%${keyword.trim()}%`);
-
-    const { data, error } = await query;
-    if (error) throw error;
-    rows.push(...(data ?? []));
-    if (!data || data.length < pageSize) return rows;
-  }
+  const { data, error } = await supabase.rpc('admin_list_song_requests', { p_search: keyword.trim() });
+  if (error) throw error;
+  return data ?? [];
 }
 
-export async function approveSongRequest(requestId, level, isHot = false) {
-  const numericLevel = Number(level);
-  if (!Number.isFinite(numericLevel)) throw new Error('難易度を入力してください。');
-
-  const { data, error } = await supabase.rpc('approve_song_request', {
+// isHot が null のときは HOT / OTHER を変えない。
+export async function approveSongRequest(requestId, { title, part, level, isHot = null }) {
+  const { error } = await supabase.rpc('admin_approve_song_requests', {
     p_request_id: requestId,
-    p_level: Math.round((numericLevel + Number.EPSILON) * 100) / 100,
-    p_is_hot: Boolean(isHot)
+    p_title: title,
+    p_part: part,
+    p_level: Math.round((Number(level) + Number.EPSILON) * 100) / 100,
+    p_is_hot: isHot
   });
   if (error) throw error;
-  return data;
 }
 
 export async function rejectSongRequest(requestId) {
-  const { data, error } = await supabase.rpc('reject_song_request', {
-    p_request_id: requestId
-  });
+  const { error } = await supabase.rpc('admin_reject_song_requests', { p_request_id: requestId });
   if (error) throw error;
-  return data;
 }
 
 export async function accountAdmin(action, payload = {}) {

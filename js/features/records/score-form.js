@@ -134,7 +134,7 @@ export function openScoreModal(score = null, skipInitialFocus = false) {
   $('partSelect').value = score?.part || instrumentParts()[0];
   if (score) void showPartsOfSong(score.title);
   $('formLevel').value = score ? formatLevel(score.level) : '';
-  $('formLevel').readOnly = !score || Boolean(score.song_id);
+  $('formLevel').readOnly = !score || Boolean(score.song_id || score.song_request_id);
   $('formRate').value = score ? formatRate(score.achievement_rate) : '';
   $('formFc').value = score?.fc === 'FC' ? 'FC' : '';
   $('formOption').value = activeInstrument === 'DM'
@@ -342,7 +342,13 @@ async function submitScore() {
   if (!title) throw new Error('曲名を入力してください。');
   if (rate === '') throw new Error('達成率を入力してください。');
 
-  if (!appState.selectedSong || appState.selectedSong.title !== title || appState.selectedSong.part !== part) {
+  // 保留中のスコアは、曲とパートを変えない限り、管理者の承認か却下まで保留のままにする。
+  const keepsWaiting = Boolean(appState.editingScoreId && openedScore?.song_request_id
+    && openedScore.score_id === appState.editingScoreId
+    && openedScore.title === title && openedScore.part === part);
+
+  if (keepsWaiting) appState.selectedSong = null;
+  else if (!appState.selectedSong || appState.selectedSong.title !== title || appState.selectedSong.part !== part) {
     appState.selectedSong = await getSongByTitleAndPart(title, part, activeVersionId);
   }
 
@@ -350,7 +356,7 @@ async function submitScore() {
   let requestId = null;
 
   // マスター未登録なら、申請とスコア保存を同時に行う
-  if (!songId) {
+  if (!songId && !keepsWaiting) {
     // 候補を選ばずに保存したときも、難易度の入力欄と説明を表示する。
     setMissingMasterState();
     const level = $('formLevel').value;
@@ -396,7 +402,8 @@ async function submitScore() {
     requestId,
     achievementRate: rate,
     fc: autoFc,
-    playOption
+    playOption,
+    keepChart: keepsWaiting
   });
 
   const selectedTagIds = Array.from(

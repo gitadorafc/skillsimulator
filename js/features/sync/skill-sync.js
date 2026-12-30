@@ -16,7 +16,7 @@ import { normalizeSongTitle } from '../../song-title.js';
 import { loadScores } from '../records/record-list.js';
 import { openSyncComparison, saveSkillHistoryAfterSync } from '../skill/skill-history.js';
 import { closeModal } from '../records/score-form.js';
-import { getEamusementSyncEntry, saveSyncRows } from './sync-common.js';
+import { getEamusementSyncEntry, pendingSyncNotice, saveSyncRows } from './sync-common.js';
 import { closeRateComparison } from '../users/rate-comparison.js';
 import { closeUserDetail } from '../users/user-detail.js';
 
@@ -94,7 +94,8 @@ export async function importSkillSyncRecords(payload) {
   const rows = normalizeSkillSyncRecords(
     records,
     PARTS,
-    normalizeSongTitle
+    normalizeSongTitle,
+    { hotKnown: true }
   );
   if (!rows.length) {
     setSkillSyncStatus('有効な同期データがありませんでした。', 'error');
@@ -107,7 +108,7 @@ export async function importSkillSyncRecords(payload) {
   let history = null;
 
   try {
-    const { saved, requested, skipped } = await saveSyncRows(rows, {
+    const { saved, requested, pending, skipped } = await saveSyncRows(rows, {
       onProgress: (start, end) =>
         setSkillSyncStatus(`同期中… ${start}〜${end} / ${rows.length}件`, 'running'),
       describeError: (error, start, end) => new Error(
@@ -123,7 +124,8 @@ export async function importSkillSyncRecords(payload) {
 
     completionMessage =
       `取得: ${countText}\n` +
-      `登録・更新: ${saved}件　登録依頼: ${requested}件${skipped ? `　スキップ: ${skipped}件` : ''}`;
+      `登録・更新: ${saved}件　登録依頼: ${requested}件${skipped ? `　スキップ: ${skipped}件` : ''}` +
+      pendingSyncNotice(pending);
     setSkillSyncStatus(`同期完了\n${completionMessage}`, 'success');
   } catch (e) {
     console.error(e);

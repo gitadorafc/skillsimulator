@@ -3,6 +3,7 @@ import { $ } from '../../utils/dom.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
 import { supabase } from '../../supabase.js';
+import { getPendingSongRequests } from '../../admin.js';
 import { listAdminBoardReports } from '../../admin-board.js';
 import { setAdminTabCount } from './admin-body.js';
 import { ensureAdminCsvTools } from './csv.js';
@@ -57,15 +58,15 @@ export function closeAdmin() {
   $('adminCsvMask').style.display = 'none';
 }
 
-// 開いた時点で、対応が必要な件数をタブに出す。
-async function refreshTabCounts() {
+// 対応が必要な件数を、タブと「管理」ボタンに出す。
+export async function refreshTabCounts() {
   const countRows = async query => {
     const { data, error } = await query;
     if (error) throw error;
     return data?.length || 0;
   };
   const counts = {
-    requests: () => countRows(supabase.from('song_requests').select('id').eq('status', 'pending')),
+    requests: async () => (await getPendingSongRequests()).length,
     feedback: () => countRows(supabase.from('user_feedback').select('id').neq('status', 'resolved')),
     board: async () => (await listAdminBoardReports()).length
   };
