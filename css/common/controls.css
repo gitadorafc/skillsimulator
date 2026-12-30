@@ -158,7 +158,6 @@
 }
 
 .mdl-sheet,
-.mypage-sheet,
 .admin-form-sheet {
   max-height: 92vh;
   overflow: auto;
