@@ -43,6 +43,9 @@ async function openFavoriteUserDetail(userId, username, instrument) {
 
 const favoritesLoaded = () => Boolean(currentUserId) && favoritesOwnerId === currentUserId;
 
+// 登録しているライバルの人数。未取得のときは null。
+export const getRivalCount = instrument => favoritesLoaded() ? favoriteUsers[instrument].length : null;
+
 // 一覧の行は、表示中の楽器についての登録状態だけを持つ。
 const findPublicUser = (userId, instrument) => instrument === activeInstrument
   ? appState.publicUsers.find(user => String(user.user_id) === String(userId))

@@ -3,7 +3,7 @@
 .ar-record {
   position: relative;
   display: grid;
-  grid-template: "art chart title title skill" 27px "art chart rate option skill" 25px / 46px 44px 66px minmax(0,1fr) 65px;
+  grid-template: "art chart title title title" 25px "art chart option rate skill" 27px / 46px 44px 55px minmax(0,1fr) 72px;
   align-items: center;
   min-width: 0;
   padding: 6px 12px 6px 11px;
@@ -150,8 +150,8 @@ body.skill-target-columns .ar-hot,
 
 .ar-rate {
   grid-area: rate;
-  padding-left: 9px;
   font-size: 14px;
+  text-align: right;
   white-space: nowrap;
 }
 
@@ -168,7 +168,7 @@ body.skill-target-columns .ar-hot,
 
 .ar-option {
   grid-area: option;
-  padding-left: 6px;
+  padding-left: 9px;
 }
 
 /* 幅の!importantは、B-MIRの幅の指定（css/common/controls.css）に勝つため。 */
@@ -252,9 +252,7 @@ body.skill-target-columns .ar-title:has(.ar-pending) .ar-song-name {
 }
 
 body.skill-target-columns .ar-rate {
-  padding: 0;
   font-size: 13px;
-  text-align: right;
 }
 
 body.skill-target-columns .ar-option {
@@ -316,7 +314,7 @@ body.skill-target-columns .ar-skill {
 /* 横並びオフのPC幅は、1曲1行の表にする。 */
 @media (width >= 1100px) {
   body:not(.skill-target-columns) :is(.ar-record, .ar-table-head) {
-    grid-template: "no art chart title rate option skill" auto / 40px 46px 48px minmax(0,1fr) 90px 96px 84px;
+    grid-template: "no art chart title option rate skill" auto / 40px 46px 48px minmax(0,1fr) 96px 80px 94px;
     padding: 3px 14px 3px 9px;
   }
 
@@ -328,10 +326,6 @@ body.skill-target-columns .ar-skill {
 
   body.light-mode:not(.skill-target-columns) .ar-no {
     color: #536780;
-  }
-
-  body:not(.skill-target-columns) .ar-rate {
-    text-align: right;
   }
 
   body:not(.skill-target-columns) .ar-option {
@@ -365,11 +359,11 @@ body.skill-target-columns .ar-skill {
     padding-left: 9px;
   }
 
-  .ar-table-head :is(span:nth-child(4), span:nth-child(6)) {
+  .ar-table-head :is(span:nth-child(5), span:nth-child(6)) {
     text-align: right;
   }
 
-  .ar-table-head span:nth-child(5) {
+  .ar-table-head span:nth-child(4) {
     text-align: center;
   }
 }

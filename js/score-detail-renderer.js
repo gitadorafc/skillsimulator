@@ -29,8 +29,22 @@ function formatOptionPercentage(value) {
   return Number.isInteger(number) ? String(number) : number.toFixed(1);
 }
 
+// 読み込み中や記録なしのときも、同じ高さで項目を置く。
+export const renderPersonalBestNote = text => `
+    <div class="rate-personal-best-label">歴代自己ベスト</div>
+    <div class="rate-personal-best-detail">
+      <strong class="rate-personal-best-value">${escapeHtml(text)}</strong>
+    </div>`;
+
+export const renderOptionSummaryNote = text => `
+    <div class="option-share-title">全ユーザーのオプション利用割合</div>
+    <div class="option-share-item"><strong>${escapeHtml(text)}</strong></div>`;
+
+export const renderRateComparisonLoading = count => `
+    <div class="rate-row rate-rival-grid rate-row-loading" aria-hidden="true"><span></span><span></span><span></span><span></span></div>`.repeat(count);
+
 export function renderPersonalBest(personalBest, part) {
-  if (!personalBest) return '';
+  if (!personalBest) return renderPersonalBestNote('記録なし');
 
   // The historical personal best shows the achievement and play option only;
   // FC/EXC is shown on each rival comparison row, not in this summary.
@@ -56,10 +70,7 @@ export function renderOptionSummary(optionRows, part) {
     if (isDm) return ['NORMAL', 'BASS_MIRROR'].includes(row.play_option);
     return ['NORMAL', 'RAN', 'SRA', 'RAN+', 'SRA+'].includes(row.play_option);
   });
-  const hasBassMirror = isDm && rows.some(row =>
-    row.play_option === 'BASS_MIRROR' && Number(row.use_count) > 0
-  );
-  if (isDm ? !hasBassMirror : visibleOptions.length === 0) return '';
+  if (!visibleOptions.length) return renderOptionSummaryNote('記録なし');
 
   return `
     <div class="option-share-title">全ユーザーのオプション利用割合</div>

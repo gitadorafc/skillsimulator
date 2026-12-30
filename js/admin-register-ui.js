@@ -143,6 +143,6 @@ export function getAdminJacketUrls(title) {
 
 export function renderAdminRegisteredRecords(rows, mode = 'RECORDS', readOnly = false) {
   if (!rows.length) return '';
-  const header = `<div class="ar-table-head" aria-hidden="true"><span>No.</span><span>難易度</span><span>曲名</span><span>達成率</span><span>オプション</span><span>スキル</span></div>`;
+  const header = `<div class="ar-table-head" aria-hidden="true"><span>No.</span><span>難易度</span><span>曲名</span><span>オプション</span><span>達成率</span><span>スキル</span></div>`;
   return `<div class="ar-register-view${readOnly ? ' ar-readonly' : ''}">${header}<div class="ar-record-grid">${rows.map((row,index) => recordCard(row,index,mode,readOnly)).join('')}</div></div>`;
 }

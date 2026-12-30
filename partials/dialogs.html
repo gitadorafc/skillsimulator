@@ -596,12 +596,17 @@
       </div>
       <button id="btnCloseRateCompare" type="button" class="screen-close">戻る</button>
     </div>
-    <div id="ratePersonalBest" class="rate-personal-best hidden"></div>
-    <div id="rateOptionSummary" class="rate-option-summary"></div>
-    <div class="rate-compare-section-title">ライバル比較</div>
-    <div id="rateCompareBody" class="rate-compare-body"></div>
-    <div id="rateScoreHistory" class="rate-score-history"></div>
-    <div id="rateCommentHistory" class="rate-comment-history"></div>
+    <div class="rate-compare-scroll">
+      <div id="ratePersonalBest" class="rate-personal-best"></div>
+      <div id="rateOptionSummary" class="rate-option-summary"></div>
+      <div class="rate-compare-section-title">ライバル比較</div>
+      <div id="rateCompareHead" class="rate-row rate-rival-grid rate-rival-head">
+        <span>ユーザー</span><span>オプション</span><span>達成率</span><span>SKILL</span>
+      </div>
+      <div id="rateCompareBody" class="rate-compare-body"></div>
+      <div id="rateScoreHistory" class="rate-score-history"></div>
+      <div id="rateCommentHistory" class="rate-comment-history"></div>
+    </div>
     <div id="rateCompareEditArea" class="rate-compare-edit-area hidden">
       <button id="btnEditRateCompare" type="button" class="rate-compare-edit-button hidden">曲データを編集する</button>
     </div>
