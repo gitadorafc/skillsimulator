@@ -89,38 +89,13 @@ function rainbowTextRule(rank) {
   const light = `body.light-mode ${selector}`;
   return clippedTextRule(selector, rainbowPaint(colors.dark)) + clippedTextRule(light, rainbowPaint(colors.light)) +
     `${selector},${light}{background-size:100% 1em!important;background-repeat:repeat!important;animation:skill-text-flow ${RAINBOW_SECONDS}s linear infinite!important;}` +
-    (glow ? `${selector}{filter:drop-shadow(${glow.dark})!important;}${light}{filter:drop-shadow(${glow.light})!important;}` : '') +
-    // 曲カードの外枠も、数字と同じ配色と速さで流す（css/pages/songs.css）。
-    `.skill-row-${rank}{--skill-flow-paint:${rainbowPaint(colors.dark)};--skill-flow-time:${RAINBOW_SECONDS}s;}` +
-    `body.light-mode .skill-row-${rank}{--skill-flow-paint:${rainbowPaint(colors.light)};}`;
+    (glow ? `${selector}{filter:drop-shadow(${glow.dark})!important;}${light}{filter:drop-shadow(${glow.light})!important;}` : '');
 }
-
-// 数字と曲カードの外枠の虹が流れるランクか。
-export const isFlowingRank = rank => Object.hasOwn(RAINBOW_FLOW, rank);
 
 export function getSkillColorRowByTotalValue(totalValue) {
   const value = Number(totalValue) || 0;
   return SKILL_COLOR_TABLE.find(row => value >= row.min)
     || SKILL_COLOR_TABLE[SKILL_COLOR_TABLE.length - 1];
-}
-
-// グラデーションランクの下端は白。白い背景では枠が途切れて見えるため、ライトモードでは淡い色で止める。
-const LIGHT_FRAME_ENDS = {
-  gold: '#ffe27a', silver: '#c3cad3', bronze: '#e6b48f', 'red-grad': '#ff9fae', 'purple-grad': '#f2a6ff',
-  'blue-grad': '#a3d2ff', 'green-grad': '#9cefa8', 'yellow-grad': '#fff08a', 'orange-grad': '#ffc794'
-};
-function frameEndColor(row, light) {
-  return (light && LIGHT_FRAME_ENDS[row.rank]) || row.stops[row.stops.length - 1][0];
-}
-
-// 曲カードの外枠の色。
-export function skillBorderPaint(row, light = false) {
-  if (row.type === 'solid') {
-    const color = light && row.rank === 'white' ? '#94a3b8' : row.color;
-    return `linear-gradient(${color}, ${color})`;
-  }
-  const stops = row.stops.map(([color, pos]) => `${pos === 100 ? frameEndColor(row, light) : color} ${pos}%`);
-  return `linear-gradient(170deg, ${stops.join(', ')})`;
 }
 
 function installSkillColorCss() {

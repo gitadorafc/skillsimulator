@@ -11,7 +11,7 @@ import {
 import { renderManage } from '../features/records/record-list.js';
 import { applyDisplayCustomization } from '../features/settings/display-settings.js';
 import {
-  clampAdminTwoColumnTitles, renderSkill, syncAdminTwoColumnViewport, tintHeaderValues, totals
+  renderSkill, syncAdminTwoColumnViewport, tintHeaderValues, totals
 } from '../features/skill/skill-view.js';
 import { loadUsers } from '../features/users/user-list.js';
 
@@ -53,7 +53,7 @@ export function render() {
     show('viewSkill');
     renderSkill();
   }
-  requestAnimationFrame(() => { syncAdminTwoColumnViewport(); clampAdminTwoColumnTitles(); });
+  requestAnimationFrame(() => { syncAdminTwoColumnViewport(); });
 }
 
 export async function switchTab(tab) {
