@@ -1,16 +1,48 @@
-// サイトのバージョンを更新する。
-//   node tools/update-version.mjs 4.37.97
+// サイトのバージョンを更新する。番号は自動で決まるので、指定しない。
+//   git fetch origin main && git merge origin/main
+//   node tools/update-version.mjs
+//   node tools/update-version.mjs --check   （mainへ取り込む直前の確認。mainより新しい番号かを見る）
+//
+// 番号は「日本時間の年月日＋その日の更新回数3桁」（例: 20261231001）。
+// 公開中（origin/main）の番号の次を付けるので、同じブランチで何度実行しても番号は進まない。
 //
 // index.html の meta と version.json を書き換え、CSS・JavaScriptの読み込みURLへ同じバージョンを付ける。
 // JavaScriptファイルを追加・削除・改名したときも、これを実行すると importmap と先読みの一覧が作り直される。
+import { execFileSync } from 'node:child_process';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
-const version = process.argv[2];
-if (!/^\d+\.\d+\.\d+$/.test(version || '')) {
-  console.error('使い方: node tools/update-version.mjs 4.37.97');
+const args = process.argv.slice(2);
+const checkOnly = args.length === 1 && args[0] === '--check';
+if (args.length && !checkOnly) {
+  console.error('番号は自動で決まります。引数なしで実行してください: node tools/update-version.mjs');
   process.exit(1);
 }
+
+const git = (...params) => execFileSync('git', params, { cwd: fileURLToPath(root), encoding: 'utf8' });
+git('fetch', '--quiet', 'origin', 'main');
+const publishedVersion = JSON.parse(git('show', 'origin/main:version.json')).version;
+
+function nextVersion(published) {
+  // 日本は夏時間がないので、常に UTC+9 時間。
+  const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10).replaceAll('-', '');
+  const [, day, count] = /^(\d{8})(\d{3})$/.exec(published) || [];
+  if (!day || day < today) return `${today}001`;
+  if (count === '999') throw new Error('1日の更新回数が999回を超えました。');
+  return `${day}${String(Number(count) + 1).padStart(3, '0')}`;
+}
+
+if (checkOnly) {
+  const { version: current } = JSON.parse(await readFile(new URL('version.json', root), 'utf8'));
+  if (!/^\d{11}$/.test(current) || (/^\d{11}$/.test(publishedVersion) && current <= publishedVersion)) {
+    console.error(`番号が古いままです（このブランチ ${current} / 公開中 ${publishedVersion}）。mainを取り込んでから、引数なしで実行し直してください。`);
+    process.exit(1);
+  }
+  console.log(`OK: ${current}（公開中 ${publishedVersion}）`);
+  process.exit(0);
+}
+const version = nextVersion(publishedVersion);
 
 // 公式サイト側で直接読み込まれるファイルと、importされないファイルは importmap に載せない。
 const isImported = file => !/^js\/(eamusement-|bootstrap\.js|version-check\.js)/.test(file);

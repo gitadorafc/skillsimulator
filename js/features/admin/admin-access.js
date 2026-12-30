@@ -21,7 +21,7 @@ export let primaryAdminEnabled = false;
 
 /* All accounts now use one visual UI version. Authorization remains separate. */
 export function updateAdminUiVersion() {
-  const version = document.querySelector('meta[name="app-version"]')?.content || '4.37.15';
+  const version = document.querySelector('meta[name="app-version"]')?.content || '';
   const value = `APP VERSION ${version}`;
   const label = document.querySelector('.app-code-version');
   if (label) label.textContent = value;
