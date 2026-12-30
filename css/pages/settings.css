@@ -198,13 +198,6 @@ body.light-mode .feature-settings-status[data-state="error"] {
   color: #fca5a5;
 }
 
-.tag-settings-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 8px;
-}
-
 body.light-mode .tag-settings-dialog {
   border-color: #94a3b8;
   background: #e2e8f0;
@@ -243,62 +236,24 @@ body.light-mode .feature-setting-select {
   color: #111827 !important;
 }
 
-/* Tag actions: explicit rows prevent status, add, and save from sharing an
-   implicit grid cell. Gap is retained on narrow modal widths. */
 body.admin-new-ui .admin-workspace-panel > .tag-settings-body {
+  display: grid;
+  gap: 12px;
   padding: 0;
   overflow: visible;
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto auto;
-  column-gap: 10px;
-  row-gap: 12px;
-  align-items: center;
 }
 
 body.admin-new-ui .admin-workspace-panel .tag-settings-body > p {
-  grid-column: 1/-1;
-  grid-row: 1;
-  margin-bottom: 0;
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-body.admin-new-ui .admin-workspace-panel .tag-settings-body > .tag-settings-rows {
-  grid-column: 1/-1;
-  grid-row: 2;
-}
-
-body.admin-new-ui .admin-workspace-panel .tag-settings-body > .tag-settings-status {
-  grid-column: 1/-1;
-  grid-row: 3;
   margin: 0;
+}
+
+body.admin-new-ui .admin-workspace-panel .tag-settings-status {
   min-height: 0;
-}
-
-body.admin-new-ui .admin-workspace-panel .tag-settings-actions {
-  grid-column: 3;
-  grid-row: 4;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
   margin: 0;
 }
 
-body.admin-new-ui .admin-workspace-panel .tag-settings-actions > #btnCancelTagSettings {
+body.admin-new-ui .admin-workspace-panel .tag-settings-status:empty {
   display: none;
-}
-
-body.admin-new-ui .admin-workspace-panel .tag-settings-actions #btnSaveTagSettings {
-  margin: 0 !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  padding: 0 14px !important;
-  line-height: 1 !important;
 }
 
 /* In-place completion feedback for administrator menu screens.

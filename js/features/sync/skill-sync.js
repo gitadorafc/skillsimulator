@@ -158,12 +158,12 @@ function renderSkillSyncBrowserGuide() {
 function openSkillSyncDialog() {
   closeMenu();
   renderSkillSyncBrowserGuide();
-  setSkillSyncStatus('待機中');
+  setSkillSyncStatus('');
   const title = $('skillSyncDialogTitle');
   const note = $('skillSyncDialogNote');
   if (title) title.textContent = '公式サイト同期';
   if (note) {
-    note.innerHTML = '<strong>実行前にe-amusementへログインしてください。</strong><br>同期用ブックマークを公式サイトで実行すると、同期するデータを選択できます。2回目以降も同じブックマークを使えます。';
+    note.innerHTML = '<strong>先にe-amusementへログインしてください。</strong><br>ブックマークを作るのは最初の1回だけです。2回目からは、公式サイトを開いてブックマークを押すだけです。';
   }
   const step3Note = $('skillSyncStep3Note');
   if (step3Note) {

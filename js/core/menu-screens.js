@@ -56,11 +56,7 @@ export function initAdminUnifiedMenuScreens() {
     const header = document.createElement('header');
     header.className = 'admin-workspace-header';
     header.append(title, actions);
-    if (maskId === 'skillRankingMask') {
-      // Ranking controls remain in their dedicated strip, below the shared header.
-      oldHeader.parentElement.before(header);
-      oldHeader.remove();
-    } else oldHeader.replaceWith(header);
+    oldHeader.replaceWith(header);
     mask.querySelector('.menu-screen-dialog')?.classList.add('admin-workspace-panel');
   }
 }

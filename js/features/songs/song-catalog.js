@@ -8,7 +8,7 @@ import { appState } from '../../core/state.js';
 import {
   activeInstrument, activeVersion, activeVersionId, switchInstrument
 } from '../../core/version-and-instrument.js';
-import { setupAdminCatalogFilters } from '../../admin-catalog-filters.js';
+import { closeCatalogFilters, setupAdminCatalogFilters } from '../../admin-catalog-filters.js';
 import { getAdminJacketUrls, loadAdminRegisteredJackets } from '../../admin-register-ui.js';
 import { getPartColorClass } from '../../card-renderer.js';
 import {
@@ -193,6 +193,14 @@ function renderSongCatalog() {
     <div class="user-list-page-summary">${offset + 1}～${Math.min(offset + SONG_CATALOG_PAGE_SIZE, total)}件 / ${total}件</div>`;
 }
 
+// お気に入りがまだ1曲もないときは、入れ方を案内する。
+function emptyCatalogMessage() {
+  const slot = songCatalogState.favoriteSlot;
+  return slot && !songFavoriteState.titles[slot].size
+    ? 'まだ曲がありません。「曲データ一覧」で曲を開くと、下の1・2・3のボタンで追加できます。'
+    : '該当する曲がありません。';
+}
+
 async function showSongCatalog() {
   if (songCatalogState.loading) {
     if (songCatalogState.favoriteSlot) songCatalogState.pendingFavoriteUpdate = true;
@@ -236,7 +244,12 @@ async function showSongCatalog() {
     songCatalogState.rows = mode === 'title' ? entries : filterSongCatalogEntries(entries, minLevel, maxLevel);
     songCatalogState.renderedSlot = songCatalogState.favoriteSlot;
     songCatalogState.page = 0;
-    $('songCatalogStatus').textContent = songCatalogState.rows.length ? '' : '該当する曲データがありません。';
+    $('songCatalogStatus').textContent = songCatalogState.rows.length ? '' : emptyCatalogMessage();
+    $('songCatalogCondition').textContent = [
+      $('songCatalogMode').selectedOptions[0].textContent, $('songCatalogDirection').selectedOptions[0].textContent,
+      ...(hotFilter === 'all' ? [] : [$('songCatalogHotFilter').selectedOptions[0].textContent]),
+      ...(minLevel == null && maxLevel == null ? [] : [`${minLevel ?? ''}～${maxLevel ?? ''}`])
+    ].join('・');
     renderSongCatalog();
     scrollSongCatalogToTop();
   } catch (error) {
@@ -354,7 +367,7 @@ async function toggleCatalogFavorite(button) {
       const visible = songCatalogState.rows.filter(entry => entry.title !== title);
       songCatalogState.rows = visible;
       renderSongCatalog();
-      if (!visible.length) $('songCatalogStatus').textContent = '該当する曲データがありません。';
+      if (!visible.length) $('songCatalogStatus').textContent = emptyCatalogMessage();
     }
   } catch (error) {
     $('songCatalogStatus').textContent = `お気に入りを変更できませんでした：${error?.message || '不明なエラー'}`;
@@ -432,7 +445,11 @@ export function bindSongCatalogEvents() {
   $('songCatalogMask').addEventListener('click', event => {
     if (event.target === $('songCatalogMask')) closeSongCatalog();
   });
-  $('btnShowSongCatalog').addEventListener('click', showSongCatalog);
+  $('btnShowSongCatalog').addEventListener('click', async () => {
+    await showSongCatalog();
+    // 条件の入力に誤りがあるときは、直せるように開いたままにする。
+    if (!$('songCatalogStatus').textContent) closeCatalogFilters();
+  });
   $('songCatalogHotFilter').addEventListener('change', () => {
     if (songCatalogState.favoriteSlot) showSongCatalog();
   });

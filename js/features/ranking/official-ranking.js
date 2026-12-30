@@ -123,7 +123,7 @@ function renderOfficialSkillRanking() {
 function showOfficialRankingUpdated(rows) {
   const capturedAt = rows?.[0]?.captured_at;
   $('officialSkillRankingUpdated').textContent = capturedAt
-    ? `最終更新：${new Date(capturedAt).toLocaleString('ja-JP')}`
+    ? `最終更新：${new Date(capturedAt).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })}`
     : '最終更新：未登録';
 }
 

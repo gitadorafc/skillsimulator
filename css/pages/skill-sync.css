@@ -1,231 +1,85 @@
 /* スキル同期と、同期方法の案内。 */
 
 .skill-sync-dialog {
-  width: min(520px,calc(100vw - 24px));
-  max-height: calc(100dvh - 28px);
   overflow-y: auto;
-  padding: 18px;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  background: #0f172a;
+  overscroll-behavior: contain;
   color: #f8fafc;
-  box-shadow: 0 20px 55px rgba(0,0,0,.52);
-}
-
-.skill-sync-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.skill-sync-head h3 {
-  margin: 2px 0 0;
-  font-size: 18px;
-}
-
-.skill-sync-kicker {
-  color: #60a5fa;
-  font-size: 10px;
-  font-weight: 900;
-}
-
-.skill-sync-close {
-  border: 0;
-  background: transparent;
-  color: #cbd5e1;
-  font-size: 24px;
-  line-height: 1;
 }
 
 .skill-sync-note {
-  padding: 11px;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #111827;
   color: #cbd5e1;
+}
+
+.skill-sync-note strong {
+  color: #f8fafc;
+  font-size: 15px;
+}
+
+.skill-sync-browser {
+  margin-top: 18px;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .skill-sync-step {
   display: grid;
   grid-template-columns: 28px minmax(0,1fr);
-  gap: 9px;
-  margin-top: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid #1e293b;
+  gap: 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid #334155;
+}
+
+.skill-sync-step:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
 }
 
 .skill-sync-step-no {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   background: var(--app-accent);
   color: #fff;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.skill-sync-actions {
-  display: flex;
-  gap: 7px;
-  margin-top: 8px;
-}
-
-#btnCopySkillSync,
-.btn-open-eamusement {
-  min-height: 38px;
-  padding: 0 12px;
-  border-radius: 7px;
-  font-size: 11px;
-  font-weight: 900;
-}
-
-#btnCopySkillSync {
-  border: 1px solid #475569;
-}
-
-.btn-open-eamusement {
-  width: 100%;
-  margin-top: 8px;
-  border: 1px solid #3caa2a;
-  background: #3caa2a;
-  color: #fff;
-}
-
-.skill-sync-status {
-  margin-top: 12px;
-  padding: 10px 11px;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #020617;
-  color: #94a3b8;
-  font-weight: 800;
-  white-space: pre-line;
-}
-
-.skill-sync-status.running {
-  color: #bfdbfe;
-  border-color: #1d4ed8;
-}
-
-.skill-sync-status.success {
-  color: #bbf7d0;
-  border-color: #15803d;
-}
-
-.skill-sync-status.error {
-  color: #fecaca;
-  border-color: #b91c1c;
-}
-
-.skill-sync-actions #btnCopySkillSync {
-  width: 100% !important;
-}
-
-.skill-sync-status-top {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  margin: 10px 0 4px !important;
-  padding: 10px 12px !important;
-  border-radius: 10px;
-  background: var(--panel, #111c30);
-  border: 1px solid #41536d;
+  font-size: 15px;
   font-weight: 800;
 }
 
-.skill-sync-browser-guide {
-  line-height: 1.7;
+.skill-sync-step > div > strong {
+  display: block;
+  font-size: 16px;
+  line-height: 28px;
 }
 
-/* ライバル管理 */
-/* スキル同期 */
-body.light-mode .skill-sync-dialog .skill-sync-browser-guide {
-  background: #fff !important;
-  border-color: #cbd5e1 !important;
-}
-
-body.light-mode .skill-sync-dialog .skill-sync-note {
-  background: #fff !important;
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
-  border-color: #cbd5e1 !important;
-}
-
-body.light-mode .skill-sync-dialog .skill-sync-note strong {
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
-}
-
-body.light-mode .skill-sync-dialog .skill-sync-status,
-body.light-mode .skill-sync-dialog .skill-sync-status-top {
-  background: #e2e8f0 !important;
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
-  border-color: #94a3b8 !important;
-}
-
-body.light-mode .skill-sync-dialog .skill-sync-status.running {
-  background: #dbeafe !important;
-  color: #1d4ed8 !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
-  border-color: var(--app-accent) !important;
-}
-
-body.light-mode .skill-sync-dialog .skill-sync-status.success {
-  background: #dcfce7 !important;
-  color: #166534 !important;
-  -webkit-text-fill-color: #166534 !important;
-  border-color: #22c55e !important;
-}
-
-body.light-mode .skill-sync-dialog .skill-sync-status.error {
-  background: #fee2e2 !important;
-  color: #b91c1c !important;
-  -webkit-text-fill-color: #b91c1c !important;
-  border-color: #ef4444 !important;
-}
-
-body.light-mode .skill-sync-dialog .skill-sync-step {
-  border-bottom-color: #94a3b8 !important;
-}
-
-body.light-mode .skill-sync-dialog #btnCopySkillSync {
-  background: #e2e8f0 !important;
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
-  border-color: #94a3b8 !important;
-}
-
-body.light-mode .skill-sync-dialog #btnCopySkillSync:not(:disabled):active {
-  background: #cbd5e1 !important;
-}
-
-body.light-mode .skill-sync-dialog #btnCopySkillSync:disabled {
-  background: #e5e7eb !important;
-  color: #94a3b8 !important;
-  -webkit-text-fill-color: #94a3b8 !important;
-  border-color: #cbd5e1 !important;
-}
-
-body.light-mode .skill-sync-dialog .btn-open-eamusement {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-body.light-mode .skill-sync-dialog .skill-sync-step-no {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-body.light-mode .skill-sync-encoding-note {
+.skill-sync-step p,
+.skill-sync-step .section-note {
   margin-top: 6px;
-  color: #64748b !important;
-  -webkit-text-fill-color: #64748b !important;
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* 共有ボタンなど、押す場所の印を文の中に入れる。 */
+.skill-sync-icon {
+  width: 21px;
+  height: 21px;
+  vertical-align: -4px;
+  fill: none;
+  stroke: #7db4fb;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skill-sync-button {
+  border: 0;
+}
+
+.skill-sync-step .skill-sync-button {
+  margin-top: 10px !important;
 }
 
 .skill-sync-card-warning {
@@ -235,555 +89,139 @@ body.light-mode .skill-sync-encoding-note {
   border-radius: 8px;
   background: rgba(245,158,11,.12);
   color: #fbbf24;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.55;
 }
 
 .skill-sync-android-note {
   margin-top: 8px;
   padding: 10px 12px;
-  border: 1px solid var(--app-accent);
+  border: 1px solid #334155;
   border-radius: 8px;
-  background: rgba(59,130,246,.10);
-  color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
-.skill-sync-android-note strong {
-  display: block;
-  margin-bottom: 4px;
-  color: #60a5fa;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.skill-sync-android-note span {
+.skill-sync-android-note :is(strong, span) {
   display: block;
 }
 
-body.light-mode .skill-sync-card-warning {
-  background: #fff7ed !important;
-  border-color: #f59e0b !important;
-  color: #92400e !important;
-  -webkit-text-fill-color: #92400e !important;
+.skill-sync-video {
+  margin-top: 10px;
+  border: 1px solid #5b7d99;
+  border-radius: 8px;
+  background: #1b2c42;
 }
 
-body.light-mode .skill-sync-android-note {
-  background: #eff6ff !important;
-  border-color: #93c5fd !important;
-  color: #1e293b !important;
-  -webkit-text-fill-color: #1e293b !important;
+.skill-sync-video summary {
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 46px;
+  cursor: pointer;
 }
 
-body.light-mode .skill-sync-android-note strong {
-  color: #1d4ed8 !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
-}
-
-.skill-sync-dialog .section-note,
-.skill-sync-dialog .skill-sync-browser-guide,
-.skill-sync-dialog .skill-sync-encoding-note {
-  color: var(--text) !important;
-  -webkit-text-fill-color: var(--text) !important;
-  opacity: 1 !important;
-}
-
-body.light-mode .skill-sync-dialog .section-note,
-body.light-mode .skill-sync-dialog .skill-sync-browser-guide,
-body.light-mode .skill-sync-dialog .skill-sync-encoding-note {
-  color: #1e293b !important;
-  -webkit-text-fill-color: #1e293b !important;
-}
-
-.skill-sync-visual-guide {
-  margin-top: 12px;
-}
-
-.sync-tutorial-video {
-  margin: 12px 0;
-  display: grid;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.sync-tutorial-video video {
+.skill-sync-video video {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 50dvh;
-  object-fit: contain;
+  max-height: 60dvh;
   background: #000;
-  border-radius: 8px;
+  object-fit: contain;
 }
 
-.sync-tutorial-download {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-
-.sync-visual-device {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: max-content;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 6px 10px;
-  border: 1px solid #334155;
-  border-radius: 9px;
-  background: #111827;
-  color: #e2e8f0;
-  font-size: 11px;
-}
-
-.sync-browser-mark {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-}
-
-.sync-browser-mark.safari {
-  overflow: hidden;
-  border: 2px solid #e2e8f0;
-  background: radial-gradient(circle at 50% 50%,#e0f2fe 0 18%,#38bdf8 20% 54%,var(--app-accent-pressed) 56% 100%);
-  box-shadow: inset 0 0 0 1px rgba(15,23,42,.22);
-}
-
-.sync-browser-mark.safari::before {
-  content: "";
-  position: absolute;
-  width: 2px;
-  height: 15px;
-  border-radius: 2px;
-  background: linear-gradient(to bottom,#ef4444 0 49%,#ffffff 50% 100%);
-  transform: rotate(45deg);
-  box-shadow: 0 0 1px rgba(15,23,42,.55);
-}
-
-.sync-browser-mark.safari::after {
-  content: "";
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px rgba(15,23,42,.25);
-}
-
-.sync-browser-mark.chrome {
-  background: conic-gradient(#dc2626 0 33%,#eab308 0 66%,#16a34a 0);
-}
-
-.sync-browser-mark.chrome::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border: 2px solid #dbeafe;
-  border-radius: 50%;
-  background: var(--app-accent);
-}
-
-.sync-visual-card {
-  display: grid;
-  grid-template-columns: 28px 118px minmax(0,1fr);
-  align-items: center;
-  gap: 9px;
-  margin-top: 9px;
-  padding: 10px;
-  border: 1px solid #334155;
-  border-radius: 11px;
-  background: #111827;
-}
-
-.sync-visual-no {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--app-accent);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.sync-visual-content {
-  min-width: 0;
-}
-
-.sync-visual-content > strong {
+.skill-sync-video a {
   display: block;
-  color: #f8fafc;
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 1.35;
-}
-
-.sync-visual-content p {
-  margin: 5px 0 0;
-  color: #94a3b8;
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.sync-visual-content .sync-bookmark-name {
-  color: #e2e8f0;
-  font-weight: 900;
-}
-
-.sync-bookmark-name small {
-  color: #94a3b8;
-  font-size: 8.5px;
-  font-weight: 700;
-}
-
-.sync-visual-primary {
-  width: 100%;
-  min-height: 36px;
-  margin-top: 7px;
-  padding: 6px 8px;
-  border: 1px solid var(--app-accent);
-  border-radius: 7px;
-  background: var(--app-accent);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  line-height: 1.25;
-}
-
-.sync-mini-copy,
-.sync-mini-browser,
-.sync-mini-edit {
-  width: 118px;
-  min-height: 82px;
-  overflow: hidden;
-  border: 1px solid #475569;
-  border-radius: 8px;
-  background: #1e293b;
-  box-shadow: 0 5px 12px rgba(0,0,0,.22);
-  color: #e2e8f0;
-}
-
-.sync-mini-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 7px;
-}
-
-.sync-mini-copy span {
-  color: var(--app-accent-pressed);
-  font-size: 7px;
-  font-weight: 900;
-}
-
-.sync-mini-copy strong {
-  font-size: 12px;
-  letter-spacing: .6px;
-}
-
-.sync-mini-copy i {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 27px;
-  margin-top: 3px;
-  border-radius: 5px;
-  background: var(--app-accent);
-  color: #fff;
-  font-style: normal;
-}
-
-.sync-mini-copy-icon svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sync-mini-address,
-.sync-mini-search {
-  margin: 6px;
-  padding: 5px 6px;
-  overflow: hidden;
-  border-radius: 5px;
-  background: #0f172a;
-  color: #cbd5e1;
-  font-size: 6.5px;
-  font-weight: 800;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.sync-mini-address strong {
-  float: right;
-  color: #fff;
-  font-size: 9px;
-}
-
-.sync-mini-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  height: 23px;
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-.sync-mini-toolbar-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #60a5fa;
-}
-
-.sync-mini-toolbar-icon svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sync-mini-callout {
-  margin: 0 6px 6px;
-  padding: 5px 3px;
-  border: 1px solid var(--app-accent);
-  border-radius: 5px;
-  background: #172554;
-  color: #bfdbfe;
-  font-size: 6.5px;
-  font-weight: 900;
+  padding: 13px 14px;
+  color: #93c5fd;
+  font-size: 14px;
   text-align: center;
 }
 
-.sync-mini-menu {
-  margin: 0 6px 6px;
-  padding: 4px;
-  border-radius: 5px;
-  background: #0f172a;
-  font-size: 6.5px;
+.skill-sync-status {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid #5b7d99;
+  border-radius: 8px;
+  background: #1b2c42;
+  color: #e6f0fa;
+  font-weight: 700;
+  white-space: pre-line;
 }
 
-.sync-mini-menu span,
-.sync-mini-menu strong {
-  display: block;
-  padding: 3px 4px;
+.skill-sync-status:empty {
+  display: none;
 }
 
-.sync-mini-menu strong {
-  border: 1px solid var(--app-accent);
-  border-radius: 4px;
+.skill-sync-status.running {
+  border-color: #3b82f6;
   color: #bfdbfe;
 }
 
-.sync-mini-edit {
-  padding: 7px;
+.skill-sync-status.success {
+  border-color: #22c55e;
+  background: #0d2a1b;
+  color: #bbf7d0;
 }
 
-.sync-mini-edit b {
-  display: block;
-  margin-bottom: 6px;
-  color: #f8fafc;
-  font-size: 7px;
+.skill-sync-status.error {
+  border-color: #ef4444;
+  background: #2b1017;
+  color: #fecaca;
 }
 
-.sync-mini-edit span,
-.sync-mini-edit strong {
-  display: block;
-  padding: 6px;
-  border: 1px solid #475569;
-  border-radius: 4px;
-  background: #0f172a;
-  font-size: 6.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+body.light-mode :is(.skill-sync-note strong, .skill-sync-video) {
+  color: #111827;
 }
 
-.sync-mini-edit strong {
-  margin-top: 5px;
-  border-color: var(--app-accent);
-  color: #bfdbfe;
-}
-
-.sync-mini-suggestion {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0 6px 6px;
-  padding: 6px;
-  border: 1px solid var(--app-accent);
-  border-radius: 5px;
-  background: #0f172a;
-  font-size: 6.5px;
-}
-
-.sync-mini-suggestion span {
-  color: #94a3b8;
-}
-
-.sync-mini-suggestion strong {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.sync-mini-globe {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 12px;
-  width: 12px;
-  height: 12px;
-  color: #94a3b8;
-}
-
-.sync-mini-globe svg {
-  width: 12px;
-  height: 12px;
-}
-
-.sync-mini-globe circle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-}
-
-.sync-mini-globe path {
-  fill: currentColor;
-}
-
-body.light-mode .sync-visual-device,
-body.light-mode .sync-visual-card {
-  border-color: #cbd5e1 !important;
-  background: #fff !important;
+body.light-mode :is(.skill-sync-note, .skill-sync-browser, .skill-sync-step p, .skill-sync-step .section-note, .skill-sync-android-note) {
   color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
 }
 
-body.light-mode .sync-visual-content > strong,
-body.light-mode .sync-visual-content .sync-bookmark-name {
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
+body.light-mode .skill-sync-step {
+  border-color: #cbd5e1;
 }
 
-body.light-mode .sync-visual-content p,
-body.light-mode .sync-bookmark-name small {
-  color: #64748b !important;
-  -webkit-text-fill-color: #64748b !important;
+body.light-mode .skill-sync-icon {
+  stroke: #1d4ed8;
 }
 
-body.light-mode .sync-visual-no,
-body.light-mode .sync-visual-primary {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
+body.light-mode .skill-sync-video a {
+  color: #1d4ed8;
 }
 
-body.light-mode .sync-mini-copy,
-body.light-mode .sync-mini-browser,
-body.light-mode .sync-mini-edit {
-  border-color: #94a3b8 !important;
-  background: #f1f5f9 !important;
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
-  box-shadow: 0 4px 10px rgba(15,23,42,.12) !important;
+body.light-mode :is(.skill-sync-video, .skill-sync-android-note) {
+  border-color: #94a3b8;
+  background: #fff;
 }
 
-body.light-mode .sync-mini-address,
-body.light-mode .sync-mini-search,
-body.light-mode .sync-mini-menu,
-body.light-mode .sync-mini-edit span,
-body.light-mode .sync-mini-edit strong,
-body.light-mode .sync-mini-suggestion {
-  background: #ffffff !important;
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
+body.light-mode .skill-sync-card-warning {
+  background: #fff7ed;
+  color: #92400e;
 }
 
-body.light-mode .sync-mini-address strong,
-body.light-mode .sync-mini-edit b {
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
+body.light-mode .skill-sync-status {
+  background: #eff6ff;
+  color: #1e3a8a;
 }
 
-body.light-mode .sync-mini-callout {
-  background: #eff6ff !important;
-  color: #1d4ed8 !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
+body.light-mode .skill-sync-status.success {
+  background: #dcfce7;
+  color: #166534;
 }
 
-body.light-mode .sync-mini-menu strong {
-  color: #1d4ed8 !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
+body.light-mode .skill-sync-status.error {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
-body.light-mode .sync-mini-toolbar {
-  color: #64748b !important;
-  -webkit-text-fill-color: #64748b !important;
-}
-
-@media (max-width: 420px) {
-  .skill-sync-dialog {
-    padding: 14px;
-  }
-
-  .sync-visual-card {
-    grid-template-columns: 24px 86px minmax(0,1fr);
-    gap: 7px;
-    padding: 8px;
-  }
-
-  .sync-visual-no {
-    width: 23px;
-    height: 23px;
-    font-size: 10px;
-  }
-
-  .sync-mini-copy,
-  .sync-mini-browser,
-  .sync-mini-edit {
-    width: 86px;
-    min-height: 74px;
-  }
-
-  .sync-visual-content > strong {
-    font-size: 11px;
-  }
-
-  .sync-visual-content p {
-    font-size: 8.5px;
-  }
-
-  .sync-visual-primary {
-    min-height: 34px;
-    font-size: 9px;
-  }
-}
-
-/* Consistent legible help text throughout the admin menus, in both themes.
-   Avoid song-card metrics/badges: their fixed layout is intentionally unchanged. */
-body.admin-new-ui :is(.feature-setting-row small, .feature-settings-status, .mypage-sheet .section-note, .mypage-x-block .section-note, .tag-settings-body > p, .tag-settings-status, .account-switch-note, .account-switch-status, .feedback-env-note, .feedback-history-date, .feedback-history-status, .skill-sync-note, .skill-sync-status, .skill-share-note, .section-note) {
+/* 各メニュー画面の説明文は、どちらのテーマでも同じ読みやすい大きさにする。 */
+body.admin-new-ui :is(.feature-setting-row small, .feature-settings-status, .mypage-sheet .section-note, .tag-settings-body > p, .tag-settings-status, .account-switch-note, .account-switch-status, .feedback-history-date, .feedback-history-status, .skill-sync-note, .skill-sync-status, .section-note) {
   font-size: 14px !important;
   line-height: 1.55;
 }

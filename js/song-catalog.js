@@ -56,12 +56,11 @@ export function filterSongCatalogEntries(entries, minLevel = null, maxLevel = nu
 export function renderSongCatalogDetails(song) {
   const sections = [
     ['DM', MASTER_PARTS.slice(0, 4)],
-    ['GF Guitar', MASTER_PARTS.slice(4, 8)],
-    ['GF Bass', MASTER_PARTS.slice(8, 12)]
+    ['Guitar', MASTER_PARTS.slice(4, 8)],
+    ['Bass', MASTER_PARTS.slice(8, 12)]
   ];
   return `<table class="song-catalog-detail-table" aria-label="${escapeHtml(song.title)}の難易度">
-    <thead><tr><th scope="col"><div class="song-catalog-favorite-buttons" aria-label="お気に入りリストに追加・削除">${[1, 2, 3].map(slot =>
-      `<button type="button" data-favorite-slot="${slot}" aria-label="お気に入り${slot}に追加" title="お気に入り${slot}">${slot}</button>`).join('')}</div></th>${['BSC', 'ADV', 'EXT', 'MAS'].map(part =>
+    <thead><tr><td></td>${['BSC', 'ADV', 'EXT', 'MAS'].map(part =>
       `<th scope="col"><span class="p-badge ${getPartColorClass(part)}">${part}</span></th>`).join('')}</tr></thead>
     <tbody>${sections.map(([name, parts]) => `
       <tr><th scope="row" class="${name === 'DM' ? 'song-catalog-dm' : 'song-catalog-gf'}">${name}</th>${parts.map(part => {
@@ -69,5 +68,8 @@ export function renderSongCatalogDetails(song) {
         return `<td>${level == null || level === '' || !Number.isFinite(Number(level))
           ? '－' : `<button type="button" class="song-catalog-level-button" data-catalog-part="${part}" aria-label="${name} ${part.slice(0, 3)} ${Number(level).toFixed(2)} を登録・編集">${Number(level).toFixed(2)}</button>`}</td>`;
       }).join('')}</tr>`).join('')}</tbody>
-  </table>`;
+  </table>
+  <p class="song-catalog-detail-note">数値を押すと、スコアを登録・編集できます。</p>
+  <div class="song-catalog-favorite-buttons" role="group" aria-label="お気に入りリストに追加・削除"><span>お気に入りに追加</span>${[1, 2, 3].map(slot =>
+    `<button type="button" data-favorite-slot="${slot}" aria-label="お気に入り${slot}に追加" title="お気に入り${slot}">${slot}</button>`).join('')}</div>`;
 }

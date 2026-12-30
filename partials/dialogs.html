@@ -9,10 +9,7 @@
       <div id="tagSettingsRows" class="tag-settings-rows"></div>
       <button id="btnAddTagSetting" type="button" class="tag-settings-add">＋ タグを追加</button>
       <div id="tagSettingsStatus" class="tag-settings-status" aria-live="polite"></div>
-      <div class="tag-settings-actions">
-        <button id="btnCancelTagSettings" type="button" class="btn-cancel">戻る</button>
-        <button id="btnSaveTagSettings" type="button" class="btn-submit">保存する</button>
-      </div>
+      <button id="btnSaveTagSettings" type="button" class="btn-submit">保存する</button>
     </div>
   </div>
 </div>
@@ -21,40 +18,32 @@
   <div class="skill-history-dialog menu-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="skillHistoryTitle">
     <div class="skill-history-head">
       <div>
-        <strong id="skillHistoryTitle">現在のスキル対象を共有・保存</strong>
+        <strong id="skillHistoryTitle">共有・保存</strong>
         <div id="skillHistoryContext" class="skill-history-context"></div>
       </div>
       <button id="btnCloseSkillHistory" type="button">戻る</button>
     </div>
     <div class="skill-history-body menu-screen-body">
       <div id="skillHistoryListView">
-        <div id="skillHistoryUnifiedControls">
-          <div class="skill-history-control-row">
-            <span class="skill-history-control-label" id="skillHistoryInstrumentLabel">対象機種</span>
-            <div class="skill-history-unified-select" role="group" aria-labelledby="skillHistoryInstrumentLabel">
-              <button type="button" class="skill-history-save-option" data-skill-unified-selection="GF" aria-pressed="false">GF</button>
-              <button type="button" class="skill-history-save-option" data-skill-unified-selection="DM" aria-pressed="false">DM</button>
-              <button type="button" class="skill-history-save-option" data-skill-unified-selection="BOTH" aria-pressed="false">両方</button>
-            </div>
-          </div>
-          <div class="skill-history-control-row">
-            <span class="skill-history-control-label" id="skillHistoryActionLabel">実行操作</span>
-            <div class="skill-history-unified-actions" role="group" aria-labelledby="skillHistoryActionLabel">
-              <button id="btnUnifiedSkillShare" type="button" class="skill-history-unified-action">画像を共有</button>
-              <button id="btnUnifiedSkillSave" type="button" class="skill-history-unified-action">履歴に保存</button>
-              <button id="btnUnifiedSkillSaveShare" type="button" class="skill-history-unified-action">保存して共有</button>
-            </div>
-          </div>
+        <div class="skill-history-label" id="skillHistoryInstrumentLabel">機種を選ぶ</div>
+        <div class="skill-history-choices" role="group" aria-labelledby="skillHistoryInstrumentLabel">
+          <button type="button" data-skill-unified-selection="GF" aria-pressed="false">GF</button>
+          <button type="button" data-skill-unified-selection="DM" aria-pressed="false">DM</button>
+          <button type="button" data-skill-unified-selection="BOTH" aria-pressed="false">両方</button>
         </div>
-        <div id="skillHistoryStatus" class="skill-history-status"></div>
+        <div class="skill-history-label" id="skillHistoryActionLabel">いまのスキル対象を</div>
+        <div class="skill-history-actions" role="group" aria-labelledby="skillHistoryActionLabel">
+          <button id="btnUnifiedSkillShare" type="button">画像を共有</button>
+          <button id="btnUnifiedSkillSave" type="button">履歴に保存</button>
+          <button id="btnUnifiedSkillSaveShare" type="button">保存して共有</button>
+        </div>
+        <div id="skillHistoryStatus" class="skill-history-status" role="status" aria-live="polite"></div>
         <div id="skillHistoryListTitle" class="skill-history-list-title">保存履歴</div>
         <div id="skillHistoryList" class="skill-history-list"></div>
         <button id="btnLoadMoreSkillHistory" type="button" class="skill-history-more hidden">さらに読み込む</button>
       </div>
       <div id="skillHistoryPreviewView" class="hidden">
-        <div class="skill-history-preview-actions">
-          <button id="btnShareSkillHistory" type="button" class="skill-history-share">共有する</button>
-        </div>
+        <button id="btnShareSkillHistory" type="button" class="skill-history-share">この画像を共有</button>
         <img id="skillHistoryPreviewImage" class="skill-history-preview-image" alt="保存したスキル対象の共有画像">
       </div>
     </div>
@@ -64,42 +53,33 @@
 
 <div id="skillRankingMask" class="site-dialog-mask">
   <div class="skill-ranking-dialog menu-screen-dialog">
-    <div class="skill-ranking-head">
-      <div class="skill-ranking-head-row">
-        <div>
-          <div class="skill-ranking-title-line">
-            <strong>スキル対象ランキング</strong>
-          </div>
-          <div id="skillRankingContext" class="skill-ranking-context"></div>
-        </div>
-        <button id="btnCloseSkillRanking" type="button">戻る</button>
+    <div class="skill-ranking-head-row">
+      <div>
+        <strong>スキル対象ランキング</strong>
+        <div id="skillRankingContext" class="skill-ranking-context"></div>
       </div>
-      <div class="skill-ranking-fixed-controls">
+      <button id="btnCloseSkillRanking" type="button">戻る</button>
+    </div>
+    <div class="skill-ranking-fixed-controls">
         <div class="skill-ranking-range">
           <select id="skillRankingMin" aria-label="TOTALスキル下限"></select>
           <div class="skill-ranking-range-separator">～</div>
           <select id="skillRankingMax" aria-label="TOTALスキル上限"></select>
           <button id="btnLoadSkillRanking" type="button" class="skill-ranking-load">表示</button>
         </div>
-        <div class="skill-ranking-control-labels">
-          <div id="skillRankingStatus" class="skill-ranking-status"></div>
-          <div class="skill-ranking-sort-label">並び順</div>
-        </div>
         <div class="skill-ranking-controls">
           <div class="skill-ranking-tabs">
             <button type="button" class="skill-ranking-tab active" data-ranking-category="HOT">HOT</button>
             <button type="button" class="skill-ranking-tab" data-ranking-category="OTHER">OTHER</button>
           </div>
-          <label class="skill-ranking-sort-wrap">
-            <select id="skillRankingSort">
-              <option value="percentage">割合</option>
-              <option value="title">曲名</option>
-              <option value="average">スキル値平均</option>
-              <option value="comparison">平均との比較</option>
-            </select>
-          </label>
+          <select id="skillRankingSort" aria-label="並び順">
+            <option value="percentage">割合順</option>
+            <option value="title">曲名順</option>
+            <option value="average">平均スキル順</option>
+            <option value="comparison">平均との差順</option>
+          </select>
         </div>
-      </div>
+        <div id="skillRankingStatus" class="skill-ranking-status" role="status" aria-live="polite"></div>
     </div>
     <div class="skill-ranking-body">
       <div id="skillRankingList" class="skill-ranking-list"></div>
@@ -309,26 +289,16 @@
       <button id="btnCloseFeedback" type="button">戻る</button>
     </div>
     <div class="feedback-body menu-screen-body">
-      <label for="feedbackCategory">種類</label>
-      <select id="feedbackCategory">
-        <option value="request">要望</option>
-        <option value="bug">不具合報告</option>
-      </select>
-
-      <div class="feedback-env-grid">
-        <div>
-          <label for="feedbackDevice">機種名</label>
-          <input id="feedbackDevice" type="text" maxlength="100" placeholder="例：iPhone 17 Pro">
-        </div>
-        <div>
-          <label for="feedbackBrowser">ブラウザ</label>
-          <input id="feedbackBrowser" type="text" maxlength="100" placeholder="例：Safari">
-        </div>
-      </div>
-      <div class="feedback-env-note">ご利用環境（任意）</div>
+      <choice-buttons id="feedbackCategory" class="score-choices" role="group" aria-label="種類"><button type="button" data-value="request">要望</button><button type="button" data-value="bug">不具合</button></choice-buttons>
 
       <label for="feedbackMessage">内容</label>
       <textarea id="feedbackMessage" maxlength="2000" placeholder="内容を入力してください"></textarea>
+
+      <label for="feedbackDevice">お使いの環境<span class="feedback-optional">（任意）</span></label>
+      <div class="feedback-env-grid">
+        <input id="feedbackDevice" type="text" maxlength="100" placeholder="例：iPhone 17 Pro" aria-label="機種名（任意）">
+        <input id="feedbackBrowser" type="text" maxlength="100" placeholder="例：Safari" aria-label="ブラウザ（任意）">
+      </div>
 
       <div id="feedbackStatus" class="feedback-status"></div>
       <button id="btnSubmitFeedback" type="button" class="btn-submit">送信する</button>
@@ -336,7 +306,7 @@
       <div class="feedback-history-divider"></div>
       <div class="feedback-history-head">
         <strong>送信履歴</strong>
-        <span>管理者からの返信は1回のみです</span>
+        <span>返信は1回のみです</span>
       </div>
       <div id="feedbackHistory" class="feedback-history">
         <div class="feedback-history-empty">読み込み中...</div>
@@ -350,14 +320,14 @@
     <div class="app-menu-head"><strong id="howToTitle">使い方</strong><button id="btnCloseHowTo" type="button">戻る</button></div>
     <div class="howto-body menu-screen-body">
       <nav class="howto-index" aria-label="使い方の目次">
-        <strong>項目を選んで移動</strong>
+        <strong>目次</strong>
         <div class="howto-index-links">
           <a href="#howto-instrument">GF / DM</a><a href="#howto-sync">公式サイト同期</a>
-          <a href="#howto-scores">スコア登録</a><a href="#howto-rivals">ライバル管理</a>
+          <a href="#howto-scores">スコア登録</a><a href="#howto-rivals">ライバル</a>
           <a href="#howto-score-detail">登録曲詳細</a><a href="#howto-ranking">スキル対象ランキング</a>
           <a href="#howto-share">共有・保存</a><a href="#howto-history">保存履歴</a>
           <a href="#howto-tags">タグ設定</a><a href="#howto-catalog">曲データ一覧</a>
-          <a href="#howto-favorites">お気に入りリスト</a><a href="#howto-official">公式スキルランキング</a>
+          <a href="#howto-favorites">お気に入りリスト</a><a href="#howto-song-players">曲からプレイヤーを探す</a><a href="#howto-official">公式スキルランキング</a>
           <a href="#howto-board">掲示板</a><a href="#howto-mypage">マイページ</a><a href="#howto-settings">機能設定</a>
           <a href="#howto-accounts">ユーザー切替</a><a href="#howto-feedback">要望・不具合報告</a>
           <a href="#howto-tutorial">チュートリアル</a><a href="#howto-support">運営を支援する</a>
@@ -398,7 +368,7 @@
       </section>
       <section id="howto-history">
         <b>保存履歴と比較する</b>
-        <p>保存履歴の「比較」を押すと、当時と現在のスキル対象を曲名・パート単位で比較できます。履歴をタップすると当時の画像を確認して共有できます。</p>
+        <p>保存履歴の「比較」を押すと、当時と現在のスキル対象を曲名・パート単位で比較できます。「表示」を押すと、当時の画像を確認して共有できます。</p>
       </section>
       <section id="howto-tags">
         <b>タグで登録曲を整理する</b>
@@ -407,15 +377,19 @@
       </section>
       <section id="howto-catalog">
         <b>曲データ一覧を見る</b>
-        <p>メニュー →「曲データ一覧」で曲名順、GF難易度順、DM難易度順を選び、フィルタで「すべて／HOT／OTHER」を指定して「一覧を表示」を押します。</p>
+        <p>メニュー →「曲データ一覧」で「絞り込み」を押すと、曲名順・GF難易度順・DM難易度順や「すべて／HOT／OTHER」を選べます。選んだら「一覧を表示」を押します。</p>
         <p>難易度順では下限・上限も指定できます。曲をタップすると全パートの難易度が見られ、難易度の数値をタップするとその曲・パートのスコアを登録・編集できます。</p>
       </section>
       <section id="howto-favorites">
         <b>お気に入りリストを使う</b>
-        <p>「曲データ一覧」で曲を開き、難易度表の左上にある1・2・3をタップすると、対応するお気に入りリストに追加できます。</p>
+        <p>「曲データ一覧」で曲を開き、難易度表の下にある1・2・3をタップすると、対応するお気に入りリストに追加できます。</p>
         <p>選択済みのボタンをもう一度タップすると解除できます。曲は複数のリストに入れられます。メニュー →「お気に入り」を開き、上の3つのボタンでリストを切り替えます。</p>
         <p>リスト名は上部の入力欄で変更して「名前を保存」を押します。曲名順は昇順、難易度順は降順が初期設定です。</p>
         <p>並び順・難易度の下限と上限を変えると自動で絞り込まれ、難易度をタップすれば登録・編集できます。</p>
+      </section>
+      <section id="howto-song-players">
+        <b>曲からプレイヤーを探す</b>
+        <p>メニュー →「曲からプレイヤーを探す」で曲名を入力して候補から選ぶと、その曲がスキル対象に入っているプレイヤーが一覧で見られます。</p>
       </section>
       <section id="howto-official">
         <b>公式スキルランキングを見る</b>
@@ -463,16 +437,16 @@
 <div id="rivalManageMask" class="site-dialog-mask">
   <div class="rival-manage-dialog menu-screen-dialog">
     <div class="app-menu-head">
-      <strong>ライバル管理</strong>
+      <strong>ライバル</strong>
       <button id="btnCloseRivalManage" type="button">戻る</button>
     </div>
-    <div class="section-note rival-manage-note">ライバルのTOTALスキルを確認できます。ユーザー名をタップするとスキル対象を表示します。GF / DMそれぞれ最大10件です。</div>
+    <div class="section-note rival-manage-note">名前を押すと、その人のスキル対象が見られます。追加は「ユーザー」タブの☆からできます。</div>
     <div class="rival-manage-block">
-      <div class="mypage-section-title"><strong>GF</strong> ライバル <span>最大10件</span></div>
+      <div class="mypage-section-title">GF <span>（最大10人）</span></div>
       <div id="favoriteUserListGF" class="favorite-user-list"></div>
     </div>
     <div class="rival-manage-block">
-      <div class="mypage-section-title"><strong>DM</strong> ライバル <span>最大10件</span></div>
+      <div class="mypage-section-title">DM <span>（最大10人）</span></div>
       <div id="favoriteUserListDM" class="favorite-user-list"></div>
     </div>
   </div>
@@ -509,15 +483,11 @@
     <div id="mypageSaveStatus" class="admin-menu-save-status" aria-live="polite"></div>
 
     <div class="mypage-account-actions">
-      <div class="danger-zone">
-        <button id="btnDeleteAccount" class="btn-danger-wide">ユーザー削除</button>
-      </div>
-      <div class="mypage-logout-zone">
-        <button id="btnLogout" class="btn-cancel mypage-logout">ログアウト</button>
-      </div>
-      <div id="mypageUserSwitchBlock" class="mypage-user-switch hidden">
-        <button id="btnMypageUserSwitch" type="button" class="btn-name-change mypage-user-switch-button app-primary-button">ユーザー切替</button>
-      </div>
+      <button id="btnMypageUserSwitch" type="button" class="app-primary-button hidden">ユーザー切替</button>
+      <button id="btnLogout" type="button" class="btn-cancel">ログアウト</button>
+    </div>
+    <div class="mypage-delete">
+      <button id="btnDeleteAccount" type="button">ユーザー削除</button>
     </div>
   </div>
 </div>
@@ -539,8 +509,6 @@
       「同期用ブックマーク」を使ってスキル対象を取得します。2回目以降も同じブックマークを使えます。
     </div>
 
-    <div id="skillSyncStatus" class="skill-sync-status skill-sync-status-top">待機中</div>
-
     <div id="skillSyncVisualGuide" class="skill-sync-visual-guide hidden"></div>
 
     <div id="skillSyncLegacyGuide">
@@ -552,9 +520,7 @@
         <div class="section-note skill-sync-encoding-note">
           ※保存後、URL内の一部記号が「%○○」の形式に変換される場合がありますが、正常です。
         </div>
-        <div class="skill-sync-actions">
-          <button id="btnCopySkillSync" type="button">コードをコピー</button>
-        </div>
+        <button id="btnCopySkillSync" type="button" class="skill-sync-button">コードをコピー</button>
       </div>
     </div>
 
@@ -566,13 +532,13 @@
           開いたページでログイン状態を確認し、そのページを開いたまま、作成した同期用ブックマークを開きます。
         </div>
         <div class="skill-sync-card-warning">
-          ⚠️ この時、複数カードがある場合、参照するカードが合っているかご確認ください。
+          この時、複数カードがある場合、参照するカードが合っているかご確認ください。
         </div>
         <div id="skillSyncLegacyChromeNote" class="skill-sync-android-note">
           <strong>Android版Chromeをご利用の場合</strong>
           <span>ブックマーク一覧から同期用ブックマークを開いても動作しない場合があります。その場合は、Chromeのアドレスバーに作成したブックマークの名前を入力し、表示された候補から同期用ブックマークを選択してください。</span>
         </div>
-        <button id="btnOpenEamusement" type="button" class="btn-open-eamusement">GITADORA公式サイトを開く</button>
+        <button id="btnOpenEamusement" type="button" class="skill-sync-button">GITADORA公式サイトを開く</button>
       </div>
     </div>
 
@@ -585,6 +551,8 @@
     </div>
     </div>
 
+    <!-- 進み具合は、どこまでスクロールしていても見えるように画面の下に出す。 -->
+    <div id="skillSyncStatus" class="skill-sync-status" role="status" aria-live="polite"></div>
   </div>
 </div>
 

@@ -60,7 +60,7 @@ export async function checkAdminAccess({ adminCheck = isAdmin(), tagData } = {})
   $('btnMenuTags')?.classList.remove('hidden');
   $('recordTagFilterField')?.classList.remove('hidden');
   $('scoreTagGroup')?.classList.remove('hidden');
-  $('mypageUserSwitchBlock')?.classList.remove('hidden');
+  $('btnMypageUserSwitch')?.classList.remove('hidden');
   $('btnMenuSkillRanking')?.classList.remove('hidden');
   $('btnMenuSkillShareHistory')?.classList.remove('hidden');
   $('menuOfuseSupport')?.classList.remove('hidden');

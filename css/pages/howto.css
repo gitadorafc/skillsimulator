@@ -14,19 +14,7 @@
 }
 
 .howto-body section {
-  padding: 12px 0;
   border-bottom: 1px solid #1e293b;
-}
-
-.howto-body b {
-  font-size: 13px;
-}
-
-.howto-body p {
-  font-size: 11px;
-  line-height: 1.65;
-  color: #cbd5e1;
-  margin: 5px 0 0;
 }
 
 /* メニュー内の画面から、該当項目の使い方だけを前面で読めるようにする。 */
@@ -90,33 +78,29 @@
   overflow-anchor: none;
 }
 
-.howto-index {
-  padding: 12px;
-  margin-top: 8px;
-  border: 1px solid #334155;
-  border-radius: 9px;
-  background: #111827;
-}
-
 .howto-index > strong {
   display: block;
-  font-size: 12px;
-  margin-bottom: 9px;
+  margin-bottom: 4px;
+  font-size: 15px;
 }
 
+/* 押しやすい2列の目次。 */
 .howto-index-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  column-gap: 14px;
 }
 
 .howto-index-links a {
-  padding: 6px 9px;
-  border: 1px solid #475569;
-  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 2px;
+  border-bottom: 1px solid #334155;
   color: #93c5fd;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
   text-decoration: none;
 }
 
@@ -139,20 +123,13 @@
   display: none;
 }
 
-body.light-mode .howto-index {
-  background: #fff;
-  border-color: #94a3b8;
-  color: #0f172a;
-}
-
 body.light-mode .howto-index-links a {
+  border-color: #cbd5e1;
   color: #1d4ed8;
-  border-color: #94a3b8;
 }
 
 .howto-body section p {
   margin: 9px 0 0;
-  line-height: 1.8;
   overflow-wrap: anywhere;
 }
 
@@ -164,24 +141,15 @@ body.light-mode .howto-index-links a {
   margin: 8px 0 0;
   padding: 0 0 0 1.5em;
   list-style: disc outside;
-  color: #cbd5e1;
-  font-size: 11px;
-  line-height: 1.8;
 }
 
 .howto-body section li {
   display: list-item;
-  font-size: inherit;
-  line-height: inherit;
   overflow-wrap: anywhere;
 }
 
 .howto-body section li + li {
   margin-top: 4px;
-}
-
-body.light-mode .howto-body section ul {
-  color: #334155;
 }
 
 /* 各画面の右上のボタン。「戻る」はどの画面でも同じ位置・大きさ・言葉にする。 */
@@ -219,20 +187,28 @@ body.admin-new-ui.light-mode :is(.admin-workspace-actions > button, .screen-clos
   border-color: #94a3b8 !important;
 }
 
-body.admin-new-ui #howToMask .howto-body :is(p, li) {
-  font-size: 14px !important;
-  line-height: 1.65;
+.howto-body section {
+  padding: 18px 0;
 }
 
-body.admin-new-ui #howToMask .howto-body section b {
+.howto-body section b {
+  font-size: 17px;
+}
+
+.howto-body section :is(p, li) {
+  color: #dbe4ef;
   font-size: 15px;
+  line-height: 1.7;
 }
 
-body.admin-new-ui #howToMask .howto-index > strong {
-  font-size: 14px;
+#howToMask.howto-contextual .howto-body section {
+  padding-top: 0;
 }
 
-body.admin-new-ui #howToMask .howto-index-links a {
-  font-size: 13px;
-  line-height: 1.45;
+body.light-mode .howto-body section {
+  border-color: #cbd5e1;
+}
+
+body.light-mode .howto-body section :is(p, li) {
+  color: #334155;
 }

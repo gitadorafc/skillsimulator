@@ -156,7 +156,7 @@ export async function init() {
       applyDisplayCustomization(false);
       applyLightMode(false);
       $('btnAdmin').classList.add('hidden');
-      $('mypageUserSwitchBlock')?.classList.add('hidden');
+      $('btnMypageUserSwitch')?.classList.add('hidden');
       closeSkillTargetRanking();
       closeSongPlayers();
       closeSkillHistory();

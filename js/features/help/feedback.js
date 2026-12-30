@@ -1,5 +1,6 @@
 // 要望・不具合の送信画面。
 import { $ } from '../../utils/dom.js';
+import '../../utils/choice-buttons.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { closeMenu, openMenu } from '../../core/menu.js';
 import { syncGlobalModalScrollLock } from '../../core/scroll.js';
