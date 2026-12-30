@@ -55,11 +55,12 @@ export async function renderAdminJacketSkillShareFile({
   const comparisonVisibleRows = Math.max(comparisonHotRows.length, comparisonOtherRows.length, 1);
   const comparisonCardsBottom = comparisonCardsTop + comparisonVisibleRows * comparisonCardH + Math.max(0, comparisonVisibleRows - 1) * comparisonCardGap;
   const H = isComparison ? Math.max(580, comparisonCardsBottom + 96) : 2180;
-  const W = isComparison ? 1540 : 1400;
+  // 横幅は曲カードの中身がちょうど収まる幅。広げると、スマホで見たときに文字が小さくなる。
+  const W = isComparison ? 1390 : 1080;
   const rowH = 72;
   // Export at higher pixel density so small jackets, and labels
   // remain sharp when viewing the full saved PNG. Logical layout is unchanged.
-  const exportScale = 1.5;
+  const exportScale = isComparison ? 1.5 : 1.8;
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * exportScale);
   canvas.height = Math.round(H * exportScale);
@@ -160,6 +161,13 @@ export async function renderAdminJacketSkillShareFile({
     const chars = [...source];
     while (chars.length > 1 && c.measureText(chars.join('') + '…').width > maxWidth) chars.pop();
     return chars.join('') + '…';
+  };
+  // 長い曲名は、まず文字を小さくして収め、それでも入らないときだけ末尾を省く。
+  const drawTitle = (value, x, y, maxWidth, size) => {
+    setFont(size);
+    const width = c.measureText(String(value || '')).width;
+    const fitted = Math.max(size * .78, Math.min(size, size * maxWidth / width));
+    drawText(fitText(value, maxWidth, fitted), x, y, fitted, '#ddd6fe');
   };
   const drawBox = (left, top, width, height, radius, bg, border = '', lineWidth = 1.5) => {
     c.beginPath();
@@ -272,7 +280,7 @@ export async function renderAdminJacketSkillShareFile({
     drawText(label, left + 20, top + height / 2, 21, fg);
   };
 
-  const margin = 54;
+  const margin = 30;
   const right = W - margin;
   const total = Number(target.total || 0);
   c.fillStyle = '#0b1220';
@@ -342,10 +350,9 @@ export async function renderAdminJacketSkillShareFile({
       drawSkill(value, total, centerX, summaryTop + 65, 42, 'center');
     });
 
-  const columnGap = 20;
+  const columnGap = 14;
   const columnW = (W - margin * 2 - columnGap) / 2;
   const otherLeft = margin + columnW + columnGap;
-  const titleColor = '#ddd6fe';
   const textColor = '#edf8ff';
 
   // 曲カード。横並びオフのスマホと同じ並べ方（上に曲名、下にオプション・達成率・スキル値）。
@@ -360,7 +367,7 @@ export async function renderAdminJacketSkillShareFile({
       const skill = Number(row.skill || 0);
       const skillSize = 25;
       const lineY = top + 46;
-      drawText(fitText(row.title, skillRight - contentX, 20), contentX, top + 20, 20, titleColor);
+      drawTitle(row.title, contentX, top + 20, skillRight - contentX, 20);
       drawOption(row, contentX, lineY, 54, 23);
       drawRate(row, skillRight - numberWidth('200.00', skillSize) - 16, lineY, 19, textColor);
       drawSkill(skill, skill * 50, skillRight, lineY, skillSize);
@@ -375,7 +382,7 @@ export async function renderAdminJacketSkillShareFile({
       drawCard(row, left, top, columnW, comparisonCardH);
       const contentX = drawArtAndChart(row, left + 16, top + 16, comparisonCardH - 32, 70) + 14;
       const cardRight = left + columnW - 18;
-      drawText(fitText(row.title, cardRight - contentX, 22), contentX, top + 25, 22, titleColor);
+      drawTitle(row.title, contentX, top + 25, cardRight - contentX, 22);
       const size = 19;
       const skillSize = 22;
       const optionX = contentX + 48;
