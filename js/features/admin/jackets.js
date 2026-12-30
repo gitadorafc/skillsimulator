@@ -1,6 +1,6 @@
 // 管理画面のジャケット画像の登録・変更。
 import { $ } from '../../utils/dom.js';
-import { fetchJacketManifest, normalizeJacketTitle } from '../../utils/jacket-manifest.js';
+import { getJacketManifest, normalizeJacketTitle } from '../../utils/jacket-manifest.js';
 import { supabase } from '../../supabase.js';
 import { loadAdminSongs } from './song-master.js';
 
@@ -8,17 +8,7 @@ let editingJacketTitle = '';
 let jacketPreviewObjectUrl = null;
 let jacketPreviewCandidates = [];
 let jacketPreviewIndex = 0;
-let jacketManifestPromise = null;
 let jacketModalSequence = 0;
-
-function getJacketManifest() {
-  jacketManifestPromise ??= fetchJacketManifest().catch(error => {
-    jacketManifestPromise = null;
-    console.warn('[admin jackets] manifest:', error);
-    return null;
-  });
-  return jacketManifestPromise;
-}
 
 function disposeJacketPreviewObjectUrl() {
   if (jacketPreviewObjectUrl) URL.revokeObjectURL(jacketPreviewObjectUrl);
@@ -40,19 +30,19 @@ export async function openAdminJacket(row) {
   editingJacketTitle = row.title;
   $('adminJacketTitle').textContent = row.title;
   $('adminJacketFile').value = '';
+  // 消せるのは管理画面から登録した画像だけ。サイトに同梱した画像はここでは消えない。
+  $('adminJacketClear').classList.toggle('hidden', !row.jacket_storage_path);
   $('adminJacketError').textContent = '';
   disposeJacketPreviewObjectUrl();
   const path = row.jacket_storage_path;
   const storageUrl = path ? supabase.storage.from('song-jackets').getPublicUrl(path).data.publicUrl : '';
-  // 以前URLで登録した画像。新しくは登録できないが、画像ファイルがない曲では今も使っている。
-  const legacyUrl = row.jacket_image_url || '';
   // A manually uploaded image should win over the old Pages image.
-  setJacketPreviewCandidates([storageUrl, legacyUrl]);
+  setJacketPreviewCandidates([storageUrl]);
   $('adminJacketMask').style.display = 'flex';
   const manifest = await getJacketManifest();
   if (sequence !== jacketModalSequence || editingJacketTitle !== row.title || $('adminJacketFile').files?.length) return;
-  const pagesUrl = manifest?.get(normalizeJacketTitle(row.title)) || '';
-  setJacketPreviewCandidates([storageUrl, pagesUrl, legacyUrl]);
+  const pagesUrl = manifest.get(normalizeJacketTitle(row.title)) || '';
+  setJacketPreviewCandidates([storageUrl, pagesUrl]);
 }
 
 function closeAdminJacket() {
@@ -98,7 +88,6 @@ export async function saveJacket(title, file) {
   }
   const { error } = await supabase.rpc('admin_save_song_jacket', {
     p_title: title,
-    p_image_url: null,
     p_storage_path: storagePath,
     p_clear: !file
   });

@@ -9,33 +9,18 @@ let jacketsLoaded = false;
 let jacketsPending = null;
 const missingJacketTitles = new Set();
 
-const isWebUrl = url => /^https?:\/\//i.test(String(url || ''));
-
-function jacketCandidates(supabase, row) {
-  const urls = [];
-  if (row.storage_path) {
-    const storageUrl = supabase.storage.from('song-jackets').getPublicUrl(row.storage_path).data.publicUrl;
-    if (isWebUrl(storageUrl)) urls.push(storageUrl);
-  }
-  if (isWebUrl(row.image_url) && !urls.includes(row.image_url)) urls.push(row.image_url);
-  return urls;
-}
-
-// 1応答の上限(1,000件)ごとに分け、2ページずつ同時に取得する。
-async function fetchRegisteredJacketRows(supabase) {
+// 管理画面から登録した画像。1応答の上限(1,000件)ごとに分けて取得する。
+async function fetchUploadedJacketRows(supabase) {
   const pageSize = 1000;
-  const fetchPage = async from => {
+  const rows = [];
+  for (let from = 0; ; from += pageSize) {
     const { data, error } = await supabase.from('song_jackets')
-      .select('title,image_url,storage_path').order('title', { ascending:true })
+      .select('title,storage_path').not('storage_path', 'is', null)
+      .order('title', { ascending: true })
       .range(from, from + pageSize - 1);
     if (error) throw error;
-    return data || [];
-  };
-  const rows = [];
-  for (let from = 0; ; from += pageSize * 2) {
-    const pages = await Promise.all([fetchPage(from), fetchPage(from + pageSize)]);
-    rows.push(...pages.flat());
-    if (pages[1].length < pageSize) return rows;
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) return rows;
   }
 }
 
@@ -44,10 +29,9 @@ export async function loadAdminRegisteredJackets(supabase, { onManifestReady } =
   if (jacketsPending) return jacketsPending;
   jacketsPending = (async () => {
     try {
-      const registeredRows = fetchRegisteredJacketRows(supabase);
-      registeredRows.catch(() => {});
-      // The Pages manifest is read first; DB records are a fallback during migration.
-      // A missing manifest is normal before any migration batch is published.
+      const uploadedRows = fetchUploadedJacketRows(supabase);
+      uploadedRows.catch(() => {});
+      // サイトに同梱した画像を先に使い、無い曲だけ管理画面から登録した画像を使う。
       try {
         for (const [key, url] of await fetchJacketManifest()) {
           jacketByTitle.set(key, [url]);
@@ -55,18 +39,10 @@ export async function loadAdminRegisteredJackets(supabase, { onManifestReady } =
         }
       } catch (error) { console.warn('[admin jackets] Pages manifest unavailable:', error); }
       if (staticJacketTitles.size) onManifestReady?.();
-      const staged = new Map();
-      for (const row of await registeredRows) {
+      for (const row of await uploadedRows) {
         const key = normalizeJacketTitle(row.title);
-        if (!key) continue;
-        const urls = jacketCandidates(supabase, row);
-        if (!urls.length) continue;
-        const prior = staged.get(key) || [];
-        // Preserve first candidate per title and keep uploaded storage URLs as priority.
-        staged.set(key, [...new Set([...prior, ...urls])]);
-      }
-      for (const [key, urls] of staged) {
-        if (!staticJacketTitles.has(key)) jacketByTitle.set(key, urls);
+        if (!key || staticJacketTitles.has(key)) continue;
+        jacketByTitle.set(key, [supabase.storage.from('song-jackets').getPublicUrl(row.storage_path).data.publicUrl]);
       }
       jacketsLoaded = true;
     } catch (error) {
@@ -79,16 +55,10 @@ export async function loadAdminRegisteredJackets(supabase, { onManifestReady } =
   return jacketsPending;
 }
 
-// Attempt the second registered image source before showing the missing-image icon.
+// 画像を読めなかったときは、画像なしの印に置き換える。
 if (typeof document !== 'undefined') document.addEventListener('error', event => {
   const img = event.target;
   if (!(img instanceof HTMLImageElement) || !img.closest('#viewAllManage .ar-art')) return;
-  const fallback = img.getAttribute('data-jacket-fallback');
-  if (fallback && fallback !== img.src && !img.dataset.jacketRetried) {
-    img.dataset.jacketRetried = '1';
-    img.src = fallback;
-    return;
-  }
   if (!img.dataset.jacketErrorLogged) {
     console.warn('[admin jackets] image request failed:', img.currentSrc || img.src);
     img.dataset.jacketErrorLogged = '1';
@@ -112,7 +82,7 @@ function recordCard(record, readOnly = false) {
     if (missingJacketTitles.size <= 8) console.warn('[admin jackets] no matching jacket title:', normalized);
   }
   const artwork = urls.length
-    ? `<img loading="lazy" alt="" src="${escapeHtml(urls[0])}"${urls[1] ? ` data-jacket-fallback="${escapeHtml(urls[1])}"` : ''}>`
+    ? `<img loading="lazy" alt="" src="${escapeHtml(urls[0])}">`
     : '<span class="ar-jacket-missing" aria-hidden="true">♫</span>';
   const skillRank = getSongSkillRank(Number(record.skill));
   const originalOption = getOptionBadgeMarkup(record.play_option);

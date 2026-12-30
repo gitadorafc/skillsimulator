@@ -18,3 +18,15 @@ export async function fetchJacketManifest() {
   }
   return urls;
 }
+
+let manifestPromise = null;
+
+// 管理画面用。一度読んだ一覧表を使い回す。読めなかったときは空のMapを返し、次回また読み直す。
+export function getJacketManifest() {
+  manifestPromise ??= fetchJacketManifest().catch(error => {
+    manifestPromise = null;
+    console.warn('[jackets] manifest:', error);
+    return new Map();
+  });
+  return manifestPromise;
+}
