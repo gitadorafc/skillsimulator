@@ -2,8 +2,6 @@
 
 .official-ranking-dialog {
   width: min(94vw,620px);
-  height: min(92dvh,880px);
-  max-height: min(92dvh,880px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -218,8 +216,6 @@ body.light-mode .official-ranking-tab:not(.active) {
 @media (max-width: 560px) {
   .official-ranking-dialog {
     width: 96vw;
-    height: 94dvh;
-    max-height: 94dvh;
   }
 
   .official-ranking-head {

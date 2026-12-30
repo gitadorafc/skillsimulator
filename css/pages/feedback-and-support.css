@@ -2,7 +2,6 @@
 
 .feedback-dialog {
   width: min(92vw,520px);
-  max-height: calc(100dvh - 32px);
   overflow: auto;
   background: #0f172a;
   color: #f8fafc;
@@ -222,7 +221,6 @@ body.light-mode .feedback-history-reply-message {
   background: #111827;
   color: #f8fafc;
   width: min(92vw,560px) !important;
-  max-height: calc(100dvh - 28px) !important;
   overflow-y: auto !important;
 }
 

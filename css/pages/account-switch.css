@@ -2,7 +2,6 @@
 
 .account-switch-dialog {
   width: min(92vw,520px);
-  max-height: min(90dvh,760px);
   overflow: auto;
 }
 

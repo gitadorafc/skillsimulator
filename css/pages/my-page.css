@@ -65,7 +65,6 @@
 #mypageModal .mypage-sheet {
   width: 100% !important;
   max-width: 480px !important;
-  max-height: calc(100dvh - 32px) !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
   padding: 18px !important;
@@ -120,7 +119,6 @@
 @media (max-width: 600px) {
   #mypageModal .mypage-sheet {
     max-width: 460px !important;
-    max-height: calc(100dvh - 24px) !important;
     padding: 16px !important;
   }
 }
