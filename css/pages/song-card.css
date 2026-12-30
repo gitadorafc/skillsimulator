@@ -154,20 +154,21 @@ body.skill-target-columns .ar-hot,
   font-weight: 700;
 }
 
-/* クリアランク（js/clear-rank.js）。画像の紺色のふちは背景に溶けて見えないため、
-   ふちを除いた文字の部分が、達成率の数字と同じ高さ・同じ位置になるようにする。
-   SSとSで画像の幅が違っても、行ごとの位置がそろうよう枠の幅を決めておく。 */
+/* クリアランク（js/clear-rank.js）。画像は5枚とも32×26で、ふちを除いた文字は縦18・下の余白4。
+   文字の部分が、達成率の数字と同じ高さ・同じ位置になるようにする。 */
 .clear-rank {
   display: inline-block;
-  width: 1.1em;
-  margin-right: 5px;
+  width: 1.3em;
+  margin-right: 3px;
   text-align: center;
 }
 
 .clear-rank img {
-  height: .79em;
-  height: 1.1cap;
-  vertical-align: -.036em;
+  aspect-ratio: 32 / 26;
+  height: 1.04em;
+  height: calc(1cap * 26 / 18);
+  vertical-align: -.16em;
+  vertical-align: calc(-1cap * 4 / 18);
 }
 
 /* 100.00%の行でもランクの位置がずれないよう、達成率の幅を100.00%に合わせる。 */
@@ -290,7 +291,7 @@ body.skill-target-columns .ar-skill {
 /* 横並びオンで幅に余裕があるとき。曲名は1行に収まるので、2段で並べる。 */
 @media (width >= 700px) {
   body.skill-target-columns .ar-record {
-    grid-template: "art chart title title title" 23px "art chart option rate skill" 23px / 46px 44px minmax(0,1fr) 66px 68px;
+    grid-template: "art chart title title title" 23px "art chart option rate skill" 23px / 46px 44px minmax(0,1fr) 78px 68px;
     row-gap: 0;
     padding: 5px 12px 5px 9px;
   }

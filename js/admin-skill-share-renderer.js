@@ -1,4 +1,4 @@
-import { CLEAR_RANK_ENABLED, getClearRank, loadClearRankImages } from './clear-rank.js';
+import { getClearRank, loadClearRankImages } from './clear-rank.js';
 import { getSkillCanvasPaint } from './skill-colors.js';
 import { formatSkillHistoryDate } from './skill-history.js';
 import { normalizeSongTitle } from './song-title.js';
@@ -155,16 +155,16 @@ export async function renderAdminJacketSkillShareFile({
   };
   // xは%の右端。クリアランクは、サイトの曲カードと同じく達成率の左に、数字と同じ高さで出す。
   const drawRate = (row, x, y, size, color, { showRank = false } = {}) => {
-    const image = showRank && CLEAR_RANK_ENABLED && clearRankImages.get(getClearRank(row.achievement_rate));
+    const image = showRank && clearRankImages.get(getClearRank(row.achievement_rate));
     if (image) {
       const rateLeft = x - numberWidth('100.00', size) - size * .72 - 2;
       const digits = c.measureText('0');
-      // 紺色のふちの分だけ大きくする（css/pages/song-card.cssの.clear-rankと同じ）。
+      // 画像の中の文字は縦26のうち18で、下の余白が4（css/pages/song-card.cssの.clear-rankと同じ）。
       const digitH = digits.actualBoundingBoxAscent + digits.actualBoundingBoxDescent;
-      const h = digitH * 1.1;
+      const h = digitH * 26 / 18;
       const w = h * image.naturalWidth / image.naturalHeight;
       const slotCenter = rateLeft - size * .9;
-      c.drawImage(image, slotCenter - w / 2, y + size * .36 + digits.actualBoundingBoxDescent + digitH * .05 - h, w, h);
+      c.drawImage(image, slotCenter - w / 2, y + size * .36 + digits.actualBoundingBoxDescent + digitH * 4 / 18 - h, w, h);
     }
     setFont(size * .72, 600);
     const numberRight = x - c.measureText('%').width - 2;
