@@ -18,6 +18,7 @@ import { bindAdminDesktopWorkspaceEvents } from './features/admin/desktop-worksp
 import { bindAdminFeedbackEvents } from './features/admin/feedback.js';
 import { bindAdminJacketsEvents } from './features/admin/jackets.js';
 import { bindAdminSongFormEvents } from './features/admin/song-form.js';
+import { bindAdminSongMoveEvents } from './features/admin/song-move.js';
 import { bindAdminSongPositionEvents } from './features/admin/song-position.js';
 import { bindAdminSongMasterEvents } from './features/admin/song-master.js';
 import { bindAdminSongPickerEvents } from './features/admin/song-picker.js';
@@ -78,6 +79,7 @@ bindAdminSongRequestsEvents();
 bindAdminUsersEvents();
 bindAdminSongFormEvents();
 bindAdminSongPositionEvents();
+bindAdminSongMoveEvents();
 bindAdminCsvEvents();
 bindAdminSongPickerEvents();
 bindUserListEvents();

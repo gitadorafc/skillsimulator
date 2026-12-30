@@ -98,7 +98,7 @@
 
 .skill-history-row {
   display: grid;
-  grid-template-columns: minmax(0,1fr) repeat(2,auto);
+  grid-template-columns: minmax(0,1fr) 74px 54px;
   align-items: center;
   gap: 6px;
   min-width: 0;
@@ -193,7 +193,8 @@
 }
 
 .skill-history-row > button {
-  min-width: 52px;
+  min-width: 0;
+  white-space: nowrap;
   min-height: 44px;
   padding: 0 8px;
   border: 1px solid #5b7d99;
@@ -202,6 +203,10 @@
   color: #e6f0fa;
   font-size: 14px;
   font-weight: 700;
+}
+
+.skill-history-row > button:disabled:not(.skill-history-share) {
+  opacity: .55;
 }
 
 .skill-history-row > button:last-child {
@@ -261,7 +266,26 @@
   opacity: .4;
 }
 
-.skill-history-share:disabled {
+.skill-history-image-actions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+
+.skill-history-save-image {
+  border: 1px solid #5b7d99;
+  background: #1b2c42;
+  color: #e6f0fa;
+}
+
+.skill-history-save-hint {
+  padding-top: 8px;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+:is(.skill-history-share, .skill-history-save-image):disabled {
   opacity: .55;
 }
 
@@ -285,7 +309,7 @@ body.light-mode .is-selected .skill-history-check {
   border-color: var(--app-accent);
 }
 
-body.light-mode :is(.skill-history-status, .skill-history-list-title, .skill-history-date, .skill-history-version, .skill-history-empty) {
+body.light-mode :is(.skill-history-save-hint, .skill-history-status, .skill-history-list-title, .skill-history-date, .skill-history-version, .skill-history-empty) {
   color: #475569;
 }
 
@@ -293,7 +317,7 @@ body.light-mode :is(.skill-history-list-title, .skill-history-row, .skill-histor
   border-color: #cbd5e1;
 }
 
-body.light-mode :is(.skill-history-choices button:not(.active), .skill-history-row > button:not(.skill-history-select, .skill-history-share), .skill-history-more) {
+body.light-mode :is(.skill-history-choices button:not(.active), .skill-history-row > button:not(.skill-history-select, .skill-history-share), .skill-history-save-image, .skill-history-more) {
   border-color: #94a3b8;
   background: #fff;
   color: #1e293b;

@@ -34,23 +34,17 @@ function setJacketPreviewCandidates(urls) {
   else preview.removeAttribute('src');
 }
 
-function jacketPreview() {
-  disposeJacketPreviewObjectUrl();
-  const url = $('adminJacketUrl').value.trim();
-  setJacketPreviewCandidates(/^https:\/\//i.test(url) ? [url] : []);
-}
-
 export async function openAdminJacket(row) {
   if (!row) return;
   const sequence = ++jacketModalSequence;
   editingJacketTitle = row.title;
   $('adminJacketTitle').textContent = row.title;
-  $('adminJacketUrl').value = row.jacket_image_url || '';
   $('adminJacketFile').value = '';
   $('adminJacketError').textContent = '';
   disposeJacketPreviewObjectUrl();
   const path = row.jacket_storage_path;
   const storageUrl = path ? supabase.storage.from('song-jackets').getPublicUrl(path).data.publicUrl : '';
+  // 以前URLで登録した画像。新しくは登録できないが、画像ファイルがない曲では今も使っている。
   const legacyUrl = row.jacket_image_url || '';
   // A manually uploaded image should win over the old Pages image.
   setJacketPreviewCandidates([storageUrl, legacyUrl]);
@@ -86,17 +80,16 @@ async function toWebpJacket(file) {
   } finally { bitmap.close(); }
 }
 
-export function checkJacketInput({ file, url }) {
-  if (url && !/^https:\/\//i.test(url)) throw new Error('https:// で始まるURLを入力してください。');
-  if (file && (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 1024 * 1024)) {
+export function checkJacketFile(file) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 1024 * 1024) {
     throw new Error('JPEG/PNG/WebPの画像を1MB以内で指定してください。');
   }
 }
 
-// file を優先し、無ければ url を登録する。clear なら登録済みの画像を消す。
-export async function saveJacket(title, { file = null, url = '', clear = false }) {
+// file が null なら登録済みの画像を消す。
+export async function saveJacket(title, file) {
   let storagePath = null;
-  if (!clear && file) {
+  if (file) {
     const converted = await toWebpJacket(file);
     storagePath = `master/${crypto.randomUUID()}.webp`;
     const uploaded = await supabase.storage.from('song-jackets')
@@ -105,9 +98,9 @@ export async function saveJacket(title, { file = null, url = '', clear = false }
   }
   const { error } = await supabase.rpc('admin_save_song_jacket', {
     p_title: title,
-    p_image_url: clear || file ? null : (url || null),
+    p_image_url: null,
     p_storage_path: storagePath,
-    p_clear: clear
+    p_clear: !file
   });
   if (error) throw error;
 }
@@ -117,9 +110,10 @@ async function persistAdminJacket(clear = false) {
   const clearButton = $('adminJacketClear');
   const title = editingJacketTitle;
   if (!title) return;
-  const jacket = { file: $('adminJacketFile').files?.[0], url: $('adminJacketUrl').value.trim(), clear };
+  const file = clear ? null : $('adminJacketFile').files?.[0];
   try {
-    if (!clear) checkJacketInput(jacket);
+    if (!clear && !file) throw new Error('画像ファイルを選んでください。');
+    if (file) checkJacketFile(file);
   } catch (error) {
     $('adminJacketError').textContent = error.message;
     return;
@@ -128,7 +122,7 @@ async function persistAdminJacket(clear = false) {
   clearButton.disabled = true;
   $('adminJacketError').textContent = '保存中...';
   try {
-    await saveJacket(title, jacket);
+    await saveJacket(title, file);
     closeAdminJacket();
     await loadAdminSongs({ quiet: true });
   } catch (e) {
@@ -159,11 +153,10 @@ export function bindAdminJacketsEvents() {
     if (file && ['image/jpeg','image/png','image/webp'].includes(file.type)) {
       jacketPreviewObjectUrl = URL.createObjectURL(file);
       setJacketPreviewCandidates([jacketPreviewObjectUrl]);
-    } else jacketPreview();
+    } else setJacketPreviewCandidates([]);
   });
   $('adminJacketCancel')?.addEventListener('click', closeAdminJacket);
   $('adminJacketSave')?.addEventListener('click', () => persistAdminJacket(false));
   $('adminJacketClear')?.addEventListener('click', () => persistAdminJacket(true));
-  $('adminJacketUrl')?.addEventListener('change', jacketPreview);
   $('adminJacketMask')?.addEventListener('click', e => {if(e.target === $('adminJacketMask'))closeAdminJacket()});
 }

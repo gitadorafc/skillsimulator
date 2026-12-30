@@ -11,6 +11,7 @@ import { loadAdminFeedback } from './feedback.js';
 import { loadAdminSettingUsage } from './setting-usage.js';
 import { closeAdminSongForm } from './song-form.js';
 import { confirmDiscardMasterEdits, loadAdminSongs } from './song-master.js';
+import { hideMoveToast } from './song-move.js';
 import { closeSongPosition } from './song-position.js';
 import { loadAdminRequests } from './song-requests.js';
 import { loadAdminUsers } from './users.js';
@@ -53,6 +54,7 @@ export function closeAdmin() {
   $('adminModal').style.display = 'none';
   $('adminBody').innerHTML = '';
   closeSongPosition();
+  hideMoveToast();
   closeAdminSongForm();
   $('adminPasswordMask').style.display = 'none';
   $('adminCsvMask').style.display = 'none';
@@ -81,6 +83,7 @@ export async function refreshTabCounts() {
 
 async function switchAdminTab(tab) {
   adminTab = tab;
+  hideMoveToast();
   document.querySelectorAll('.admin-tab').forEach(
     b => b.classList.toggle('active', b.dataset.adminTab === tab)
   );

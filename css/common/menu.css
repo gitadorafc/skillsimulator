@@ -382,7 +382,7 @@ body.admin-new-ui .admin-workspace-panel {
 }
 
 /* 実行ボタンは、押しやすい横いっぱいにする。 */
-body.admin-new-ui .admin-workspace-panel :is(#btnSaveTagSettings, #btnAddTagSetting, #btnSubmitFeedback, #btnAddSwitchAccount, #btnLoadMoreSkillHistory, #btnShareSkillHistory, #btnCopyOfficialRankingScript, .skill-sync-button, .support-ofuse-button) {
+body.admin-new-ui .admin-workspace-panel :is(#btnSaveTagSettings, #btnAddTagSetting, #btnSubmitFeedback, #btnAddSwitchAccount, #btnLoadMoreSkillHistory, #btnShareSkillHistory, #btnSaveSkillHistoryImage, #btnCopyOfficialRankingScript, .skill-sync-button, .support-ofuse-button) {
   display: flex;
   align-items: center;
   justify-content: center;

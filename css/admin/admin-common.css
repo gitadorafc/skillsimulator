@@ -379,6 +379,38 @@ body.light-mode :is(.admin-modal, .admin-dialog) select {
   grid-column: 1 / -1;
 }
 
+.request-similar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--adm-warn);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.request-chart {
+  display: grid;
+  grid-template-columns: 24px 1fr 1fr;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.request-chart + .request-chart {
+  margin-top: 6px;
+}
+
+.request-chart input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.request-chart small {
+  grid-column: 2 / -1;
+  color: var(--adm-sub);
+  font-size: 12px;
+}
+
 /* 要望・不具合 */
 .feedback-admin-env,
 .feedback-admin-replied {

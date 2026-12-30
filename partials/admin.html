@@ -69,6 +69,10 @@
     </div>
   </div>
   <div id="adminBody" class="admin-body"></div>
+  <div id="adminMoveToast" class="admin-move-toast hidden" role="status">
+    <span></span>
+    <button id="btnAdminMoveUndo" type="button" class="admin-btn">元に戻す</button>
+  </div>
   <div id="adminBulkDeleteArea" class="admin-bulk-delete-area hidden">
     <span>自分の登録曲（表示中のバージョン・GF/DM）をすべて消します。</span>
     <button id="btnAdminBulkDeleteScores" type="button" class="admin-btn">登録曲を一括削除</button>
@@ -111,8 +115,6 @@
       <div data-song-form="new">
         <label for="adminSongFormJacketFile">ジャケット画像（任意、1MBまで）</label>
         <input id="adminSongFormJacketFile" type="file" accept="image/jpeg,image/png,image/webp">
-        <label for="adminSongFormJacketUrl">または画像のURL</label>
-        <input id="adminSongFormJacketUrl" type="url" placeholder="https://...">
       </div>
     </div>
     <div class="admin-dialog-actions">
@@ -132,7 +134,7 @@
     <div class="admin-position-target">
       <p id="adminSongPositionTitle" class="admin-dialog-subject"></p>
       <select id="adminSongPositionInitial" aria-label="頭文字"></select>
-      <p class="admin-position-hint">曲を押すと、その曲の次に入ります。▲▼で1つずつ動かせます。</p>
+      <p class="admin-position-hint">曲を押すと、その曲の次に入ります。ドラッグや▲▼でも動かせます。</p>
     </div>
     <div id="adminSongPositionList" class="admin-dialog-body admin-position-list"></div>
     <div class="admin-dialog-actions">
@@ -152,8 +154,6 @@
       <img id="adminJacketPreview" alt="ジャケットプレビュー">
       <label for="adminJacketFile">画像ファイル（JPEG/PNG/WebP、1MBまで）</label>
       <input id="adminJacketFile" type="file" accept="image/jpeg,image/png,image/webp">
-      <label for="adminJacketUrl">または画像のURL</label>
-      <input id="adminJacketUrl" type="url" placeholder="https://...">
       <p id="adminJacketError" class="admin-dialog-error" role="status"></p>
     </div>
     <div class="admin-dialog-actions">

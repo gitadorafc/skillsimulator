@@ -2,6 +2,7 @@
 import { $, escapeHtml } from '../../utils/dom.js';
 import { INITIAL_GROUPS } from '../../utils/song-constants.js';
 import { activeVersionId } from '../../core/version-and-instrument.js';
+import { enableDragSort } from './drag-sort.js';
 import { fetchSongGroup, guessSongIndex, startsWithKanji } from './song-order.js';
 
 let picker = null; // { title, versionId, start, resolve }
@@ -59,6 +60,7 @@ async function loadList() {
   const row = document.createElement('div');
   row.className = 'admin-position-row is-current';
   row.innerHTML = `
+    <i class="admin-drag-handle" aria-hidden="true"></i>
     <span>${escapeHtml(picker.title)}</span>
     <button type="button" class="admin-btn" data-move="up" aria-label="1つ上へ">▲</button>
     <button type="button" class="admin-btn" data-move="down" aria-label="1つ下へ">▼</button>`;
@@ -107,6 +109,14 @@ export function bindAdminSongPositionEvents() {
   $('adminSongPositionInitial').addEventListener('change', loadList);
   $('btnAdminSongPositionClose').addEventListener('click', closeSongPosition);
   $('btnAdminSongPositionSave').addEventListener('click', saveSongPosition);
+  enableDragSort(list(), {
+    getRows: () => [...list().querySelectorAll('[data-after-title], .is-current')],
+    getLabel: () => picker.title,
+    onDrop(row, previousRow) {
+      (previousRow ?? list().querySelector('[data-top]')).after(row);
+      updateMoveButtons();
+    }
+  });
   list().addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
