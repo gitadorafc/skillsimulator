@@ -4,8 +4,8 @@ import { closeMenu, openMenu } from '../../core/menu.js';
 import {
   activeInstrument, activeVersion, activeVersionId, switchInstrument
 } from '../../core/version-and-instrument.js';
-import { getAdminJacketUrls } from '../../admin-register-ui.js';
-import { getFcBadgeMarkup, getOptionBadgeMarkup, getPartColorClass } from '../../card-renderer.js';
+import { bearMedal, getAdminJacketUrls } from '../../admin-register-ui.js';
+import { getOptionBadgeMarkup, getPartColorClass } from '../../card-renderer.js';
 import { formatSkill } from '../../scores.js';
 import { getSkillTargetPlayers } from '../../users.js';
 import { MASTER_PARTS, partsForInstrument } from '../../utils/song-constants.js';
@@ -95,6 +95,7 @@ async function renderSuggestions() {
   }
 }
 
+// 同じ値のときは、もう一方のスキル値が高い順、それも同じなら名前順。
 function getVisibleRows() {
   const rows = state.part ? state.rows.filter(row => row.part === state.part) : [...state.rows];
   const key = state.sort === 'total' ? 'total_skill' : 'skill';
@@ -105,6 +106,7 @@ function getVisibleRows() {
 }
 
 function renderPlayerRow(row, index) {
+  const medal = Number(row.achievement_rate) === 100 ? 'EXC' : ['FC', 'EXC'].find(type => type === row.fc);
   return `
     <button type="button" class="song-players-row${row.is_self ? ' self' : ''}"
       data-song-players-user="${escapeHtml(row.user_id)}" data-user-name="${escapeHtml(row.username)}">
@@ -114,7 +116,8 @@ function renderPlayerRow(row, index) {
         <span class="song-players-meta">
           <span class="p-badge ${getPartColorClass(row.part)}">${escapeHtml(row.part)}</span>
           <b>${Number(row.achievement_rate).toFixed(2)}%</b>
-          ${getFcBadgeMarkup(row.fc, row.achievement_rate)}${getOptionBadgeMarkup(row.play_option)}
+          <span>${medal ? bearMedal(medal) : ''}</span>
+          <span>${getOptionBadgeMarkup(row.play_option)}</span>
         </span>
       </span>
       <span class="song-players-values">
