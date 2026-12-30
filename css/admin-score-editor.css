@@ -110,7 +110,6 @@ body.admin-new-ui #domModal .admin-score-footer > :is(button,.edit-delete-area) 
 body.admin-new-ui #domModal .admin-score-footer > .edit-delete-area {
   display:flex;align-items:stretch;border:0!important;background:none!important;
 }
-body.admin-new-ui #domModal .admin-score-footer > .edit-delete-area.hidden {display:none!important;}
 body.admin-new-ui #domModal .admin-score-footer :is(button,.btn-delete-editing-score) {
   display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;
   height:40px!important;min-height:40px!important;padding:0 4px!important;

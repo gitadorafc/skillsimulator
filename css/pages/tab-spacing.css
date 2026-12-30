@@ -10,7 +10,4 @@
 }
 
 /* 登録曲側に残っていた下マージンを外し、全カードをgap:4pxへ統一する。 */
-:is(#viewAllManage,#userDetailRecords) .dc-card{
-  margin-bottom:0 !important;
-}
 

@@ -72,15 +72,10 @@ body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,
   .score-rank-sparkle-rainbow,.user-list-row-sparkle-rainbow,
   .skill-box-sparkle-rainbow,.ar-record.skill-row-sparkle-rainbow
 ){animation-play-state:running!important;}
-body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .skill-box-sparkle-rainbow::before,
-body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .skill-box-sparkle-rainbow::after,
-body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .dc-card:has(.skill-box-sparkle-rainbow)::before,
-body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-record.skill-row-sparkle-rainbow::before,
-body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-record.skill-row-sparkle-rainbow::after
+body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .skill-box-sparkle-rainbow::before,body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .skill-box-sparkle-rainbow::after,body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-record.skill-row-sparkle-rainbow::before,body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill,#viewAllManage,#userDetailSkill,#userDetailRecords) .ar-record.skill-row-sparkle-rainbow::after
 {animation-play-state:running!important;}
 /* Admin registered rows: layout only; reuse public UI color, badge, and skill tokens. */
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords){width:100%;max-width:none;display:block;--ar-cols:40px 70px minmax(160px,1fr) 82px 55px 87px 74px 62px 76px 48px}
-body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords).hidden{display:none!important}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-register-view{width:100%;min-width:0}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) .ar-record-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
 body.admin-new-ui :is(#viewAllManage,#viewSkill,#userDetailSkill,#userDetailRecords) :is(.ar-table-head,.ar-record){display:grid;grid-template-columns:var(--ar-cols);align-items:center;column-gap:7px}
@@ -162,7 +157,6 @@ body.admin-new-ui #skillHistoryList .skill-history-value[class*="score-rank-"] {
   text-align:right !important;
   font-size:12px !important;
   font-weight:900 !important;
-  font-family:"SFMono-Regular","Roboto Mono","Noto Sans Mono",Consolas,monospace !important;
   letter-spacing:0 !important;
   background-size:100% 100%;
 }
@@ -311,7 +305,6 @@ body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row select{w
 body.admin-new-ui :is(#searchArea #btnAdminRecordFilters,#userListHeaderSlot #btnAdminUserFilters,.admin-filter-toggle-button) svg{width:21px;height:21px;display:block;}
 @media(max-width:650px){body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
 body.admin-new-ui :is(#searchArea.admin-filters-expanded #btnAdminRecordFilters,#userListHeaderSlot.admin-user-filters-expanded #btnAdminUserFilters,#songCatalogMask .admin-catalog-filter-toggle[aria-expanded="true"]){border-color:var(--app-accent);background:#254d86;}
-body.admin-new-ui #searchArea .admin-bulk-delete-area{margin-top:0;}
 body.admin-new-ui #btnHeaderAdd{white-space:nowrap;}
 
 
@@ -440,9 +433,6 @@ body.admin-new-ui #boardMainFixed .board-main-rule-note {
 /* Viewed profiles are read-only. They inherit exactly the same card rules. */
 /* The public two-column rule targets all children of the registered list.
    Our own nested HOT/OTHER wrapper must occupy its full width instead. */
-body.admin-new-ui.skill-target-columns #userDetailRecords .list-container {
-  display:block!important;grid-template-columns:none!important;
-}
 
 /* Admin skill-target screen reuses the exact registered card UI. */
 body.admin-new-ui :is(#viewSkill,#userDetailSkill,#userDetailRecords) .ar-table-head{display:none!important}
@@ -1195,8 +1185,7 @@ body.admin-new-ui #feedbackMask #feedbackStatus:empty {display:none!important;}
 body.admin-new-ui #feedbackMask #btnSubmitFeedback {margin-top:10px!important;}
 
 /* New thread editor: compact right-aligned buttons with consistent heights. */
-body.admin-new-ui #adminBoardEditorMask .admin-board-editor-actions {
-  display:flex!important; justify-content:flex-end!important;
+body.admin-new-ui #adminBoardEditorMask .admin-board-editor-actions { justify-content:flex-end!important;
   gap:8px!important; margin-top:12px!important; grid-template-columns:none!important;
 }
 body.admin-new-ui #adminBoardEditorMask .admin-board-editor-actions > button {

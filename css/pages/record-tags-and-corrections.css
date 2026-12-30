@@ -126,8 +126,6 @@ body.light-mode .tag-settings-dialog{
   background:#e2e8f0;
   color:#0f172a;
 }
-body.light-mode .tag-settings-head{border-color:#94a3b8}
-body.light-mode .tag-settings-head button,
 body.light-mode .tag-settings-add{background:#cbd5e1;color:#0f172a}
 body.light-mode .tag-settings-body > p,
 body.light-mode .score-tag-empty,

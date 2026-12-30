@@ -5,7 +5,6 @@
   pointer-events:none;
   font-family:inherit;
 }
-.tutorial-layer.hidden{display:none!important;}
 .tutorial-blocker{
   position:fixed;
   inset:0;
@@ -24,7 +23,6 @@
   pointer-events:none;
   transition:top .18s ease,left .18s ease,width .18s ease,height .18s ease;
 }
-.tutorial-spotlight.hidden{display:none!important;}
 .tutorial-card{
   position:fixed;
   z-index:2;

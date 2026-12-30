@@ -20,15 +20,6 @@
   font-size:9px;
   line-height:1.4;
 }
-#rateCommentHistory select{
-  width:100%;
-  min-width:0;
-  min-height:36px;
-  border:1px solid #475569;
-  border-radius:7px;
-  padding:6px 38px 6px 10px;
-  font-size:12px;
-}
 .comment-history-rate{white-space:nowrap;}
 .comment-history-text{
   white-space:pre-wrap;
@@ -167,8 +158,7 @@ body.light-mode :is(
 }
 body.light-mode .opt-bass-mirror,
 body.light-mode #viewAllManage .opt-bass-mirror,
-body.light-mode #userDetailRecords .opt-bass-mirror,
-body.light-mode .dc-card .opt-bass-mirror{
+body.light-mode #userDetailRecords .opt-bass-mirror{
   color:#6d28d9 !important;
   -webkit-text-fill-color:#6d28d9 !important;
   background:#f5f3ff !important;

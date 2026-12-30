@@ -32,13 +32,6 @@ body.app-scroll-layout.app-scrolling :is(
 ) .skill-box-sparkle-rainbow::after{
   animation-play-state:paused !important;
 }
-body.app-scroll-layout.app-scrolling :is(
-  #appScreen > .p-container,
-  .user-detail-body,
-  .admin-body
-) .dc-card:has(.skill-box-sparkle-rainbow)::before{
-  animation-play-state:paused !important;
-}
 
 /* ユーザーリストの検索・並び替えを固定ヘッダーへ統合する。 */
 .user-list-header-slot{
@@ -197,41 +190,7 @@ body.light-mode :is(
   color: #111827 !important;
 }
 
-body.light-mode .dc-card {
-  background: var(--cleanup-card-light) !important;
-  background-color: var(--cleanup-card-light) !important;
-  background-image: none !important;
-  color: #111827 !important;
-}
-
 /* 全曲カードの外枠は、表示モード・画面を問わず同じレイヤーで描画する。 */
-.dc-card {
-  position: relative !important;
-  width: 100% !important;
-  height: auto !important;
-  display: grid !important;
-  border: 0 !important;
-  border-radius: 4px !important;
-  background-color: var(--cleanup-card-dark);
-  box-shadow: none !important;
-  overflow: hidden !important;
-}
-
-.dc-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 3.3px;
-  border-radius: inherit;
-  background: var(--song-skill-border, #475569);
-  pointer-events: none;
-  z-index: 2;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
 
 /* 9500帯の枠内背景は9000帯と同じ。枠・帯の演出は既存定義を維持する。 */
 body .skill-row-sparkle-rainbow {
@@ -254,7 +213,6 @@ body #viewUsers .user-list-row {
   margin: 0 0 4px !important;
   padding: 3px 8px !important;
   border: 1px solid #475569 !important;
-  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
@@ -266,8 +224,6 @@ body #viewUsers .user-list-name {
 
 body #viewUsers .user-list-skill {
   min-width: 0 !important;
-  height: 24px !important;
-  display: flex !important;
   text-align: center !important;
 }
 
@@ -276,10 +232,8 @@ body #viewUsers .user-list-skill-value {
   width: 64px !important;
   min-width: 64px !important;
   max-width: 64px !important;
-  margin: 0 !important;
   padding: 0 !important;
   font-size: 12px !important;
-  font-family: "SFMono-Regular", "Roboto Mono", "Noto Sans Mono", Consolas, monospace !important;
 }
 
 body #viewUsers .favorite-toggle {

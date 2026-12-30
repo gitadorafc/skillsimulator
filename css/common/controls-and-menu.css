@@ -242,21 +242,6 @@ body.light-mode #userListPager .user-pager-jump select{
 
 
 /* === APP VERSION 3.3.14: スコア登録プルダウンの▼を確実に表示 === */
-body.light-mode .score-form select{
-  color:#111827 !important;
-  -webkit-text-fill-color:#111827 !important;
-  background-color:#f8fafc !important;
-  border-color:#94a3b8 !important;
-  padding-right:38px !important;
-  background-image:
-    linear-gradient(45deg, transparent 50%, #334155 50%),
-    linear-gradient(135deg, #334155 50%, transparent 50%) !important;
-  background-position:
-    calc(100% - 17px) 50%,
-    calc(100% - 11px) 50% !important;
-  background-size:6px 6px,6px 6px !important;
-  background-repeat:no-repeat !important;
-}
 
 /* IDを持つ登録フォーム部品にも適用（後勝ちCSS対策） */
 body.light-mode #partSelect{
@@ -399,36 +384,6 @@ body.light-mode .support-dialog-body p{
 }
 
 /* MENU配下画面の「戻る」を共通の枠付きボタンへ */
-.app-menu-head .menu-back-btn,
-.skill-sync-head .menu-back-btn,
-.mypage-title-row .menu-back-btn{
-  width:auto !important;
-  min-width:46px !important;
-  height:34px !important;
-  padding:0 10px !important;
-  display:inline-flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-  background:transparent !important;
-  color:#60a5fa !important;
-  -webkit-text-fill-color:#60a5fa !important;
-  border:1px solid #64748b !important;
-  border-radius:8px !important;
-  box-shadow:none !important;
-  font-size:12px !important;
-  font-weight:900 !important;
-  line-height:1 !important;
-}
-
-body.light-mode .app-menu-head .menu-back-btn,
-body.light-mode .skill-sync-head .menu-back-btn,
-body.light-mode .mypage-title-row .menu-back-btn{
-  background:transparent !important;
-  color:var(--app-accent-pressed) !important;
-  -webkit-text-fill-color:var(--app-accent-pressed) !important;
-  border:1px solid #94a3b8 !important;
-  box-shadow:none !important;
-}
 
 
 /* === APP VERSION 3.6.0: MENUを他モーダルと同じ中央配置へ / 戻るボタン完全統一 === */
@@ -466,58 +421,6 @@ body.light-mode .mypage-title-row .menu-back-btn{
 }
 
 /* MENU配下で使う「戻る」はID指定で旧ルールを確実に上書き */
-#btnCloseMypage.menu-back-btn,
-#btnCloseFeatureSettings.menu-back-btn,
-#btnCloseSkillSync.menu-back-btn,
-#btnCloseRivalManage.menu-back-btn,
-#btnCloseHowTo.menu-back-btn,
-#btnCloseFeedback.menu-back-btn,
-#btnCloseSupport.menu-back-btn,
-#btnCloseSkillRanking.menu-back-btn,
-#btnCloseOfficialSkillRanking.menu-back-btn,
-#btnCloseSongCatalog.menu-back-btn{
-  display:inline-flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-
-  width:auto !important;
-  min-width:52px !important;
-  height:34px !important;
-  min-height:34px !important;
-  padding:0 11px !important;
-  margin:0 !important;
-
-  border:1px solid #64748b !important;
-  border-radius:8px !important;
-  background:#111827 !important;
-  color:#e2e8f0 !important;
-  -webkit-text-fill-color:#e2e8f0 !important;
-  box-shadow:none !important;
-
-  font-size:12px !important;
-  font-weight:900 !important;
-  line-height:1 !important;
-  white-space:nowrap !important;
-  text-align:center !important;
-  appearance:none !important;
-  -webkit-appearance:none !important;
-}
-
-body.light-mode #btnCloseMypage.menu-back-btn,
-body.light-mode #btnCloseFeatureSettings.menu-back-btn,
-body.light-mode #btnCloseSkillSync.menu-back-btn,
-body.light-mode #btnCloseRivalManage.menu-back-btn,
-body.light-mode #btnCloseHowTo.menu-back-btn,
-body.light-mode #btnCloseFeedback.menu-back-btn,
-body.light-mode #btnCloseSupport.menu-back-btn,
-body.light-mode #btnCloseSkillRanking.menu-back-btn,
-body.light-mode #btnCloseOfficialSkillRanking.menu-back-btn,
-body.light-mode #btnCloseSongCatalog.menu-back-btn{
-  border:1px solid #94a3b8 !important;
-  background:#f8fafc !important;
-  color:var(--app-accent-pressed) !important;
-  -webkit-text-fill-color:var(--app-accent-pressed) !important;
-}
 
 @media (max-width:600px){
   #menuMask .app-menu-sheet{

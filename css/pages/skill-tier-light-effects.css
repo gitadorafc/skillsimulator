@@ -6,18 +6,6 @@ body.light-mode .user-list-row.user-list-row-sparkle-rainbow:active {
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.62) !important;
   animation:none !important;
 }
-body.light-mode .dc-card:has(.skill-box-sparkle-rainbow)::before {
-  background-image:
-    linear-gradient(rgba(255,255,255,var(--skill-border-light-alpha)) 0 100%),
-    var(--song-skill-border, #475569) !important;
-  background-position:0 0,0 0 !important;
-  background-size:100% 100%,100% 100% !important;
-  background-repeat:no-repeat,no-repeat !important;
-  filter:none !important;
-  opacity:1 !important;
-  box-shadow:none !important;
-  animation:skill-sparkle-border-pulse-light var(--skill-sparkle-cycle) ease-in-out infinite !important;
-}
 
 body.skill-target-columns #recordTypeFilter {
   display:none !important;

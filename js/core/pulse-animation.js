@@ -11,8 +11,7 @@ const ADMIN_PULSE_ANIMATION_NAMES = new Set([
 ]);
 const ADMIN_PULSE_TARGET_SELECTOR = [
   '.score-val.score-rank-sparkle-rainbow',
-  '.ar-record.skill-row-sparkle-rainbow',
-  '.dc-card:has(.skill-box-sparkle-rainbow)'
+  '.ar-record.skill-row-sparkle-rainbow'
 ].join(',');
 
 function getAdminPulseRoots() {

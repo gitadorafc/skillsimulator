@@ -155,18 +155,7 @@ function installSkillColorCss() {
         `animation:none!important;}`
       : '';
 
-    // スキル対象・登録曲の「外枠だけ」は170degグラデーションにする。
-    // スキル値の左右帯、ヘッダー、共有画像には sidePaint をそのまま使うため影響しない。
-    const borderPaint = row.type === 'solid'
-      ? row.color
-      : `linear-gradient(170deg, ${row.stops.map(([color,pos]) => `${color} ${pos}%`).join(', ')})`;
-
-    const cardBorderRule =
-      `.dc-card:has(.skill-box-${row.rank}){--song-skill-border:${borderPaint};}` +
-      // 9500帯を含め、ライトモードもダークと同じ斜めグラデーション枠を使う。
-      `body.light-mode .dc-card:has(.skill-box-${row.rank}){--song-skill-border:${borderPaint};}`;
-
-    return textRule + sparkleTextRule + songBoxRule + sparkleBandRule + cardBorderRule;
+    return textRule + sparkleTextRule + songBoxRule + sparkleBandRule;
   }).join('\n');
 
   document.head.appendChild(style);

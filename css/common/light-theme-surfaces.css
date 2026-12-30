@@ -100,8 +100,4 @@ body.light-mode .user-detail-tabs > .user-detail-tab.active{
 /* スキル対象・登録曲のどちらでも固定領域下に影を出さない。 */
 
 /* 「登録曲 n件」の見出しに残っていた白背景をページ下地へ合わせる。 */
-body.light-mode #userDetailRecords .sk-section > h2{
-  background:var(--app-light-page-bg) !important;
-  background-image:none !important;
-}
 

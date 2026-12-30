@@ -92,8 +92,7 @@
   height:34px;padding:0 30px 0 8px;border:1px solid #475569;border-radius:7px;
   background:#111827;font-size:12px;font-weight:900;
 }
-body.light-mode .song-catalog-dialog,body.light-mode .song-catalog-head,
-body.light-mode .song-catalog-row{background:#f8fafc;color:#0f172a;border-color:#94a3b8;}
+body.light-mode .song-catalog-dialog,body.light-mode .song-catalog-row{background:#f8fafc;color:#0f172a;border-color:#94a3b8;}
 body.light-mode .song-catalog-favorite-name{background:#f8fafc;border-color:#94a3b8;}
 body.light-mode .song-catalog-favorite-name input{background:#fff;color:#0f172a;border-color:#94a3b8;}
 body.light-mode .song-catalog-favorite-buttons button:not(.selected){color:#334155;}
@@ -119,10 +118,6 @@ body.light-mode .song-catalog-row summary::after{
   background:#111827;color:#e2e8f0;-webkit-text-fill-color:#e2e8f0;
   font-size:12px;font-weight:900;line-height:1;white-space:nowrap;cursor:pointer;
 }
-body.light-mode .menu-context-actions .menu-context-help{
-  border-color:#94a3b8;background:#f8fafc;color:var(--app-accent-pressed);-webkit-text-fill-color:var(--app-accent-pressed);
-}
-.menu-context-actions .menu-back-btn{flex:0 0 auto;}
 .app-menu-head>strong,.song-catalog-head>div:first-child,.official-ranking-head>div:first-child,
 .skill-ranking-head-row>div:first-child,.skill-history-head>div:first-child,
 .skill-sync-head>div:first-child,.mypage-title-row>h3{min-width:0;}
@@ -147,8 +142,6 @@ body.light-mode .menu-context-actions .menu-context-help{
 #howToMask.howto-contextual .howto-body section{border-bottom:0;}
 #howToMask.howto-contextual .howto-body section b{display:none;}
 body.light-mode .howto-index{background:#f1f5f9;border-color:#94a3b8;color:#0f172a;}
-body.light-mode .howto-dialog>.app-menu-head{background:#f8fafc;}
-body.light-mode .howto-dialog>.app-menu-head{border-color:#94a3b8;}
 body.light-mode .howto-index-links a{color:#1d4ed8;border-color:#94a3b8;}
 @media(max-width:560px){
   .song-catalog-dialog{width:96vw;height:94dvh;}

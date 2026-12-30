@@ -68,7 +68,7 @@
     .sk-section h2 { font-size: 13px; font-weight: 900; color: #38bdf8; margin: 6px 0 4px 0; padding-left: 4px; border-left: 3px solid var(--app-accent-pressed); }
     .list-container { display: flex; flex-direction: column; gap: 4px; }
     
-    /* 曲カードの外枠・配置はlayout-canonical.cssの.dc-cardで一元管理する。 */
+    /* 曲カードの外枠・配置は.ar-record で管理する。 */
 
     /* === 5. モーダル === */
     .mdl-mask { position: fixed; inset: 0; display: none; z-index: 1000; }
@@ -149,11 +149,6 @@
   color:#7f1d1d;
   background:#fef2f2;
   border:1px solid #fecaca;
-}
-.dc-card .hot-tag {
-  color:#fecaca !important;
-  background:#450a0a !important;
-  border-color:#991b1b !important;
 }
 
 
@@ -489,22 +484,13 @@ body { background:#0b1220; }
   0%,100% { opacity:.78; filter:brightness(1.05); }
   50% { opacity:1; filter:brightness(1.85); }
 }
-@keyframes skill-sparkle-border-pulse-light {
-  0%,100% { --skill-border-light-alpha:.04; }
-  50% { --skill-border-light-alpha:.62; }
-}
 @keyframes skill-sparkle-row-glow {
   0%,100% { filter:brightness(1); }
   50% { filter:brightness(1.18); }
 }
 
 /* 190.00以上の登録曲・スキル対象は、枠そのものだけを明滅させる。 */
-.dc-card:has(.skill-box-sparkle-rainbow)::before {
-  padding:2.3px !important;
-  background-size:100% 100% !important;
-  animation:skill-sparkle-border-pulse var(--skill-sparkle-cycle) ease-in-out infinite !important;
-}
-:is(.dc-card .dc-skill,.rate-compare-dialog .rate-skill).skill-box-sparkle-rainbow::after {
+:is(.rate-compare-dialog .rate-skill).skill-box-sparkle-rainbow::after {
   animation:skill-sparkle-band-pulse var(--skill-sparkle-cycle) ease-in-out infinite !important;
 }
 
@@ -538,7 +524,7 @@ body.light-mode .user-list-row-sparkle-rainbow:active {
   body:not(.light-mode) .skill-box-sparkle-rainbow {
     animation:none !important;
   }
-  body:not(.light-mode) :is(.dc-card .dc-skill,.rate-compare-dialog .rate-skill).skill-box-sparkle-rainbow::after {
+  body:not(.light-mode) :is(.rate-compare-dialog .rate-skill).skill-box-sparkle-rainbow::after {
     animation:skill-sparkle-band-pulse var(--skill-sparkle-cycle) ease-in-out infinite !important;
   }
   body:not(.light-mode) .user-list-row-sparkle-rainbow {
@@ -929,8 +915,6 @@ body.light-mode .user-list-row-sparkle-rainbow:active {
 }
 .favorite-user-row .remove { color: #fca5a5; }
 
-.dc-card[data-compare-song] { cursor: pointer; }
-
 /* === v15.1 UI統一 === */
 
 /* ① マイページ: 下部固定ではなく中央モーダル */
@@ -987,8 +971,7 @@ body.light-mode .user-list-row-sparkle-rainbow:active {
   color: #94a3b8 !important;
 }
 
-#mypageModal .btn-name-change,
-#mypageModal .btn-submit {
+#mypageModal .btn-name-change {
   background: var(--app-accent) !important;
   color: #fff !important;
 }
@@ -996,23 +979,6 @@ body.light-mode .user-list-row-sparkle-rainbow:active {
 #mypageModal .btn-cancel {
   background: #334155 !important;
   color: #e2e8f0 !important;
-}
-
-#mypageModal .mypage-section-title {
-  color: #f8fafc !important;
-}
-
-#mypageModal .mypage-section-title span {
-  color: #94a3b8 !important;
-}
-
-#mypageModal .favorite-user-row {
-  border-color: #334155 !important;
-  background: #111827 !important;
-}
-
-#mypageModal .favorite-user-row .name {
-  color: #f8fafc !important;
 }
 
 #mypageModal .danger-zone {
@@ -1144,9 +1110,6 @@ button:disabled {
 /* 登録タブ: 検索 + 複合フィルタ */
 #searchArea.search-bar-container {
   display: block;
-}
-#searchArea.search-bar-container.hidden {
-  display: none !important;
 }
 .record-search-row {
   display: flex;
@@ -1781,22 +1744,12 @@ body.dm-mode #dmOptionFieldGroup:not(.hidden){
 
 /* サジェストは現状サイズを維持 */
 
-#domModal .master-request-area strong {
-  font-size:10px !important;
-}
-
-#domModal .section-note {
-  font-size:9px !important;
-  line-height:1.35 !important;
-}
-
 #domModal .btn-block button {
   min-height:38px !important;
   height:38px !important;
   font-size:11px !important;
 }
 
-#domModal h2,
 #domModal h3 {
   font-size:15px !important;
   margin-bottom:8px !important;
@@ -1919,9 +1872,6 @@ html.ios-viewport-repair {
 .skill-sync-browser-guide {
   line-height: 1.7;
 }
-.skill-sync-browser-guide strong {
-  color: #fff;
-}
 
 /* === v21 FIX22: 導入 / MENU / SHARE === */
 /* TOP uses the same palette and card geometry as authentication. */
@@ -1986,7 +1936,6 @@ body.light-mode .auth-switch { color: var(--entry-link); }
 }
 .rival-manage-note{margin-bottom:10px}
 .rival-manage-block{padding:12px 0;border-top:1px solid #1e293b}
-.rival-manage-block:first-of-type{border-top:0}
 
 /* === v21 FIX27: ユーザーリスト横はみ出し修正 === */
 #viewUsers,
@@ -2309,57 +2258,7 @@ body.light-mode .auth-switch { color: var(--entry-link); }
 }
 
 /* === 現行曲カード共通要素 ===
-   外枠とON/OFF別レイアウトはlayout-canonical.cssの.dc-cardで一元管理する。 */
-.dc-card,
-.dc-card button {
-  font-family: inherit !important;
-}
-
-.dc-card .p-badge,
-.dc-card .hot-tag {
-  height: 22px !important;
-  min-height: 22px !important;
-  max-height: 22px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  line-height: 1 !important;
-  margin: 0 !important;
-  position: static !important;
-  top: auto !important;
-  transform: none !important;
-  flex-shrink: 0 !important;
-}
-
-.dc-card .p-badge {
-  font-size: 12px !important;
-  font-weight: 800 !important;
-  letter-spacing: 0 !important;
-}
-
-.dc-card .hot-tag {
-  padding: 0 7px !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  letter-spacing: 0 !important;
-}
-
-.dc-card .fc-unified-badge,
-.dc-card .opt-badge {
-  margin: 0 !important;
-}
-
-.dc-card .fc-unified-badge,
-.dc-card .opt-badge {
-  font-family: inherit !important;
-}
-
-@supports (-webkit-touch-callout: none) {
-  .dc-card .hot-tag {
-    padding-top: 1px !important;
-    padding-bottom: 0 !important;
-  }
-}
+   外枠とON/OFF別レイアウトは.ar-record で管理する。 */
 
 /* === FIX99: 要望・不具合報告 === */
 .feedback-dialog{
@@ -2706,8 +2605,7 @@ body.light-mode .user-detail-name{
 body.light-mode .user-list-name{ color:#111827 !important; }
 
 /* 検索・フィルタ */
-body.light-mode .users-toolbar input,
-body.light-mode .users-toolbar select{
+body.light-mode .users-toolbar input{
   background:#ffffff !important;
   color:#111827 !important;
   border-color:#94a3b8 !important;
@@ -2791,10 +2689,6 @@ body.light-mode .menu-entry{
   border-color:#cbd5e1 !important;
   color:#111827 !important;
 }
-body.light-mode #btnMenu *,
-body.light-mode .menu-entry *{
-  color:#111827 !important;
-}
 body.light-mode #btnMenu::before,
 body.light-mode #btnMenu::after{
   color:#111827 !important;
@@ -2809,11 +2703,6 @@ body.light-mode [class*="skill-box-"]{
 }
 
 /* HOT：枠と文字色は維持し、内側だけ背景色と同化 */
-body.light-mode .dc-card .hot-tag{
-  background:#f3f4f6 !important;
-  color:#991b1b !important;
-  border-color:#991b1b !important;
-}
 
 /* カード文字 */
 
@@ -2897,8 +2786,7 @@ body.light-mode #recordFcFilter option{
 
 /* スコア登録/編集モーダル */
 body.light-mode #domModal .mdl-sheet h3,
-body.light-mode #domModal .mdl-sheet label,
-body.light-mode #domModal .mdl-sheet .section-note{
+body.light-mode #domModal .mdl-sheet label{
   color:#111827 !important;
   -webkit-text-fill-color:#111827 !important;
 }
@@ -2995,8 +2883,7 @@ body.light-mode .p-tab-btn{
 
 /* RAN等は淡い文字ではなく濃い色で */
 body.light-mode #viewAllManage .opt-ran,
-body.light-mode #userDetailRecords .opt-ran,
-body.light-mode .dc-card .opt-ran{
+body.light-mode #userDetailRecords .opt-ran{
   color:#15803d !important;
   -webkit-text-fill-color:#15803d !important;
   border-color:#15803d !important;
@@ -3004,8 +2891,7 @@ body.light-mode .dc-card .opt-ran{
   font-weight:900 !important;
 }
 body.light-mode #viewAllManage .opt-sra,
-body.light-mode #userDetailRecords .opt-sra,
-body.light-mode .dc-card .opt-sra{
+body.light-mode #userDetailRecords .opt-sra{
   color:#c2410c !important;
   -webkit-text-fill-color:#c2410c !important;
   border-color:#c2410c !important;
@@ -3013,8 +2899,7 @@ body.light-mode .dc-card .opt-sra{
   font-weight:900 !important;
 }
 body.light-mode #viewAllManage .opt-ran-plus,
-body.light-mode #userDetailRecords .opt-ran-plus,
-body.light-mode .dc-card .opt-ran-plus{
+body.light-mode #userDetailRecords .opt-ran-plus{
   color:#0369a1 !important;
   -webkit-text-fill-color:#0369a1 !important;
   border-color:#0369a1 !important;
@@ -3022,8 +2907,7 @@ body.light-mode .dc-card .opt-ran-plus{
   font-weight:900 !important;
 }
 body.light-mode #viewAllManage .opt-sra-plus,
-body.light-mode #userDetailRecords .opt-sra-plus,
-body.light-mode .dc-card .opt-sra-plus{
+body.light-mode #userDetailRecords .opt-sra-plus{
   color:#be123c !important;
   -webkit-text-fill-color:#be123c !important;
   border-color:#be123c !important;
@@ -3236,10 +3120,7 @@ body.light-mode .rate-compare-dialog{
 }
 
 /* 見出し / 通常文字 */
-body.light-mode .mypage-sheet h2,
-body.light-mode .mypage-sheet h3,
 body.light-mode .mypage-sheet label,
-body.light-mode .mypage-sheet .mypage-section-title,
 body.light-mode .site-dialog-message,
 body.light-mode .feature-settings-dialog,
 body.light-mode .feedback-dialog,
@@ -3263,26 +3144,12 @@ body.light-mode .rate-compare-label{
 
 /* 入力欄・select・textarea */
 body.light-mode .mypage-sheet input,
-body.light-mode .mypage-sheet select,
-body.light-mode .mypage-sheet textarea,
 body.light-mode .site-dialog input,
-body.light-mode .site-dialog select,
-body.light-mode .site-dialog textarea,
 body.light-mode .feature-settings-dialog input,
 body.light-mode .feature-settings-dialog select,
-body.light-mode .feature-settings-dialog textarea,
 body.light-mode .feedback-dialog input,
 body.light-mode .feedback-dialog select,
-body.light-mode .feedback-dialog textarea,
-body.light-mode .howto-dialog input,
-body.light-mode .howto-dialog select,
-body.light-mode .howto-dialog textarea,
-body.light-mode .rival-manage-dialog input,
-body.light-mode .rival-manage-dialog select,
-body.light-mode .rival-manage-dialog textarea,
-body.light-mode .skill-sync-dialog input,
-body.light-mode .skill-sync-dialog select,
-body.light-mode .skill-sync-dialog textarea{
+body.light-mode .feedback-dialog textarea{
   background:#ffffff !important;
   color:#111827 !important;
   -webkit-text-fill-color:#111827 !important;
@@ -3294,10 +3161,7 @@ body.light-mode .skill-sync-dialog textarea{
 body.light-mode .mypage-sheet input::placeholder,
 body.light-mode .site-dialog input::placeholder,
 body.light-mode .feature-settings-dialog input::placeholder,
-body.light-mode .feedback-dialog input::placeholder,
-body.light-mode .howto-dialog input::placeholder,
-body.light-mode .rival-manage-dialog input::placeholder,
-body.light-mode .skill-sync-dialog input::placeholder{
+body.light-mode .feedback-dialog input::placeholder{
   color:#94a3b8 !important;
   -webkit-text-fill-color:#94a3b8 !important;
 }
@@ -3315,15 +3179,6 @@ body.light-mode #mypageModal .btn-cancel{
 body.light-mode #mypageModal .danger-zone,
 body.light-mode #mypageModal .mypage-x-block{
   border-color:#cbd5e1 !important;
-}
-body.light-mode #mypageModal .favorite-user-row{
-  background:#e9edf2 !important;
-  color:#111827 !important;
-  border-color:#cbd5e1 !important;
-}
-body.light-mode #mypageModal .favorite-user-row .name{
-  color:#111827 !important;
-  -webkit-text-fill-color:#111827 !important;
 }
 body.light-mode #mypageModal .danger-zone button,
 body.light-mode #mypageModal .btn-danger-wide{
@@ -3359,10 +3214,6 @@ body.light-mode .site-dialog .site-dialog-cancel{
 body.light-mode .skill-sync-dialog .skill-sync-browser-guide{
   background:#e9edf2 !important;
   border-color:#cbd5e1 !important;
-}
-body.light-mode .skill-sync-dialog .skill-sync-browser-guide strong{
-  color:#111827 !important;
-  -webkit-text-fill-color:#111827 !important;
 }
 
 /* 登録曲比較 */
@@ -3410,11 +3261,6 @@ body.light-mode #mypageModal #mypageXIdInput::placeholder{
   color:#94a3b8 !important;
   -webkit-text-fill-color:#94a3b8 !important;
 }
-body.light-mode #mypageModal .mypage-close{
-  background:transparent !important;
-  color:var(--app-accent-pressed) !important;
-  -webkit-text-fill-color:var(--app-accent-pressed) !important;
-}
 
 /* 2. 登録曲詳細：上部サマリー/オプション欄/比較ヘッダーをライト化 */
 body.light-mode .rate-compare-dialog .rate-personal-best,
@@ -3445,12 +3291,6 @@ body.light-mode .rate-compare-dialog .rate-row.self{
 }
 
 /* 比較表の見出し等にダーク固定が残った場合も明示的に上書き */
-body.light-mode .rate-compare-dialog [class*="rate-"][class*="header"],
-body.light-mode .rate-compare-dialog [class*="rate-"][class*="head"]:not(.rate-compare-head){
-  background:#dfe4ea !important;
-  color:#475569 !important;
-  border-color:#cbd5e1 !important;
-}
 
 /* 3. 機能設定：主要アクションの文字色は他ボタン同様に白 */
 body.light-mode .feature-settings-save{
@@ -3523,9 +3363,7 @@ body.light-mode .skill-sync-dialog .btn-open-eamusement{
 
 /* モーダル内の青い主ボタンは一律白文字 */
 body.light-mode .feature-settings-dialog .btn-submit,
-body.light-mode .feedback-dialog .btn-submit,
-body.light-mode .skill-sync-dialog .btn-submit,
-body.light-mode .rival-manage-dialog .btn-submit{
+body.light-mode .feedback-dialog .btn-submit{
   color:#ffffff !important;
   -webkit-text-fill-color:#ffffff !important;
 }
@@ -3816,31 +3654,11 @@ body.light-mode .feedback-history-reply-message{
 }
 
 /* 「ユーザー / 達成率 / SKILL」行 */
-.rate-compare-body > [class*="rate-"][class*="head"]:not(.rate-compare-head),
-.rate-compare-body .rate-row:first-of-type:has(.rate-user-header),
-.rate-compare-body .rate-row:first-child:has(.rate-user-header){
-  position:sticky !important;
-  top:0 !important;
-  z-index:100 !important;
-  opacity:1 !important;
-  transform:translateZ(0);
-}
 
 /* 固定ヘッダーの背景を必ず不透明にする */
-body:not(.light-mode) .rate-compare-body > [class*="rate-"][class*="head"]:not(.rate-compare-head),
-body:not(.light-mode) .rate-compare-body .rate-row:first-of-type:has(.rate-user-header),
-body:not(.light-mode) .rate-compare-body .rate-row:first-child:has(.rate-user-header){
-  background:#111827 !important;
-}
-
-body.light-mode .rate-compare-body > [class*="rate-"][class*="head"]:not(.rate-compare-head),
-body.light-mode .rate-compare-body .rate-row:first-of-type:has(.rate-user-header),
-body.light-mode .rate-compare-body .rate-row:first-child:has(.rate-user-header){
-  background:#dfe5ec !important;
-}
 
 /* Safariで子要素のz-indexがstickyを突き抜けないようユーザー行を下層へ固定 */
-.rate-compare-body .rate-row:not(:has(.rate-user-header)){
+.rate-compare-body .rate-row{
   position:relative !important;
   z-index:1 !important;
 }
@@ -3862,11 +3680,6 @@ body.light-mode .rate-compare-body .rate-row:first-child:has(.rate-user-header){
 }
 
 /* FIX147/149のsticky指定を完全解除 */
-.rate-compare-body > [class*="rate-"][class*="head"]:not(.rate-compare-head){
-  position:static !important;
-  top:auto !important;
-  z-index:auto !important;
-}
 
 
 /* === FIX155: ライトモードのplaceholderを入力済み文字と明確に区別 === */
