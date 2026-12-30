@@ -173,7 +173,7 @@ function recordCard(record, index, mode = 'RECORDS', readOnly = false) {
   return `<article class="ar-record${readOnly ? ' ar-readonly' : ''} skill-row-${skillRank}" style="--admin-song-border-image:${escapeHtml(colorRow.type === 'solid' ? `linear-gradient(${colorRow.color}, ${colorRow.color})` : borderPaint)}" data-score-id="${escapeHtml(record.score_id)}"${compareAttributes}>
     <div class="ar-no">${String(index + 1).padStart(3,'0')}</div>
     <div class="ar-art">${artwork}</div>
-    <div class="ar-title">${record.is_hot ? '<span class="hot-tag ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span><span class="ar-title-medal">${fcIcon(record)}</span>${pendingBadge}</div>
+    <div class="ar-title">${record.is_hot ? '<span class="hot-tag ar-hot">HOT</span>' : ''}<span class="ar-song-name" title="${title}">${title}</span>${pendingBadge}</div>
     <div class="ar-metrics">
       <div class="ar-part"><span class="p-badge ${getPartColorClass(record.part)}">${escapeHtml(record.part)}</span></div>
       <div class="ar-level"><span class="ar-mini-label">Lv</span><strong>${formatLevel(record.level)}</strong></div>

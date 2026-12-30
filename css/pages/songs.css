@@ -495,7 +495,7 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
   font-size: inherit;
 }
 
-body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) :is(.ar-mini-label, .ar-title-medal) {
+body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-mini-label {
   display: none;
 }
 
@@ -636,30 +636,20 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #us
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-metrics {
     grid-column: 2;
     grid-row: 2;
-    display: flex;
-    gap: 6px;
+    display: grid;
+    /* パート・レベル・達成率・メダル・オプション。空欄があっても各行の位置をそろえる。 */
+    grid-template-columns: 45px 28px 57px 19px 38px;
+    gap: 3px;
     align-items: center;
     min-width: 0;
   }
 
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-metrics > * {
-    flex: none;
+  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) :is(.ar-part, .ar-option) {
+    justify-content: start;
   }
 
-  /* FC/EXCのメダルは曲名の横に出し、下段は数字とオプションだけにする。 */
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-fc-cell {
-    display: none;
-  }
-
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-title-medal {
-    display: inline-flex;
-    flex: none;
-  }
-
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-level .ar-mini-label {
-    display: inline;
-    margin-right: 2px;
-    font-size: 12px;
+  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-level {
+    text-align: left;
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-bear-medal {
@@ -687,14 +677,20 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #us
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-level strong,
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-rate strong {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) :is(.ar-part .p-badge, .ar-option .opt-badge) {
     height: 20px !important;
     max-height: 20px !important;
-    padding: 0 4px !important;
+    padding: 0 3px !important;
     font-size: 11px !important;
+  }
+
+  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-option .opt-badge {
+    width: 38px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
   }
 }
 
