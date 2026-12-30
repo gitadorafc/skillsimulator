@@ -3,7 +3,7 @@
    配色を変更するときは原則ここだけ変更する。
 */
 const SKILL_COLOR_TABLE = Object.freeze([
-  // 9500帯は9000帯と同じ配色。画面では光と流れる速さで区別する（下のRAINBOW_FLOW）。
+  // 9500帯は9000帯と同じ配色。画面では光の有無で区別する（下のRAINBOW_FLOW）。
   { min: 9500, rank: 'sparkle-rainbow', type: 'gradient', direction: '90deg',
     stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
   { min: 9000, rank: 'deep-rainbow', type: 'gradient', direction: '90deg',
@@ -32,7 +32,7 @@ const SKILL_COLOR_TABLE = Object.freeze([
 // サイト上の文字の配色。8000以下のダークモードは上の表の色をそのまま使う。
 // 白い背景では下端の白が消えるため、ライトモードは同じ色味で濃くする。
 // 8500以上の虹は公式と同じく上下のグラデーションで、下から上へ流れる。
-// 8500帯は淡い虹、9000帯は濃い虹、9500帯は濃い虹＋光をまとい、流れも速い。
+// 8500帯は淡い虹、9000帯は濃い虹、9500帯は濃い虹＋光。流れる速さは共通。
 const PALE = {
   dark: ['#9bd3ff', '#9cf0ae', '#fff09a', '#ffcb94', '#ffa9bf', '#d6b4ff'],
   light: ['#3f9ae6', '#3dae78', '#b9962c', '#ec8450', '#e8629b', '#a27ae8']
@@ -41,10 +41,11 @@ const VIVID = {
   dark: ['#2fb8ff', '#2fe35a', '#ffe92e', '#ff9d1f', '#ff4b4b', '#d25cff'],
   light: ['#0062e0', '#008a3a', '#a87900', '#d95000', '#e00020', '#a010c8']
 };
+const RAINBOW_SECONDS = 1.5; // 虹が1周する時間。3つのランクで共通。
 const RAINBOW_FLOW = Object.freeze({
-  rainbow: { colors: PALE, seconds: 3 },
-  'deep-rainbow': { colors: VIVID, seconds: 3 },
-  'sparkle-rainbow': { colors: VIVID, seconds: 1.5, glow: { dark: '0 0 3px #ff7bd5', light: '0 0 2.5px #ff7bd5' } }
+  rainbow: { colors: PALE },
+  'deep-rainbow': { colors: VIVID },
+  'sparkle-rainbow': { colors: VIVID, glow: { dark: '0 0 3px #ff7bd5', light: '0 0 2.5px #ff7bd5' } }
 });
 // 端がつながる1周分の虹。上下に繰り返して並べ、1周分動かす。
 const rainbowPaint = colors => `linear-gradient(180deg,${[...colors, colors[0]].join(',')})`;
@@ -83,14 +84,14 @@ function clippedTextRule(selector, image) {
 }
 
 function rainbowTextRule(rank) {
-  const { colors, seconds, glow } = RAINBOW_FLOW[rank];
+  const { colors, glow } = RAINBOW_FLOW[rank];
   const selector = `.score-rank-${rank}`;
   const light = `body.light-mode ${selector}`;
   return clippedTextRule(selector, rainbowPaint(colors.dark)) + clippedTextRule(light, rainbowPaint(colors.light)) +
-    `${selector},${light}{background-size:100% 1em!important;background-repeat:repeat!important;animation:skill-text-flow ${seconds}s linear infinite!important;}` +
+    `${selector},${light}{background-size:100% 1em!important;background-repeat:repeat!important;animation:skill-text-flow ${RAINBOW_SECONDS}s linear infinite!important;}` +
     (glow ? `${selector}{filter:drop-shadow(${glow.dark})!important;}${light}{filter:drop-shadow(${glow.light})!important;}` : '') +
     // 曲カードの外枠も、数字と同じ配色と速さで流す（css/pages/songs.css）。
-    `.skill-row-${rank}{--skill-flow-paint:${rainbowPaint(colors.dark)};--skill-flow-time:${seconds}s;}` +
+    `.skill-row-${rank}{--skill-flow-paint:${rainbowPaint(colors.dark)};--skill-flow-time:${RAINBOW_SECONDS}s;}` +
     `body.light-mode .skill-row-${rank}{--skill-flow-paint:${rainbowPaint(colors.light)};}`;
 }
 
