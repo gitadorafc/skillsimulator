@@ -9,13 +9,13 @@ import { deleteMasterSongTitle, getAdminSongMasterPage, saveMasterSongRows } fro
 import { formatLevel } from '../../scores.js';
 import { loadAdminBody } from './admin-body.js';
 import { openAdminJacket } from './jackets.js';
-import { isMobileAdminMaster, openAdminMasterMobile } from './song-master-mobile.js';
+import { openAdminSongForm } from './song-form.js';
+import { moveSong } from './song-order.js';
 import { renderAdminSongPickerCandidates } from './song-picker.js';
+import { openSongPosition } from './song-position.js';
 
-export const saveMasterSongRow = row => saveMasterSongRows([row], activeVersionId);
 const ADMIN_SONG_PAGE_SIZE = 100;
-let adminNewSongRowVisible = false;
-export let adminMasterRows = [];
+let adminMasterRows = [];
 let adminSongSearchTimer = null;
 const FILTER_IDS = ['adminSongSearch', 'adminMasterInitialFilter', 'adminSongTypeFilter', 'adminSongImageFilter'];
 let appliedFilters = ['', '', '', ''];
@@ -26,37 +26,24 @@ function collectMasterSongRow(tr) {
     levels[part] = tr.querySelector(`[data-master-level="${part}"]`)?.value ?? '';
   });
 
-  const initialGroup = tr.querySelector('[data-master-initial]')?.value || '';
-  const orderRaw = tr.querySelector('[data-master-order]')?.value ?? '';
-  const officialOrder = String(orderRaw).trim() === ''
-    ? null
-    : Number(String(orderRaw).replace(/,/g, ''));
-  const title = tr.querySelector('[data-master-title]')?.value || '';
-  const label = title ? `「${title}」の` : '';
-  if (officialOrder != null && (!Number.isFinite(officialOrder) || officialOrder < 0)) {
-    throw new Error(`${label}並び順は0以上の数値で入力してください。`);
-  }
-  if (!initialGroup) throw new Error(`${label}頭文字を選択してください。`);
-  if (officialOrder == null) throw new Error(`${label}並び順を入力してください。`);
-
+  // 位置は表では編集しない。未設定（null）のまま保存しても、ほかの項目だけが更新される。
+  const row = adminMasterRows[Number(tr.dataset.masterRow)];
   return {
-    originalTitle: tr.dataset.originalTitle || '',
-    title,
-    initialGroup,
-    officialOrder,
-    isHot: Boolean(tr.querySelector('[data-master-hot]')?.checked),
+    originalTitle: row.title,
+    title: tr.querySelector('[data-master-title]').value,
+    initialGroup: row.initial_group,
+    officialOrder: row.official_order,
+    isHot: tr.querySelector('[data-master-hot]').checked,
     levels
   };
 }
 
 // 表の入力欄は、描画したときの値（defaultValue など）と比べて変更の有無を調べる。
-const rowControls = tr => [...tr.querySelectorAll('input, select')];
+const rowControls = tr => [...tr.querySelectorAll('input')];
 const isEdited = control => control.type === 'checkbox'
   ? control.checked !== control.defaultChecked
-  : control.tagName === 'SELECT'
-    ? !control.selectedOptions[0]?.defaultSelected && Boolean(control.value || control.querySelector('[selected]'))
-    : control.value !== control.defaultValue;
-const editedRows = () => [...$('adminBody').querySelectorAll('tr[data-master-row], tr[data-master-new-row]')]
+  : control.value !== control.defaultValue;
+const editedRows = () => [...$('adminBody').querySelectorAll('tr[data-master-row]')]
   .filter(tr => rowControls(tr).some(isEdited));
 
 function updateMasterEditState() {
@@ -65,7 +52,7 @@ function updateMasterEditState() {
     tr.classList.toggle('is-edited', edited.has(tr));
     tr.querySelector('[data-admin-save-master-row]').disabled = !edited.has(tr);
   }
-  const count = [...edited].filter(tr => tr.matches('[data-master-row]')).length;
+  const count = edited.size;
   const button = $('btnAdminSaveAllSongs');
   button.disabled = !count;
   button.textContent = count ? `変更を保存（${count}曲）` : '変更を保存';
@@ -83,14 +70,14 @@ export async function confirmDiscardMasterEdits() {
 
 function collectMasterEdits() {
   return new Map(editedRows().map(tr => [
-    tr.dataset.originalTitle ?? null,
+    tr.dataset.originalTitle,
     rowControls(tr).map(control => control.type === 'checkbox' ? control.checked : control.value)
   ]));
 }
 
 function restoreMasterEdits(edits) {
-  for (const tr of $('adminBody').querySelectorAll('tr[data-master-row], tr[data-master-new-row]')) {
-    const values = edits.get(tr.dataset.originalTitle ?? null);
+  for (const tr of $('adminBody').querySelectorAll('tr[data-master-row]')) {
+    const values = edits.get(tr.dataset.originalTitle);
     if (!values) continue;
     rowControls(tr).forEach((control, index) => {
       if (control.type === 'checkbox') control.checked = values[index];
@@ -100,7 +87,7 @@ function restoreMasterEdits(edits) {
 }
 
 async function saveEditedMasterSongs() {
-  const targets = editedRows().filter(tr => tr.matches('[data-master-row]'));
+  const targets = editedRows();
   const rows = targets.map(collectMasterSongRow);
   if (!rows.length) throw new Error('変更した曲がありません。');
 
@@ -111,10 +98,37 @@ async function saveEditedMasterSongs() {
 
 // 保存・削除した行だけ入力内容を捨てて読み直す。ほかの行の未保存の変更は残す。
 async function reloadAfterSave(rows) {
+  for (const tr of rows) tr.remove();
+  await reloadMasterSongs();
+}
+
+export async function reloadMasterSongs() {
   appState.adminSongPickerKey = '';
   appState.adminSongPickerChoices = [];
-  for (const tr of rows) tr.remove();
   await loadAdminSongs({ quiet: true });
+}
+
+// PCの表の「位置」。選んだ時点で保存し、入力中のほかの項目はそのまま残す。
+async function changeSongPosition(row) {
+  const versionId = activeVersionId;
+  const placement = await openSongPosition({ title: row.title, initialGroup: row.initial_group, versionId });
+  if (!placement) return;
+  try {
+    await moveSong(versionId, row.title, placement);
+    await reloadMasterSongs();
+  } catch (error) {
+    await showSiteDialog('位置を変更できませんでした: ' + error.message, 'エラー');
+    return;
+  }
+  const moved = [...$('adminBody').querySelectorAll('tr[data-master-row]')]
+    .find(tr => tr.dataset.originalTitle === row.title);
+  if (moved) {
+    moved.scrollIntoView({ block: 'center' });
+    moved.classList.add('is-moved');
+    return;
+  }
+  const place = placement.afterTitle == null ? 'いちばん上' : `「${placement.afterTitle}」の次`;
+  await showSiteDialog(`「${row.title}」を${placement.initialGroup}の${place}へ移しました。`, '位置を変更しました');
 }
 
 export async function loadAdminSongs({ quiet = false, discardEdits = false } = {}) {
@@ -133,7 +147,7 @@ export async function loadAdminSongs({ quiet = false, discardEdits = false } = {
       return '';
     }
     adminMasterRows = result.rows;
-    if (!result.rows.length && !adminNewSongRowVisible) {
+    if (!result.rows.length) {
       return '<div class="empty-state">該当する曲がありません</div>';
     }
     return renderAdminMasterTable({
@@ -142,7 +156,6 @@ export async function loadAdminSongs({ quiet = false, discardEdits = false } = {
       totalPages: Math.max(1, Math.ceil(result.total / result.pageSize)),
       currentPage: appState.adminSongPage,
       parts: MASTER_PARTS,
-      newSongRowVisible: adminNewSongRowVisible,
       formatLevel
     });
   }, { table: true, quiet });
@@ -163,7 +176,6 @@ async function moveMasterPage(page) {
     if (select) select.value = String(appState.adminSongPage);
     return;
   }
-  adminNewSongRowVisible = false;
   appState.adminSongPage = page;
   await loadAdminSongs({ discardEdits: true });
 }
@@ -172,44 +184,19 @@ async function moveMasterPage(page) {
 async function handleMasterTableClick(e) {
   const adminJacketOpen = e.target.closest('[data-admin-jacket-open]');
   const adminMasterMobileOpen = e.target.closest('[data-admin-master-mobile-open]');
-  const adminRegisterMasterRow = e.target.closest('[data-admin-register-master-row]');
-  const adminCancelMasterRow = e.target.closest('[data-admin-cancel-master-row]');
+  const adminSongPosition = e.target.closest('[data-admin-song-position]');
   const adminSaveMasterRow = e.target.closest('[data-admin-save-master-row]');
   const adminDeleteMasterRow = e.target.closest('[data-admin-delete-master-row]');
 
   if (adminJacketOpen) { openAdminJacket(adminMasterRows[Number(adminJacketOpen.dataset.adminJacketOpen)]); return; }
 
   if (adminMasterMobileOpen) {
-    const index = Number(adminMasterMobileOpen.dataset.adminMasterMobileOpen);
-    const row = adminMasterRows[index];
-    if (row) openAdminMasterMobile(row, index);
+    openAdminSongForm(adminMasterRows[Number(adminMasterMobileOpen.dataset.adminMasterMobileOpen)]);
     return;
   }
 
-  if (adminRegisterMasterRow) {
-    const tr = adminRegisterMasterRow.closest('tr[data-master-new-row]');
-    if (!tr) return;
-
-    try {
-      adminRegisterMasterRow.disabled = true;
-      await saveMasterSongRow(collectMasterSongRow(tr));
-      adminNewSongRowVisible = false;
-      await reloadAfterSave([tr]);
-      await showSiteDialog('新規曲を登録しました。', '登録完了');
-    } catch (e) {
-      await showSiteDialog('新規曲の登録に失敗しました: ' + e.message, 'エラー');
-    } finally {
-      if (adminRegisterMasterRow.isConnected) {
-        adminRegisterMasterRow.disabled = false;
-      }
-    }
-    return;
-  }
-
-  if (adminCancelMasterRow) {
-    adminNewSongRowVisible = false;
-    adminCancelMasterRow.closest('tr').remove();
-    updateMasterEditState();
+  if (adminSongPosition) {
+    await changeSongPosition(adminMasterRows[Number(adminSongPosition.dataset.adminSongPosition)]);
     return;
   }
 
@@ -219,7 +206,7 @@ async function handleMasterTableClick(e) {
 
     try {
       adminSaveMasterRow.disabled = true;
-      await saveMasterSongRow(collectMasterSongRow(tr));
+      await saveMasterSongRows([collectMasterSongRow(tr)], activeVersionId);
       await reloadAfterSave([tr]);
     } catch (e) {
       adminSaveMasterRow.disabled = false;
@@ -267,17 +254,7 @@ export function bindAdminSongMasterEvents() {
     if (button) moveMasterPage(appState.adminSongPage + (button.dataset.adminMasterPage === 'prev' ? -1 : 1));
   });
 
-  $('btnAdminAddSong').addEventListener('click', async () => {
-    if (isMobileAdminMaster()) {
-      openAdminMasterMobile();
-      return;
-    }
-    adminNewSongRowVisible = true;
-    await loadAdminSongs({ quiet: true });
-    $('adminBody').scrollTo({ top: 0, left: 0 });
-    const titleInput = $('adminBody').querySelector('[data-master-new-row] [data-master-title]');
-    titleInput?.focus();
-  });
+  $('btnAdminAddSong').addEventListener('click', () => openAdminSongForm());
 
   $('btnAdminSaveAllSongs')?.addEventListener('click', async () => {
     const button = $('btnAdminSaveAllSongs');

@@ -5,8 +5,11 @@ import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
 import { renderAdminRequestList } from '../../admin-renderer.js';
 import { approveSongRequest, getPendingSongRequests, rejectSongRequest } from '../../admin.js';
 import { formatLevel } from '../../scores.js';
+import { normalizeSongTitle } from '../../song-title.js';
 import { supabase } from '../../supabase.js';
 import { loadAdminBody, setAdminTabCount } from './admin-body.js';
+import { guessInitialGroup, moveSong } from './song-order.js';
+import { openSongPosition } from './song-position.js';
 
 let adminRequests = [];
 let adminRequestSearchTimer = null;
@@ -65,6 +68,32 @@ async function approveEditedNewSongRequest(requestId, req, title, part, level, i
   }
 }
 
+// 承認で増えた譜面の位置を決める。同じ曲の別パートに位置があればそれに合わせ、無ければ選んでもらう。
+async function placeApprovedSong(rawTitle, versionId) {
+  const title = normalizeSongTitle(rawTitle);
+  const { data, error } = await supabase
+    .from('songs')
+    .select('id,initial_group,official_order')
+    .eq('version_id', versionId)
+    .eq('title', title);
+  if (error) throw error;
+  const isPlaced = row => row.initial_group && row.official_order != null;
+  const missing = (data ?? []).filter(row => !isPlaced(row));
+  if (!missing.length) return;
+
+  const placed = data.find(isPlaced);
+  if (placed) {
+    const { error: copyError } = await supabase
+      .from('songs')
+      .update({ initial_group: placed.initial_group, official_order: placed.official_order })
+      .in('id', missing.map(row => row.id));
+    if (copyError) throw copyError;
+    return;
+  }
+  const placement = await openSongPosition({ title, initialGroup: guessInitialGroup(title), versionId });
+  if (placement) await moveSong(versionId, title, placement);
+}
+
 // 「承認」と「HOTで承認」の共通処理。
 async function approveAdminRequest(requestId, isHot) {
   try {
@@ -100,6 +129,10 @@ async function approveAdminRequest(requestId, isHot) {
       await approveEditedNewSongRequest(requestId, req, title, part, numericLevel, isHot);
     }
     await loadAdminRequests({ quiet: true });
+    if (!isLevelCorrection) {
+      await placeApprovedSong(title, req.version_id).catch(error => showSiteDialog(
+        `承認は完了しましたが、並べる位置を保存できませんでした: ${error.message}\n曲マスターの「位置」から設定してください。`, 'エラー'));
+    }
   } catch (e) {
     await showSiteDialog(`${isHot ? 'HOT承認' : '承認'}に失敗しました: ` + e.message, 'エラー');
   }
