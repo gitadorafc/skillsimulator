@@ -1,6 +1,6 @@
 // ライバル（お気に入りユーザー）の登録と一覧。
 import { $ } from '../../utils/dom.js';
-import { showSiteDialog } from '../../core/dialogs.js';
+import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
 import { closeMenu, openMenu } from '../../core/menu.js';
 import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId, switchInstrument } from '../../core/version-and-instrument.js';
@@ -243,6 +243,9 @@ async function handleRivalListClick(e) {
   }
 
   if (favoriteRemove) {
+    const name = favoriteRemove.closest('[data-favorite-row]').querySelector('.name').textContent;
+    const ok = await showSiteConfirm(`「${name}」をライバルから削除しますか？`, 'ライバルの削除', '削除する');
+    if (!ok) return;
     await removeFavoriteFromManage(
       favoriteRemove.dataset.favoriteRemove,
       favoriteRemove.dataset.favoriteInstrument || 'GF'

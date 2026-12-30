@@ -333,10 +333,9 @@ export function renderAdminBoardThreadList(threads, { page = 1, totalPages = 1, 
         <span class="admin-board-thread-author" data-board-open-user="${thread.author_id}" data-board-open-user-name="${escapeHtml(thread.username)}">${escapeHtml(thread.username)}</span>
       </div>
       <div class="admin-board-thread-summary">
-        <span>投稿 ${Math.max(1, (Number(thread.reply_count) || 0) + 1)}</span>
-        <span>画像 ${Number(thread.image_count) || 0}</span>
-        <span>作成 ${formatThreadListDate(thread.created_at)}</span>
-        <span>更新 ${formatThreadListDate(thread.activity_at || thread.created_at)}</span>
+        <span>投稿 ${Math.max(1, (Number(thread.reply_count) || 0) + 1)}件</span>
+        ${Number(thread.image_count) ? `<span>画像 ${Number(thread.image_count)}枚</span>` : ''}
+        <span>最終更新 ${formatThreadListDate(thread.activity_at || thread.created_at)}</span>
       </div>
     </button>`).join('');
   return `<div class="admin-board-thread-list">${rows}</div>${renderPager('threads', page, totalPages)}`;

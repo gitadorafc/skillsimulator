@@ -56,12 +56,7 @@ export async function checkAdminAccess({ adminCheck = isAdmin(), tagData } = {})
   // 大半の画像はサイト内の一覧表だけで表示できるので、DBの追加分を待たずに一度描画する。
   void loadAdminRegisteredJackets(supabase, { onManifestReady: renderJackets }).then(renderJackets).catch(error => console.warn('[cards] jacket loading failed:', error));
   $('btnAdmin').classList.toggle('hidden', !appState.adminEnabled);
-  const skillSyncButton = $('btnMenuSkillSync');
-  if (skillSyncButton) {
-    skillSyncButton.innerHTML = '公式サイト同期 <span>›</span>';
-  }
   $('tabBoard')?.classList.remove('hidden');
-  $('songCatalogMenuGroup').classList.remove('hidden');
   $('btnMenuTags')?.classList.remove('hidden');
   $('recordTagFilterField')?.classList.remove('hidden');
   $('scoreTagGroup')?.classList.remove('hidden');
@@ -70,7 +65,6 @@ export async function checkAdminAccess({ adminCheck = isAdmin(), tagData } = {})
   $('btnMenuSkillShareHistory')?.classList.remove('hidden');
   $('menuOfuseSupport')?.classList.remove('hidden');
   $('scorePrivateCommentGroup')?.classList.remove('hidden');
-  $('adminSongPicker')?.classList.remove('hidden');
   updateDmBassMirrorFieldVisibility();
 
   primaryAdminEnabled = false;

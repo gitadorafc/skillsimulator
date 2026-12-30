@@ -3,7 +3,6 @@ import { $, escapeHtml } from '../utils/dom.js';
 import { partsForInstrument } from '../utils/song-constants.js';
 import { appState } from './state.js';
 import { activeTabName, render } from './tabs.js';
-import { renderPartOptions } from '../score-form-renderer.js';
 import { getGameVersions } from '../versions.js';
 import { adminTab } from '../features/admin/admin-screen.js';
 import { syncAdminDesktopVersion } from '../features/admin/desktop-workspace.js';
@@ -44,7 +43,7 @@ function updateActiveVersionLabel() {
   const label = $('headerActiveVersion');
   if (!label) return;
   const name = activeVersion?.name || activeVersion?.code || '';
-  label.textContent = name ? `Ver. ${name}` : '';
+  label.textContent = name;
   label.title = name;
 }
 
@@ -78,22 +77,19 @@ export async function switchGameVersion(versionId) {
 
 export function instrumentParts() { return partsForInstrument(activeInstrument); }
 
-export function instrumentPartOptionsHtml() {
-  return renderPartOptions(instrumentParts(), activeInstrument);
-}
-
 export function isCurrentInstrumentPart(part) { return instrumentParts().includes(String(part || '')); }
 
 export function updateDmBassMirrorFieldVisibility() {
   const enabled = activeInstrument === 'DM';
-  $('dmOptionFieldGroup')?.classList.toggle('hidden', !enabled);
+  $('optionFieldGroup').classList.toggle('hidden', enabled);
+  $('dmOptionFieldGroup').classList.toggle('hidden', !enabled);
   document.body.classList.toggle('dm-bass-mirror-enabled', enabled);
   if (!enabled && $('formDmOption')) $('formDmOption').value = 'NORMAL';
 }
 
 export function applyInstrumentUI() {
   document.querySelectorAll('[data-instrument]').forEach(b => b.classList.toggle('active', b.dataset.instrument === activeInstrument));
-  $('partSelect').innerHTML = instrumentPartOptionsHtml();
+  $('partSelect').setInstrument(activeInstrument);
   syncUserListSortControls();
 
   document.body.classList.toggle('dm-mode', activeInstrument === 'DM');

@@ -37,11 +37,19 @@ export function renderAdminSongPickerCandidates() {
   songSelect.disabled = rows.length === 0;
 }
 
-export async function prepareAdminSongPicker() {
-  const picker = $('adminSongPicker');
-  if (!picker) return;
+// 「頭文字の一覧から選ぶ」の開閉。曲の一覧は最初に開いたときだけ読み込む。
+export function setSongPickerOpen(open) {
+  $('adminSongPicker').classList.toggle('hidden', !open);
+  $('btnToggleSongPicker').setAttribute('aria-expanded', String(open));
+  if (!open) {
+    $('adminSongInitialFilter').value = '';
+    $('adminSongCandidate').value = '';
+    return;
+  }
+  prepareAdminSongPicker().catch(console.error);
+}
 
-  picker.classList.remove('hidden');
+async function prepareAdminSongPicker() {
   if (!activeVersionId) return;
 
   const key = `${activeVersionId}:${activeInstrument}`;
@@ -75,6 +83,9 @@ export function bindAdminSongPickerEvents() {
   $('adminSongCandidate')?.addEventListener('change', async event => {
     const title = event.target.value;
     if (!title) return;
+    setSongPickerOpen(false);
     await selectSongTitle(title);
   });
+  $('btnToggleSongPicker').addEventListener('click', () =>
+    setSongPickerOpen($('adminSongPicker').classList.contains('hidden')));
 }

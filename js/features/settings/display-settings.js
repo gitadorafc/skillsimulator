@@ -8,7 +8,7 @@ export const DISPLAY_CUSTOMIZATION_KEYS = Object.freeze({
 });
 
 // 未保存のテーマ変更はログイン時のDB同期で上書きしない。ユーザー別に保持し、
-// 「保存する」が成功した時点でのみ未保存フラグを消す。
+// アカウントへの保存が成功した時点でのみ未保存フラグを消す。
 const LIGHT_MODE_PENDING_PREFIX = 'gitadora_light_mode_pending:';
 const GF_DEFAULT_OPTION_STORAGE_PREFIX = 'gitadora_gf_default_option:';
 
@@ -135,7 +135,7 @@ export async function syncMyDisplaySettings() {
     }
 
     // 保存済み設定はDBを正とする。ただし端末で切り替えた未保存のテーマは
-    // 再読み込み後も優先し、「保存する」を押した時点でDBへ確定する。
+    // 再読み込み後も優先し、次に設定を変えて保存できた時点でDBへ確定する。
     return writeLocalDisplaySettings({
       lightMode: pendingLightMode ?? Boolean(row.light_mode),
       skillTargetColumns: Boolean(row.skill_target_columns),

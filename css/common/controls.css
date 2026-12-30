@@ -159,8 +159,6 @@
   padding: 16px;
 }
 
-.f-group input,
-.f-group select,
 .mypage-sheet input,
 .admin-form-sheet input,
 .admin-form-sheet select {
@@ -186,7 +184,7 @@
 }
 
 .section-note {
-  color: #64748b;
+  color: #94a3b8;
   margin-top: 6px;
 }
 
@@ -205,30 +203,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.mdl-sheet .btn-block {
-  gap: 8px !important;
-  margin-top: 16px !important;
-}
-
-.mdl-sheet .btn-submit,
-.mdl-sheet .btn-cancel {
-  min-height: 46px !important;
-  border: 0 !important;
-  border-radius: 9px !important;
-  font-size: 14px !important;
-  font-weight: 900 !important;
-}
-
-.mdl-sheet .btn-submit {
-  background: var(--app-accent) !important;
-  color: #ffffff !important;
-}
-
-.mdl-sheet .btn-cancel {
-  background: #334155 !important;
-  color: #e2e8f0 !important;
-}
-
 @media (max-width: 600px) {
   .mdl-mask {
     padding: 12px !important;
@@ -241,15 +215,6 @@
   }
 }
 
-.mdl-sheet #songSuggestions,
-.mdl-sheet .suggestion-list {
-  max-height: 220px !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-}
-
 /* 保存中などの無効状態 */
 button:disabled {
   cursor: default !important;
@@ -258,10 +223,6 @@ button:disabled {
 
 /* ソート・フィルタのselectを曲登録と同じ白系へ */
 /* selectの矢印も見やすくする */
-#partSelect,
-#formFc,
-#formOption,
-#formDmOption,
 #versionSelect {
   color-scheme: light;
 }
@@ -280,10 +241,6 @@ select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5 8 10l4-3.5' fill='none' stroke='%23e5e7eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
 }
 
-#partSelect,
-#formFc,
-#formOption,
-#formDmOption,
 #versionSelect,
 .admin-form-sheet select,
 .mdl-sheet select {
@@ -329,9 +286,9 @@ select {
 .score-lbl,
 .user-detail-summary span {
   display: block !important;
-  color: #94a3b8 !important;
-  font-size: 9px !important;
-  font-weight: 900 !important;
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   letter-spacing: 0 !important;
 }
@@ -357,7 +314,7 @@ select {
 /* 項目名と数値の間隔も揃える */
 .score-cell .score-val,
 .user-detail-summary strong.user-detail-skill-value {
-  margin-top: 2px !important;
+  margin-top: 5px !important;
 }
 
 body.light-mode .site-dialog-head,
@@ -467,7 +424,7 @@ body.light-mode .rate-compare-label {
 /* 入力欄・select・textarea */
 body.light-mode .mypage-sheet input,
 body.light-mode .site-dialog input,
-body.light-mode .feature-settings-dialog input,
+body.light-mode .feature-settings-dialog input:not([type="checkbox"]),
 body.light-mode .feature-settings-dialog select,
 body.light-mode .feedback-dialog input,
 body.light-mode .feedback-dialog select,
@@ -702,8 +659,7 @@ body.light-mode button.app-primary-button:disabled {
 body.light-mode .user-detail-tab:not(.active),
 body.light-mode #btnRefreshApp,
 body.light-mode #btnMenu,
-body.light-mode .favorite-toggle,
-body.light-mode .user-detail-back {
+body.light-mode .favorite-toggle {
   background-color: var(--app-light-page-bg) !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;

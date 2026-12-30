@@ -31,7 +31,6 @@ export async function suggestSongs() {
   $('formLevel').readOnly = true;
   hide('masterRequestArea');
   hide('levelCorrectionArea');
-  hide('levelCorrectionForm');
   updateSkillPreview();
 
   if (!title) {
@@ -68,8 +67,7 @@ export async function suggestSongs() {
     $('formLevel').value = '';
     $('formLevel').readOnly = true;
     hide('levelCorrectionArea');
-    hide('levelCorrectionForm');
-    hide('masterRequestArea');
+      hide('masterRequestArea');
     updateSkillPreview();
   } catch (e) {
     if (requestSeq === appState.songSuggestRequestSeq) {
@@ -110,9 +108,8 @@ async function handleSuggestionClick(e) {
 }
 
 export function bindSongSuggestEvents() {
-  $('btnOpenLevelCorrection').addEventListener('click', () => {
-    $('correctionLevel').value = appState.selectedSong ? formatLevel(appState.selectedSong.level) : '';
-    $('levelCorrectionForm').classList.toggle('hidden');
+  $('levelCorrectionArea').addEventListener('toggle', event => {
+    if (event.target.open) $('correctionLevel').value = appState.selectedSong ? formatLevel(appState.selectedSong.level) : '';
   });
 
   $('btnSendLevelCorrection').addEventListener('click', async () => {
@@ -138,7 +135,7 @@ export function bindSongSuggestEvents() {
         proposedLevel,
         versionId: activeVersionId
       });
-      hide('levelCorrectionForm');
+          $('levelCorrectionArea').open = false;
       await showSiteDialog('難易度修正依頼を送信しました。', '送信完了');
     } catch (e) {
       await showSiteDialog(e.message || '難易度修正依頼の送信に失敗しました。', 'エラー');

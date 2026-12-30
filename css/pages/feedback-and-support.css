@@ -322,7 +322,7 @@ body.admin-new-ui .admin-workspace-panel .support-ofuse-button {
   margin-top: 4px !important;
 }
 
-body.admin-new-ui :is(#btnSaveFeatureSettings, #btnSaveTagSettings, #btnSubmitFeedback, #btnCopyOfficialRankingScript, .support-ofuse-button) {
+body.admin-new-ui :is(#btnSaveTagSettings, #btnSubmitFeedback, #btnCopyOfficialRankingScript, .support-ofuse-button) {
   width: max-content !important;
   min-width: 0 !important;
   max-width: 100% !important;

@@ -59,29 +59,24 @@
 
 .official-ranking-tab {
   height: 38px;
-  border: 1px solid #475569;
+  border: 1px solid #64748b;
   border-radius: 8px;
-  background: #1e293b;
-  color: #94a3b8;
+  background: #0b1220;
+  color: #cbd5e1;
+  font-size: 14px;
   font-weight: 900;
-  opacity: .46;
 }
 
-.official-ranking-tab-gf {
-  border-color: #e8336a;
-  background: #e8336a;
+.official-ranking-tab-gf.active {
+  border-color: #d92a60;
+  background: #d92a60;
   color: #fff;
 }
 
-.official-ranking-tab-dm {
-  border-color: #3caa2a;
-  background: #3caa2a;
+.official-ranking-tab-dm.active {
+  border-color: #2b821c;
+  background: #2b821c;
   color: #fff;
-}
-
-.official-ranking-tab.active {
-  opacity: 1;
-  box-shadow: 0 0 0 2px rgba(255,255,255,.18);
 }
 
 .official-ranking-updated {
@@ -256,16 +251,9 @@ body.light-mode .official-ranking-refreshing {
   color: var(--app-accent-pressed);
 }
 
-body.light-mode .official-ranking-tab-gf {
-  border-color: #e8336a;
-  background: #e8336a;
-  color: #fff;
-}
-
-body.light-mode .official-ranking-tab-dm {
-  border-color: #3caa2a;
-  background: #3caa2a;
-  color: #fff;
+body.light-mode .official-ranking-tab:not(.active) {
+  background: #fff;
+  color: #334155;
 }
 
 @media (max-width: 560px) {
@@ -319,6 +307,10 @@ body.admin-new-ui #officialSkillRankingMask .official-ranking-tab {
   width: 96px;
   min-width: 0;
   max-width: 96px;
-  height: 36px;
-  min-height: 36px;
+  height: 40px;
+  min-height: 40px;
+}
+
+body.light-mode .official-ranking-rank {
+  color: #1d4ed8;
 }

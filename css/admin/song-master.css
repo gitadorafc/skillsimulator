@@ -49,26 +49,6 @@ body.light-mode .admin-master-pager button {
   border-color: #94a3b8 !important;
 }
 
-.admin-song-picker {
-  display: grid;
-  grid-template-columns: minmax(112px, .72fr) minmax(0, 1.7fr);
-  gap: 8px;
-  margin-top: 7px;
-}
-
-.admin-song-picker-field > label {
-  display: block;
-  margin: 0 0 5px;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.admin-song-picker select {
-  width: 100%;
-  min-height: 42px;
-  font-size: 13px;
-}
-
 .master-initial-cell {
   min-width: 108px;
   width: 108px;
@@ -81,15 +61,6 @@ body.light-mode .admin-master-pager button {
 }
 
 @media (max-width: 600px) {
-  .admin-song-picker {
-    grid-template-columns: 112px minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  .admin-song-picker select {
-    font-size: 12px;
-  }
-
   #adminSongToolbar {
     display: grid;
     grid-template-columns: 1fr 1fr;

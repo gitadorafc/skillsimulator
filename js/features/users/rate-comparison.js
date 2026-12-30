@@ -3,7 +3,6 @@ import { $, escapeHtml } from '../../utils/dom.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
 import { activeVersionId } from '../../core/version-and-instrument.js';
-import { resolveAdminComparisonScoreId } from '../../admin-score-editor.js';
 import { createCommentHistory } from '../../comment-history.js';
 import { renderOptionSummary, renderPersonalBest, renderRateComparisonRows } from '../../score-detail-renderer.js';
 import { getSongOptionDistribution, getSongPersonalBestHistory, getSongRateComparison } from '../../users.js';
@@ -12,6 +11,15 @@ import { openScoreModal } from '../records/score-form.js';
 let rateComparisonEditScoreId = null;
 let rateComparisonRequestSeq = 0;
 const commentHistory = createCommentHistory($('rateCommentHistory'), $('rateScoreHistory'));
+
+// The score detail editor is available only for the logged-in user's own record.
+function resolveAdminComparisonScoreId({songId, part, editScoreId, scores}) {
+  const ownScores = Array.isArray(scores) ? scores : [];
+  const requested = editScoreId && ownScores.find(row => String(row.score_id) === String(editScoreId));
+  if (requested) return String(requested.score_id);
+  const own = ownScores.find(row => String(row.song_id) === String(songId) && String(row.part) === String(part));
+  return own ? String(own.score_id) : null;
+}
 
 export async function openRateComparison(songId, title, part, editScoreId = null) {
   const requestSeq = ++rateComparisonRequestSeq;

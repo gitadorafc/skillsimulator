@@ -5,7 +5,7 @@ import { getAppScroller, getMainPageScrollTop, scrollMainPageTo } from '../../co
 import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId } from '../../core/version-and-instrument.js';
 import { formatSkill } from '../../scores.js';
-import { renderUserListRow } from '../../user-renderer.js';
+import { renderUserListHead, renderUserListRow } from '../../user-renderer.js';
 import { fetchAdminUserListCached } from '../admin/users.js';
 import { getTotalSkillRank } from '../skill/skill-view.js';
 import { toggleFavorite } from './rivals.js';
@@ -128,7 +128,19 @@ export function renderUsers() {
   const pageStart = appState.userListPage * USER_LIST_PAGE_SIZE;
   const pageUsers = users.slice(pageStart, pageStart + USER_LIST_PAGE_SIZE);
 
-  $('userList').innerHTML = pageUsers.map(user => {
+  $('userListHead').innerHTML = renderUserListHead({ key, dir });
+
+  // 順位はスキル順に全員を並べているときだけ表示する（検索中・名前順では意味を持たない）。
+  const showPosition = key !== 'name' && !$('userSearch')?.value.trim();
+  const sortSkill = user => {
+    const gf = Number(user.gf_skill) || 0, dm = Number(user.dm_skill) || 0;
+    return key === 'gf' ? gf : key === 'dm' ? dm : gf + dm;
+  };
+
+  $('userList').innerHTML = pageUsers.map((user, index) => {
+    const order = pageStart + index;
+    const position = !showPosition || !sortSkill(user) ? null
+      : dir === 'asc' ? users.length - order : order + 1;
     const gf = Number(user.gf_skill) || 0;
     const dm = Number(user.dm_skill) || 0;
     const combined = gf + dm;
@@ -144,6 +156,7 @@ export function renderUsers() {
       gfClass,
       dmClass,
       totalClass,
+      position,
       rowRank: getTotalSkillRank(Math.max(gf, dm)),
       instrument: activeInstrument,
       formatSkill
@@ -183,6 +196,17 @@ async function handleUserListClick(e) {
 }
 
 export function bindUserListEvents() {
+  $('userListHead').addEventListener('click', event => {
+    const column = event.target.closest('[data-user-sort]')?.dataset.userSort;
+    if (!column) return;
+    const sort = appState.userListSort;
+    if (sort.key === column) sort.dir = sort.dir === 'asc' ? 'desc' : 'asc';
+    else Object.assign(sort, { key: column, dir: column === 'name' ? 'asc' : 'desc' });
+    appState.userListPage = 0;
+    renderUsers();
+    scrollUserListPageToTop();
+  });
+
   $('userSearch').addEventListener('input', () => {
     clearTimeout(userSearchTimer);
     userSearchTimer = setTimeout(() => loadUsers({ resetPage: true }), 250);
