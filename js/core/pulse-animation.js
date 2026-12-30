@@ -6,7 +6,7 @@ import { $, isAppUi } from '../utils/dom.js';
 // no profile-specific CSS animation or timing correction.
 let adminPulseFramePending = false;
 const ADMIN_PULSE_ANIMATION_NAMES = new Set([
-  'skill-sparkle-text-glow', 'skill-sparkle-text-sweep',
+  'skill-sparkle-text-glow', 'skill-sparkle-text-flow',
   'skill-sparkle-border-pulse', 'skill-sparkle-band-pulse', 'admin-song-border-pulse'
 ]);
 const ADMIN_PULSE_TARGET_SELECTOR = [

@@ -41,7 +41,7 @@ export function renderUserListHead({ key, dir }) {
   const columns = [['name', 'ユーザー名'], ['gf', 'GF'], ['dm', 'DM'], ['total', '合計']];
   return `<span></span>${columns.map(([column, label]) => {
     const active = column === key;
-    return `<button type="button" data-user-sort="${column}" class="${active ? 'active' : ''}" aria-pressed="${active}">${label}${active ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</button>`;
+    return `<button type="button" data-user-sort="${column}" class="${active ? 'active' : ''}" aria-pressed="${active}">${label}${active ? `<span>${dir === 'asc' ? '▲' : '▼'}</span>` : ''}</button>`;
   }).join('')}<span></span>`;
 }
 

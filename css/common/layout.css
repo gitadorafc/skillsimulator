@@ -87,23 +87,31 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  overflow: hidden;
   border: 1px solid #475569;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #0b1220;
 }
 
 .instrument-btn {
-  width: 50px;
-  min-width: 50px;
-  height: 40px;
+  position: relative;
+  width: 42px;
+  min-width: 42px;
+  height: 34px;
   padding: 0;
   border: 0;
+  border-radius: 8px;
   background: transparent;
   color: #cbd5e1;
-  font-size: 15px;
-  font-weight: 900;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
+}
+
+/* 見た目は小さくしても、押せる範囲は縦44px以上を保つ。 */
+.instrument-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
 .instrument-btn[data-instrument="GF"].active {
@@ -154,10 +162,10 @@ body.light-mode .instrument-btn:not(.active) {
   min-width: 0;
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.25;
-  color: #cbd5e1;
+  line-height: 1.2;
+  color: #e2e8f0;
 }
 
 .header-account-controls {
@@ -210,7 +218,7 @@ body.light-mode .version-select {
 
 /* 上部と検索領域 */
 body.light-mode .score-cell {
-  background: var(--app-light-page-bg, #e5e7eb) !important;
+  background: #fff !important;
 }
 
 body.light-mode :is(.score-lbl, .user-detail-summary span) {
