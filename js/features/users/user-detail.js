@@ -1,6 +1,7 @@
 // ほかのユーザーの詳細画面。
 import { $, escapeHtml } from '../../utils/dom.js';
 import { getUserPublicProfile } from '../../core/profile.js';
+import { currentUserId } from '../../core/session.js';
 import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId } from '../../core/version-and-instrument.js';
 import { renderAdminRegisteredRecords } from '../../admin-register-ui.js';
@@ -15,7 +16,7 @@ import {
   renderRegisteredSongList, showMoreRegisteredSongs
 } from '../records/record-list.js';
 import { getTotalSkillRank } from '../skill/skill-view.js';
-import { openRivalManage } from './rivals.js';
+import { getRivalState, loadFavorites, openRivalManage, toggleRivalFromDetail } from './rivals.js';
 import { reopenSongPlayers } from './song-players.js';
 
 export let viewedUserId = null;
@@ -46,6 +47,22 @@ export function renderViewedUserSkill() {
     otherCount: target.otherRows.length,
     currentTab: $('userDetailSkill').dataset.songTab
   });
+}
+
+// 名前の右の☆。GF/DMの切替に合わせて、表示中の楽器のライバル登録を示す。
+export function renderUserDetailRival() {
+  const button = $('btnUserDetailRival');
+  const canRegister = Boolean(viewedUserId) && viewedUserId !== currentUserId;
+  button.classList.toggle('hidden', !canRegister);
+  if (!canRegister) return;
+
+  const { registered, pending } = getRivalState(viewedUserId, activeInstrument);
+  button.classList.toggle('active', Boolean(registered));
+  button.disabled = registered === null || pending;
+  button.querySelector('.star').textContent = registered ? '★' : '☆';
+  button.querySelector('.label').textContent = registered ? '登録中' : 'ライバル';
+  button.setAttribute('aria-label',
+    `${viewedUserName}を${activeInstrument}ライバル${registered ? 'から外す' : 'に登録'}`);
 }
 
 function setUserDetailTab(tab) {
@@ -106,6 +123,8 @@ export async function openUserDetail(userId, username, returnTarget = null) {
   detailPage.classList.add('user-detail-open');
   detailPage.style.display = 'flex';
   refreshUserDetailBoardBan(userId).catch(console.error);
+  renderUserDetailRival();
+  if (userId !== currentUserId) loadFavorites();
 
   try {
     const [skillRows, profile] = await Promise.all([
@@ -165,6 +184,8 @@ export function closeUserDetail(returnToOrigin = false) {
 
 export function bindUserDetailEvents() {
   $('btnCloseUserDetail').addEventListener('click', () => closeUserDetail(true));
+  $('btnUserDetailRival').addEventListener('click', () =>
+    toggleRivalFromDetail(viewedUserId, viewedUserName, activeInstrument));
   $('userDetailTabs').addEventListener('click', async e => {
     const button = e.target.closest('[data-user-detail-tab]');
     if (!button) return;

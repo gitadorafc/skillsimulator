@@ -121,9 +121,13 @@ body.light-mode .admin-board-editor-sheet label {
 
 @media (max-width: 560px) {
 
+  /* 名前の幅を残すため、2行に折り返す。 */
   .user-detail-board-ban {
+    width: 54px;
     font-size: 8px;
+    line-height: 1.35;
     padding: 5px 6px;
+    white-space: normal;
   }
 }
 

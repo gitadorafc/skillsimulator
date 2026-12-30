@@ -2,6 +2,7 @@
 import { $ } from '../../utils/dom.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
 import { closeMenu, openMenu } from '../../core/menu.js';
+import { currentUserId } from '../../core/session.js';
 import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId, switchInstrument } from '../../core/version-and-instrument.js';
 import { formatSkill } from '../../scores.js';
@@ -10,18 +11,19 @@ import { renderFavoriteRows } from '../../user-renderer.js';
 import { getMyRivals, removeFavorite } from '../../users.js';
 import { clearAdminUserListCache } from '../admin/users.js';
 import { getTotalSkillRank } from '../skill/skill-view.js';
-import { openUserDetail } from './user-detail.js';
+import { openUserDetail, renderUserDetailRival } from './user-detail.js';
 import { loadUsers, renderUsers } from './user-list.js';
 
 let favoriteUsers = { GF: [], DM: [] };
+// favoriteUsers を取得したユーザー。未取得のときや、アカウントを切り替えた直後は currentUserId と一致しない。
+let favoritesOwnerId = null;
 const pendingFavoriteMutations = new Set();
-const pendingFavoriteRemovals = new Set();
 let favoriteListLoadSeq = 0;
 
 export function openRivalManage() {
   closeMenu();
   $('rivalManageMask').style.display = 'flex';
-  loadFavorites().catch(console.error);
+  loadFavorites();
 }
 
 function closeRivalManage(returnToMenu = false) {
@@ -39,157 +41,121 @@ async function openFavoriteUserDetail(userId, username, instrument) {
   await openUserDetail(userId, username, 'rivals');
 }
 
-export async function toggleFavorite(userId, instrument = activeInstrument) {
-  const user = appState.publicUsers.find(u => u.user_id === userId);
-  if (!user) return;
+const favoritesLoaded = () => Boolean(currentUserId) && favoritesOwnerId === currentUserId;
 
+// 一覧の行は、表示中の楽器についての登録状態だけを持つ。
+const findPublicUser = (userId, instrument) => instrument === activeInstrument
+  ? appState.publicUsers.find(user => String(user.user_id) === String(userId))
+  : undefined;
+
+// registered は、まだ取得できていないとき null。
+export function getRivalState(userId, instrument) {
+  const registered = favoritesLoaded()
+    ? favoriteUsers[instrument].some(row => String(row.favorite_user_id) === String(userId))
+    : findPublicUser(userId, instrument)?.is_favorite ?? null;
+  return { registered, pending: pendingFavoriteMutations.has(`${instrument}:${userId}`) };
+}
+
+// ライバルの登録・解除。ユーザー一覧、ユーザー詳細、ライバル管理の表示を先に変え、失敗したら元に戻す。
+async function setRival({ userId, username, instrument, register }) {
   const mutationKey = `${instrument}:${userId}`;
   if (pendingFavoriteMutations.has(mutationKey)) return;
 
-  const isRemoving = Boolean(user.is_favorite && instrument === activeInstrument);
-  const originalFavorite = Boolean(user.is_favorite);
-  const originalFavoriteRows = [...(favoriteUsers[instrument] || [])];
+  const isTarget = row => String(row.favorite_user_id) === String(userId);
+  const originalRow = favoriteUsers[instrument].find(isTarget);
 
-  if (!isRemoving && originalFavoriteRows.length >= 10) {
+  if (register && favoritesLoaded() && !originalRow && favoriteUsers[instrument].length >= 10) {
     await showSiteDialog('登録人数上限です。', 'ライバル登録');
     return;
   }
 
-  pendingFavoriteMutations.add(mutationKey);
-  if (isRemoving) pendingFavoriteRemovals.add(mutationKey);
-  user.is_favorite = !isRemoving;
-  user.favorite_pending = true;
-
-  if (isRemoving) {
-    favoriteUsers[instrument] = originalFavoriteRows.filter(
-      favorite => String(favorite.favorite_user_id) !== String(userId)
-    );
-  } else if (!originalFavoriteRows.some(
-    favorite => String(favorite.favorite_user_id) === String(userId)
-  )) {
-    favoriteUsers[instrument] = [
-      ...originalFavoriteRows,
-      {
-        favorite_user_id: userId,
-        username: user.username,
-        total_skill: instrument === 'DM' ? user.dm_skill : user.gf_skill
-      }
-    ];
-  }
-
-  renderUsers();
-  renderFavorites();
-
-  try {
-    if (isRemoving) {
-      await removeFavorite(userId, instrument);
-    } else {
-      const { error: addError } = await supabase.rpc('add_favorite_v2', {
-        p_favorite_user_id: userId,
-        p_instrument: instrument
-      });
-      if (addError) throw addError;
-    }
-
-    user.favorite_pending = false;
-    renderUsers();
-
-    // 星の表示を先に確定し、重い再集計は操作完了後に行う。
-    clearAdminUserListCache();
-    loadUsers({ forceRefresh: true }).catch(error => console.error('ユーザー一覧再取得失敗:', error));
-    loadFavorites().catch(error => console.error('ライバル一覧再取得失敗:', error));
-  } catch (e) {
-    user.is_favorite = originalFavorite;
-    user.favorite_pending = false;
-    favoriteUsers[instrument] = originalFavoriteRows;
-    renderUsers();
-    renderFavorites();
-
-    const message = String(e?.message || e);
-
-    // 同時操作などで事前判定をすり抜けてDB側の10人制限に
-    // 到達した場合も、同じ上限メッセージに統一する。
-    if (
-      /5件|5人|10件|10人|上限|limit|maximum|max favorites|too many|RIVAL_LIMIT_REACHED/i.test(message)
-    ) {
-      await showSiteDialog('登録人数上限です。', 'ライバル登録');
-    } else {
-      console.error('ライバル登録エラー:', e);
-      await showSiteDialog(
-        `ライバル登録の更新に失敗しました。\n${message}`,
-        'エラー'
-      );
-    }
-  } finally {
-    pendingFavoriteMutations.delete(mutationKey);
-    pendingFavoriteRemovals.delete(mutationKey);
-  }
-}
-
-async function removeFavoriteFromManage(userId, instrument) {
-  const mutationKey = `${instrument}:${userId}`;
-  if (pendingFavoriteMutations.has(mutationKey)) return;
-
-  const originalRows = [...(favoriteUsers[instrument] || [])];
-  const target = originalRows.find(
-    favorite => String(favorite.favorite_user_id) === String(userId)
-  );
-  if (!target) return;
-
-  pendingFavoriteMutations.add(mutationKey);
-  pendingFavoriteRemovals.add(mutationKey);
-  favoriteUsers[instrument] = originalRows.filter(
-    favorite => String(favorite.favorite_user_id) !== String(userId)
-  );
-  renderFavorites();
-
-  const publicUser = appState.publicUsers.find(user => String(user.user_id) === String(userId));
-  const originalPublicFavorite = publicUser?.is_favorite;
-  if (publicUser && instrument === activeInstrument) {
-    publicUser.is_favorite = false;
-    renderUsers();
-  }
-
-  try {
-    await removeFavorite(userId, instrument);
-    clearAdminUserListCache();
-    loadUsers({ forceRefresh: true }).catch(error => console.error('ユーザー一覧再取得失敗:', error));
-    loadFavorites().catch(error => console.error('ライバル一覧再取得失敗:', error));
-  } catch (error) {
-    favoriteUsers[instrument] = originalRows;
-    if (publicUser && instrument === activeInstrument) {
-      publicUser.is_favorite = originalPublicFavorite;
+  const showRegistered = (registered, pending) => {
+    const user = findPublicUser(userId, instrument);
+    const skill = instrument === 'DM' ? user?.dm_skill : user?.gf_skill;
+    const rows = favoriteUsers[instrument].filter(row => !isTarget(row));
+    if (registered) rows.push(originalRow || { favorite_user_id: userId, username, total_skill: skill });
+    favoriteUsers[instrument] = rows;
+    if (user) {
+      user.is_favorite = registered;
+      user.favorite_pending = pending;
       renderUsers();
     }
     renderFavorites();
-    await showSiteDialog(
-      `ライバルの削除に失敗しました。\n${error?.message || error}`,
-      'エラー'
-    );
-  } finally {
-    pendingFavoriteMutations.delete(mutationKey);
-    pendingFavoriteRemovals.delete(mutationKey);
+  };
+
+  // 操作前に始めた取得の結果で、これからの変更を巻き戻さない。
+  favoriteListLoadSeq++;
+  pendingFavoriteMutations.add(mutationKey);
+  showRegistered(register, true);
+
+  let failure = null;
+  try {
+    if (register) {
+      const { error } = await supabase.rpc('add_favorite_v2', {
+        p_favorite_user_id: userId,
+        p_instrument: instrument
+      });
+      if (error) throw error;
+    } else {
+      await removeFavorite(userId, instrument);
+    }
+  } catch (error) {
+    failure = error;
   }
+
+  pendingFavoriteMutations.delete(mutationKey);
+  showRegistered(failure ? !register : register, false);
+
+  // 星の表示を先に確定し、重い再集計は操作がすべて終わってから行う。
+  if (!pendingFavoriteMutations.size) {
+    clearAdminUserListCache();
+    loadUsers({ forceRefresh: true }).catch(error => console.error('ユーザー一覧再取得失敗:', error));
+    loadFavorites();
+  }
+
+  if (!failure) return;
+  const message = String(failure?.message || failure);
+  // 事前の人数確認をすり抜けてDB側の10人制限に達した場合も、同じ上限メッセージに統一する。
+  if (register && /5件|5人|10件|10人|上限|limit|maximum|max favorites|too many|RIVAL_LIMIT_REACHED/i.test(message)) {
+    await showSiteDialog('登録人数上限です。', 'ライバル登録');
+    return;
+  }
+  console.error('ライバル更新エラー:', failure);
+  await showSiteDialog(`ライバルの${register ? '登録' : '削除'}に失敗しました。\n${message}`, 'エラー');
 }
 
-async function loadFavorites() {
+const confirmRivalRemoval = username =>
+  showSiteConfirm(`「${username}」をライバルから削除しますか？`, 'ライバルの削除', '削除する');
+
+// ユーザー一覧の☆。
+export async function toggleFavorite(userId, instrument = activeInstrument) {
+  const user = findPublicUser(userId, instrument);
+  if (!user) return;
+  await setRival({ userId, username: user.username, instrument, register: !user.is_favorite });
+}
+
+// ユーザー詳細の☆。
+export async function toggleRivalFromDetail(userId, username, instrument) {
+  const { registered, pending } = getRivalState(userId, instrument);
+  if (registered === null || pending) return;
+  if (registered && !await confirmRivalRemoval(username)) return;
+  await setRival({ userId, username, instrument, register: !registered });
+}
+
+export async function loadFavorites() {
+  // 登録・解除の途中では取得しない。終わったときに setRival が取り直す。
+  if (pendingFavoriteMutations.size) return;
   const requestSeq = ++favoriteListLoadSeq;
+  const ownerId = currentUserId;
   try {
     const rivals = await getMyRivals(activeVersionId);
 
     // 連続操作中に古い取得結果が返っても、現在の一覧を巻き戻さない。
-    if (requestSeq !== favoriteListLoadSeq) return;
+    if (requestSeq !== favoriteListLoadSeq || ownerId !== currentUserId) return;
 
-    const excludePendingRemovals = instrument => rivals.filter(
-      favorite => favorite.instrument === instrument && !pendingFavoriteRemovals.has(
-        `${instrument}:${favorite.favorite_user_id}`
-      )
-    );
-
-    favoriteUsers = {
-      GF: excludePendingRemovals('GF'),
-      DM: excludePendingRemovals('DM')
-    };
+    const rowsFor = instrument => rivals.filter(favorite => favorite.instrument === instrument);
+    favoriteUsers = { GF: rowsFor('GF'), DM: rowsFor('DM') };
+    favoritesOwnerId = ownerId;
     renderFavorites();
   } catch (e) {
     if (requestSeq !== favoriteListLoadSeq) return;
@@ -226,6 +192,7 @@ function renderFavoriteList(instrument) {
 function renderFavorites() {
   renderFavoriteList('GF');
   renderFavoriteList('DM');
+  renderUserDetailRival();
 }
 
 // ライバル管理の「詳細を開く」「削除」。
@@ -244,12 +211,13 @@ async function handleRivalListClick(e) {
 
   if (favoriteRemove) {
     const name = favoriteRemove.closest('[data-favorite-row]').querySelector('.name').textContent;
-    const ok = await showSiteConfirm(`「${name}」をライバルから削除しますか？`, 'ライバルの削除', '削除する');
-    if (!ok) return;
-    await removeFavoriteFromManage(
-      favoriteRemove.dataset.favoriteRemove,
-      favoriteRemove.dataset.favoriteInstrument || 'GF'
-    );
+    if (!await confirmRivalRemoval(name)) return;
+    await setRival({
+      userId: favoriteRemove.dataset.favoriteRemove,
+      username: name,
+      instrument: favoriteRemove.dataset.favoriteInstrument || 'GF',
+      register: false
+    });
   }
 }
 

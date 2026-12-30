@@ -93,6 +93,60 @@
   text-decoration: none;
 }
 
+/* ライバル登録の☆。登録中は金色の★になる。 */
+.user-detail-rival {
+  display: flex;
+  flex: 0 0 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 48px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.user-detail-rival.hidden {
+  display: none;
+}
+
+.user-detail-rival .star {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.user-detail-rival .label {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.user-detail-rival.active {
+  border-color: #facc15;
+  color: #facc15;
+}
+
+.user-detail-rival:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+
+body.light-mode .user-detail-rival {
+  border-color: #94a3b8;
+  color: #334155;
+}
+
+body.light-mode .user-detail-rival.active {
+  border-color: #b7791f;
+  color: #a16207;
+}
+
 /* ダーク／ライトともタブの上下余白を同じにし、固定領域の縦幅を揃える。 */
 .user-detail-tabs {
   display: grid;
