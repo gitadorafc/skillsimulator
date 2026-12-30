@@ -144,7 +144,6 @@ const renderList = (cards, emptyMessage, className = 'admin-list') => cards.leng
   ? `<div class="${className}">${cards.join('')}</div>`
   : `<div class="empty-state">${emptyMessage}</div>`;
 
-const REQUEST_KIND_LABELS = { new: '新規曲', level: '難易度の違い', hot: 'HOT / OTHERの違い' };
 const hotLabel = isHot => isHot ? 'HOT' : 'OTHER';
 const REPORTER_NAMES_SHOWN = 5;
 
@@ -155,49 +154,94 @@ function renderRequestReporters({ reporters, waiting_count: waiting }) {
     ${waiting ? `<span>保留中のスコア ${waiting}人</span>` : ''}`;
 }
 
+const renderRequestField = (id, label, name, control, className = '') => `
+  <div class="${className}"><label for="request${name}_${id}">${label}</label>${control}</div>`;
+
+const renderHotField = (id, selected) => renderRequestField(id, 'HOT / OTHER', 'Hot', `<select id="requestHot_${id}">
+  ${[true, false].map(isHot => `<option value="${isHot}"${isHot === selected ? ' selected' : ''}>${hotLabel(isHot)}</option>`).join('')}
+</select>`);
+
+function renderRequestCard(request, { label, difference = '', chartText = '', fields, actions }) {
+  return `
+    <article class="admin-card" data-admin-request="${request.id}">
+      <div class="admin-card-top">
+        <div class="admin-card-title">${escapeHtml(request.title)}</div>
+        <span class="admin-tag">${label}</span>
+      </div>
+      ${difference}
+      <div class="admin-card-meta">
+        ${chartText ? `<span>${chartText}</span>` : ''}
+        <span>${escapeHtml(request.version_name)}</span>
+        <span>${new Date(request.created_at).toLocaleString('ja-JP')}</span>
+        ${renderRequestReporters(request)}
+      </div>
+      <div class="request-edit-fields">${fields}</div>
+      <div class="admin-card-actions">
+        ${actions}
+        <button type="button" class="admin-btn admin-delete" data-admin-reject-request="${request.id}">却下</button>
+      </div>
+    </article>`;
+}
+
+// 曲データにない曲・譜面の依頼。1曲を1件にし、チェックした譜面をまとめて承認・却下する。
+function renderNewSongRequest(request, parts, formatLevel) {
+  const { id, charts } = request;
+  const similar = request.similar_titles ?? [];
+  const approveButton = (label, isHot, primary) => `
+    <button type="button" class="admin-btn${primary ? ' primary' : ''}" data-admin-approve-request="${id}" data-hot="${isHot}">${label}</button>`;
+  const chartRows = charts.map(({ part, levels }) => `
+    <div class="request-chart" data-request-chart="${part}">
+      <input type="checkbox" data-chart-checked aria-label="${part}を選ぶ" checked>
+      <select data-chart-part aria-label="${part}の登録先のパート">
+        ${parts.map(value => `<option value="${value}"${value === part ? ' selected' : ''}>${value}</option>`).join('')}
+      </select>
+      <input type="text" inputmode="decimal" autocomplete="off" data-chart-level aria-label="${part}の難易度" value="${formatLevel(levels[0].level)}">
+      ${levels.length > 1 ? `<small>届いた難易度：${levels.map(({ level, count }) => `${formatLevel(level)}（${count}人）`).join('、')}</small>` : ''}
+    </div>`).join('');
+  // HOT / OTHER は、曲データに同じ曲があればそれに合わせ、同期で分かっていればその値を初めから選ぶ。
+  const hotKnown = request.proposed_is_hot != null;
+  const actions = request.song_exists || hotKnown
+    ? approveButton('承認', '', true)
+    : approveButton('OTHERで承認', false, true) + approveButton('HOTで承認', true, false);
+  return renderRequestCard(request, {
+    label: request.song_exists ? '譜面の追加' : '新規曲',
+    fields: `
+      ${renderRequestField(id, '登録する曲名', 'Title', `<input id="requestTitle_${id}" type="text" autocomplete="off" maxlength="255" value="${escapeHtml(request.title)}">`, 'request-title-field')}
+      ${similar.length ? `<div class="request-title-field request-similar">
+        <span>よく似た曲名が曲マスターにあります。同じ曲なら押してください。</span>
+        ${similar.map(title => `<button type="button" class="admin-text-button" data-admin-request-title="${escapeHtml(title)}">${escapeHtml(title)}</button>`).join('')}
+      </div>` : ''}
+      <div class="request-title-field request-charts"><label>譜面と難易度</label>${chartRows}</div>
+      ${!request.song_exists && hotKnown ? renderHotField(id, request.proposed_is_hot) : ''}`,
+    actions
+  });
+}
+
+// 曲データと公式の値の違い。
+function renderDifferenceRequest(request, formatLevel) {
+  const { id, kind, levels } = request;
+  const hotDiffers = request.proposed_is_hot != null;
+  // 曲データの値 → 公式の値
+  const compare = (label, current, official) => `
+    <div class="request-difference"><small>${label}</small>
+      <span>曲データ <b>${current}</b></span><span aria-hidden="true">→</span><span>公式 <b>${official}</b></span></div>`;
+  return renderRequestCard(request, {
+    label: kind === 'hot' ? 'HOT / OTHERの違い' : '難易度の違い',
+    difference: (kind === 'level' ? compare('難易度', formatLevel(request.current_level), formatLevel(levels[0].level)) : '')
+      + (hotDiffers ? compare('区分', hotLabel(request.current_is_hot), hotLabel(request.proposed_is_hot)) : ''),
+    chartText: request.parts.map(escapeHtml).join('、')
+      + (levels.length > 1 ? `　届いた難易度：${levels.map(({ level, count }) => `${formatLevel(level)}（${count}人）`).join('、')}` : ''),
+    fields: (kind === 'level' ? renderRequestField(id, '難易度', 'Level', `<input id="requestLevel_${id}" type="text" inputmode="decimal" autocomplete="off" value="${formatLevel(levels[0].level)}">`) : '')
+      + (hotDiffers ? renderHotField(id, request.proposed_is_hot) : ''),
+    actions: `<button type="button" class="admin-btn primary" data-admin-approve-request="${id}">承認</button>`
+  });
+}
+
 export function renderAdminRequestList({ requests, parts, formatLevel }) {
-  return renderList(requests.map(request => {
-    const { id, kind, levels } = request;
-    const hotDiffers = request.proposed_is_hot != null;
-    const field = (label, name, control, className = '') => `
-      <div class="${className}"><label for="request${name}_${id}">${label}</label>${control}</div>`;
-    const fields = [
-      kind === 'new' ? field('登録する曲名', 'Title', `<input id="requestTitle_${id}" type="text" autocomplete="off" maxlength="255" value="${escapeHtml(request.title)}">`, 'request-title-field') : '',
-      kind === 'new' ? field('パート', 'Part', `<select id="requestPart_${id}">
-        ${parts.map(part => `<option value="${part}"${part === request.part ? ' selected' : ''}>${part}</option>`).join('')}
-      </select>`) : '',
-      kind !== 'hot' ? field('難易度', 'Level', `<input id="requestLevel_${id}" type="text" inputmode="decimal" autocomplete="off" value="${formatLevel(levels[0].level)}">`) : '',
-      hotDiffers ? field('HOT / OTHER', 'Hot', `<select id="requestHot_${id}">
-        ${[true, false].map(isHot => `<option value="${isHot}"${isHot === request.proposed_is_hot ? ' selected' : ''}>${hotLabel(isHot)}</option>`).join('')}
-      </select>`) : ''
-    ].join('');
-    // 曲データの値 → 公式の値
-    const compare = (label, current, official) => `
-      <div class="request-difference"><small>${label}</small>
-        <span>曲データ <b>${current}</b></span><span aria-hidden="true">→</span><span>公式 <b>${official}</b></span></div>`;
-    return `
-      <article class="admin-card">
-        <div class="admin-card-top">
-          <div class="admin-card-title">${escapeHtml(request.title)}</div>
-          <span class="admin-tag">${REQUEST_KIND_LABELS[kind]}</span>
-        </div>
-        ${kind === 'level' ? compare('難易度', formatLevel(request.current_level), formatLevel(levels[0].level)) : ''}
-        ${hotDiffers ? compare('区分', hotLabel(request.current_is_hot), hotLabel(request.proposed_is_hot)) : ''}
-        <div class="admin-card-meta">
-          <span>${request.parts.map(escapeHtml).join('、')}${kind === 'new' ? `　${formatLevel(levels[0].level)}` : ''}</span>
-          <span>${escapeHtml(request.version_name)}</span>
-          <span>${new Date(request.created_at).toLocaleString('ja-JP')}</span>
-          ${renderRequestReporters(request)}
-          ${levels.length > 1 ? `<span>届いた難易度：${levels.map(({ level, count }) => `${formatLevel(level)}（${count}人）`).join('、')}</span>` : ''}
-        </div>
-        <div class="request-edit-fields">${fields}</div>
-        <div class="admin-card-actions">
-          <button type="button" class="admin-btn primary" data-admin-approve-request="${id}">承認</button>
-          ${kind === 'new' ? `<button type="button" class="admin-btn" data-admin-hot-request="${id}">HOTで承認</button>` : ''}
-          <button type="button" class="admin-btn admin-delete" data-admin-reject-request="${id}">却下</button>
-        </div>
-      </article>`;
-  }), '未処理の登録依頼はありません');
+  return renderList(requests.map(request => request.kind === 'new'
+    ? renderNewSongRequest(request, parts, formatLevel)
+    : renderDifferenceRequest(request, formatLevel)
+  ), '未処理の登録依頼はありません');
 }
 
 // gf_skill が null の間は合計を集計中。幅が変わらないよう、見えない数字で場所だけ取る。

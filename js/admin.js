@@ -267,21 +267,26 @@ export async function getPendingSongRequests(keyword = '') {
   return data ?? [];
 }
 
-// isHot が null のときは HOT / OTHER を変えない。承認した譜面のidを返す。
-export async function approveSongRequest(requestId, { title, part, level, isHot = null }) {
-  const { data, error } = await supabase.rpc('admin_approve_song_requests', {
-    p_request_id: requestId,
-    p_title: title,
-    p_part: part,
-    p_level: Math.round((Number(level) + Number.EPSILON) * 100) / 100,
-    p_is_hot: isHot
+// 難易度・HOT / OTHERの違いを承認する。isHot が null のときは HOT / OTHER を変えない。
+export async function approveSongDifference(requestId, { level, isHot }) {
+  const { error } = await supabase.rpc('admin_approve_song_requests', {
+    p_request_id: requestId, p_title: null, p_part: null, p_level: level, p_is_hot: isHot
+  });
+  if (error) throw error;
+}
+
+// 新規の依頼を承認する。charts: [{ part: 届いた譜面, to_part: 登録する譜面, level }]。登録した譜面のidを返す。
+export async function approveNewSong(requestId, { title, charts, isHot }) {
+  const { data, error } = await supabase.rpc('admin_approve_new_song', {
+    p_request_id: requestId, p_title: title, p_charts: charts, p_is_hot: isHot
   });
   if (error) throw error;
   return data;
 }
 
-export async function rejectSongRequest(requestId) {
-  const { error } = await supabase.rpc('admin_reject_song_requests', { p_request_id: requestId });
+// parts: 新規の依頼で、一部の譜面だけを却下するとき。null なら全部。
+export async function rejectSongRequest(requestId, parts = null) {
+  const { error } = await supabase.rpc('admin_reject_song_requests', { p_request_id: requestId, p_parts: parts });
   if (error) throw error;
 }
 
