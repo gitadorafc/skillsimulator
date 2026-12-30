@@ -4,8 +4,8 @@ import { closeMenu, openMenu } from '../../core/menu.js';
 import {
   activeInstrument, activeVersion, activeVersionId, switchInstrument
 } from '../../core/version-and-instrument.js';
-import { bearMedal, getAdminJacketUrls } from '../../admin-register-ui.js';
-import { getOptionBadgeMarkup, getPartColorClass } from '../../card-renderer.js';
+import { getAdminJacketUrls } from '../../admin-register-ui.js';
+import { getClearLineMarkup, getOptionBadgeMarkup, getPartColorClass } from '../../card-renderer.js';
 import { formatSkill } from '../../scores.js';
 import { getSkillTargetPlayers } from '../../users.js';
 import { MASTER_PARTS, partsForInstrument } from '../../utils/song-constants.js';
@@ -106,17 +106,16 @@ function getVisibleRows() {
 }
 
 function renderPlayerRow(row, index) {
-  const medal = Number(row.achievement_rate) === 100 ? 'EXC' : ['FC', 'EXC'].find(type => type === row.fc);
   return `
     <button type="button" class="song-players-row${row.is_self ? ' self' : ''}"
       data-song-players-user="${escapeHtml(row.user_id)}" data-user-name="${escapeHtml(row.username)}">
+      ${getClearLineMarkup(row.fc, row.achievement_rate)}
       <span class="song-players-position">${index + 1}</span>
       <span class="song-players-main">
         <strong>${escapeHtml(row.username)}${row.is_self ? '（自分）' : ''}</strong>
         <span class="song-players-meta">
           <span class="p-badge ${getPartColorClass(row.part)}">${escapeHtml(row.part)}</span>
           <b>${Number(row.achievement_rate).toFixed(2)}%</b>
-          <span>${medal ? bearMedal(medal) : ''}</span>
           <span>${getOptionBadgeMarkup(row.play_option)}</span>
         </span>
       </span>

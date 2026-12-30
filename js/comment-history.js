@@ -1,5 +1,5 @@
 import { getMySongCommentHistory } from './score-comments.js';
-import { getFcBadgeMarkup, getOptionBadgeMarkup } from './card-renderer.js';
+import { getClearLineMarkup, getOptionBadgeMarkup } from './card-renderer.js';
 import { escapeHtml } from './utils/dom.js';
 
 function renderEmpty(message) {
@@ -25,13 +25,13 @@ function renderRateRows(rows, currentRate) {
       : '';
     return `
       <div class="song-history-row rate-history-row">
+        ${getClearLineMarkup(row.fc, row.achievement_rate)}
         <div class="song-history-version">${escapeHtml(row.version_name)}</div>
         <div class="rate-history-values">
           <span class="rate-history-rate-wrap">
             <strong class="comment-history-rate">${Number.isFinite(rate) ? rate.toFixed(2) + '%' : '—'}</strong>
             ${diffMarkup}
           </span>
-          <span class="rate-history-badge-slot rate-history-fc-slot">${getFcBadgeMarkup(row.fc, row.achievement_rate)}</span>
           <span class="rate-history-badge-slot rate-history-option-slot">${getOptionBadgeMarkup(row.play_option)}</span>
         </div>
       </div>`;

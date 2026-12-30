@@ -2,7 +2,7 @@
 import { $ } from '../../utils/dom.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { activeInstrument, activeVersion } from '../../core/version-and-instrument.js';
-import { bearMedal, getAdminJacketUrls, loadAdminRegisteredJackets } from '../../admin-register-ui.js';
+import { getAdminJacketUrls, loadAdminRegisteredJackets } from '../../admin-register-ui.js';
 import { shareGeneratedSkillFiles } from '../../skill-share.js';
 import { supabase } from '../../supabase.js';
 import { totals } from './skill-view.js';
@@ -21,8 +21,7 @@ export async function createSkillShareFile(instrument, snapshot = null, comparis
   await loadAdminRegisteredJackets(supabase);
   return renderAdminJacketSkillShareFile({
     ...data,
-    getJacketUrls: getAdminJacketUrls,
-    getMedalSvg: bearMedal
+    getJacketUrls: getAdminJacketUrls
   });
 }
 

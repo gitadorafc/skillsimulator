@@ -193,13 +193,14 @@
 }
 
 .song-players-row {
+  position: relative;
   width: 100%;
   min-height: 60px;
   display: grid;
   grid-template-columns: 30px minmax(0,1fr) auto;
   align-items: center;
   gap: 8px;
-  padding: 8px 4px;
+  padding: 8px 12px 8px 6px;
   border: 0;
   border-top: 1px solid #334155;
   background: transparent;
@@ -228,8 +229,8 @@
 
 .song-players-meta {
   display: grid;
-  /* パート・達成率・メダル・オプション。空欄があっても各行の位置をそろえる。 */
-  grid-template-columns: 48px 54px 20px 42px;
+  /* パート・達成率・オプション。空欄があっても各行の位置をそろえる。 */
+  grid-template-columns: 48px 54px 42px;
   align-items: center;
   gap: 4px;
   margin-top: 4px;
@@ -257,11 +258,6 @@
   padding: 0;
   font-size: 11px;
   font-weight: 700;
-}
-
-.song-players-meta .ar-bear-medal {
-  width: 20px;
-  height: 20px;
 }
 
 .song-players-values {
