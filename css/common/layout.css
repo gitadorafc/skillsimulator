@@ -234,7 +234,7 @@ body.light-mode .p-tabs {
 }
 
 body.light-mode .p-tab-btn {
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #111827 !important;
   border: 1px solid #94a3b8 !important;
   border-radius: 7px !important;

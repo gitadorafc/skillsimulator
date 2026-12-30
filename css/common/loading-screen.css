@@ -58,7 +58,7 @@
 
 body.light-mode .app-loading-backdrop {
   --bd-line: #a9b5c5;
-  --bd-head: #e5e7eb;
+  --bd-head: #fff;
   --bd-card: #f8fafc;
   --bd-button: #fff;
   --bd-text: #94a3b8;
@@ -353,12 +353,12 @@ body.light-mode .app-loading-stats {
 }
 
 body.light-mode .app-loading-screen {
-  background: #e5e7eb;
+  background: #fff;
   color: #0f172a;
 }
 
 body.light-mode .app-loading-ring::before {
-  background: #f8fafc;
+  background: #fff;
 }
 
 body.light-mode .app-loading-content > span {

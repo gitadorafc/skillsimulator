@@ -3,13 +3,13 @@
    配色を変更するときは原則ここだけ変更する。
 */
 const SKILL_COLOR_TABLE = Object.freeze([
-  // 9500帯は9000帯と同じ配色。表示側で虹を流し、数字の下に金色の線を引いて区別する。
+  // 9500帯は9000帯と同じ配色。明滅の有無で区別する。
   { min: 9500, rank: 'sparkle-rainbow', type: 'gradient', direction: '90deg',
     stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
   { min: 9000, rank: 'deep-rainbow', type: 'gradient', direction: '90deg',
     stops: [['#e60000',0],['#f05a00',14.2857],['#e6b800',28.5714],['#12a936',42.8571],['#00aeb5',57.1429],['#1559e6',71.4286],['#681fd1',85.7143],['#bf16ad',100]] },
   { min: 8500, rank: 'rainbow', type: 'gradient', direction: '90deg',
-    stops: [['#ff6f6f',0],['#ff9d55',14.2857],['#f2d044',28.5714],['#5ed072',42.8571],['#50cac7',57.1429],['#6096f5',71.4286],['#996ee9',85.7143],['#da66cd',100]] },
+    stops: [['#ff8787',0],['#ffad6f',14.2857],['#f0d967',28.5714],['#7bd889',42.8571],['#6fd3d0',57.1429],['#7ca9f5',71.4286],['#aa88eb',85.7143],['#df82d4',100]] },
   { min: 8000, rank: 'gold', type: 'gradient', direction: '180deg',
     stops: [['#d89a00',0],['#ffd83d',58],['#ffffff',100]] },
   { min: 7500, rank: 'silver', type: 'gradient', direction: '180deg',
@@ -38,37 +38,41 @@ const SKILL_COLOR_TABLE = Object.freeze([
 ]);
 
 // サイト上の文字だけに使う、読みやすさ優先の配色（色味は上の表と同じ系統）。
-// 帯・枠・共有画像は上の表のまま。単色ランクとグラデーションランクの違いも残す。
-const RAINBOW_TEXT = {
-  dark: ['90deg', '#ff5c5c', '#ffb03a 25%', '#f7e64a 42%', '#4be36a 60%', '#45c8ff 80%', '#c08bff'],
-  light: ['90deg', '#d4001a', '#d04a00 17%', '#a87900 33%', '#008036 50%', '#0061d6 68%', '#6a1ad6 84%', '#b8008f']
+// 帯・枠・共有画像は上の表のまま。
+// 小さい文字では縦のグラデーションが単色に見えるため、グラデーションランクは左から右へ色を変える。
+// 虹のランクは3つとも右へ流す。8500帯は淡い虹、9000帯は鮮やかな虹、9500帯は9000帯と同じ虹に明滅を足す。
+// 端がつながる配色をcycles周分並べ、1周分ずつ動かして繰り返す。
+const flowingRainbow = (colors, cycles) => ['90deg', ...Array(cycles).fill(colors).flat(), colors[0]];
+const VIVID_FLOW = {
+  dark: flowingRainbow(['#ff4b4b', '#ff9d1f', '#ffe92e', '#2fe35a', '#2fb8ff', '#b070ff'], 2),
+  light: flowingRainbow(['#e00020', '#d95000', '#a87900', '#008a3a', '#0062e0', '#7a18e0', '#c8009a'], 2)
 };
-// 9500帯は虹を右へ流し続けるので、端がつながる配色を2周分並べる。
-const flowingRainbow = colors => ['90deg', ...colors, ...colors, colors[0]];
+const RAINBOW_FLOW = {
+  rainbow: { size: '166.67%', from: '250%', seconds: 3.6 },
+  'deep-rainbow': { size: '200%', from: '100%', seconds: 2.2 },
+  'sparkle-rainbow': { size: '200%', from: '100%', seconds: 2.2 }
+};
 const SKILL_TEXT_COLORS = Object.freeze({
-  'sparkle-rainbow': {
-    dark: flowingRainbow(['#ff5c5c', '#ffb03a', '#f7e64a', '#4be36a', '#45c8ff', '#c08bff']),
-    light: flowingRainbow(['#d4001a', '#d04a00', '#a87900', '#008036', '#0061d6', '#6a1ad6', '#b8008f'])
-  },
-  'deep-rainbow': RAINBOW_TEXT,
+  'sparkle-rainbow': VIVID_FLOW,
+  'deep-rainbow': VIVID_FLOW,
   rainbow: {
-    dark: ['90deg', '#ff8c8c', '#ffd072 28%', '#8be39a 54%', '#82bfff 78%', '#c4a0ff'],
-    light: ['90deg', '#e04f5b', '#c07300 27%', '#2f8f4e 52%', '#3a7fd6 76%', '#955ed6']
+    dark: flowingRainbow(['#ffb8b8', '#ffe7a3', '#b4f0bf', '#b3dcff', '#dcc6ff'], 1),
+    light: flowingRainbow(['#cc626d', '#ab7a2a', '#4f9066', '#4f84c4', '#9069bd'], 1)
   },
-  gold: { dark: ['180deg', '#ffcb2e', '#ffe88a'], light: ['180deg', '#8f5a00', '#bd7c00'] },
-  silver: { dark: ['180deg', '#c3ccd6', '#ffffff'], light: ['180deg', '#4b5563', '#7a8595'] },
-  bronze: { dark: ['180deg', '#e09258', '#ffd3b3'], light: ['180deg', '#8a3f16', '#b8632e'] },
-  'red-grad': { dark: ['180deg', '#ff6076', '#ffc2cb'], light: ['180deg', '#b3001b', '#ee3b52'] },
+  gold: { dark: ['90deg', '#ffa200', '#fff3bf'], light: ['90deg', '#7a4300', '#cf9000'] },
+  silver: { dark: ['90deg', '#8b9aad', '#ffffff'], light: ['90deg', '#2b3645', '#93a0b0'] },
+  bronze: { dark: ['90deg', '#cf6f33', '#ffe0c8'], light: ['90deg', '#5e2408', '#d67a38'] },
+  'red-grad': { dark: ['90deg', '#ff3452', '#ffd3d9'], light: ['90deg', '#85001a', '#ff4d66'] },
   red: { dark: '#ff5a70', light: '#d8132a' },
-  'purple-grad': { dark: ['180deg', '#e56bff', '#f9d2ff'], light: ['180deg', '#86109f', '#c44ae0'] },
+  'purple-grad': { dark: ['90deg', '#cf30ff', '#fadcff'], light: ['90deg', '#560070', '#dc5ff7'] },
   purple: { dark: '#e863ff', light: '#a31fc7' },
-  'blue-grad': { dark: ['180deg', '#5fb2ff', '#cfe8ff'], light: ['180deg', '#0b4fae', '#2b86ea'] },
+  'blue-grad': { dark: ['90deg', '#2f93ff', '#d9ecff'], light: ['90deg', '#063075', '#3d9bff'] },
   blue: { dark: '#58a9ff', light: '#0a69dc' },
-  'green-grad': { dark: ['180deg', '#45e060', '#ccffd4'], light: ['180deg', '#067024', '#23a045'] },
+  'green-grad': { dark: ['90deg', '#14c838', '#d6ffdd'], light: ['90deg', '#044717', '#2ab04a'] },
   green: { dark: '#35d84d', light: '#0a8a2c' },
-  'yellow-grad': { dark: ['180deg', '#ffdf3d', '#fff8c9'], light: ['180deg', '#7d6200', '#a88600'] },
+  'yellow-grad': { dark: ['90deg', '#ffc800', '#fffacf'], light: ['90deg', '#574300', '#c29f00'] },
   yellow: { dark: '#ffe600', light: '#967800' },
-  'orange-grad': { dark: ['180deg', '#ff9950', '#ffdcc2'], light: ['180deg', '#b34400', '#e06a14'] },
+  'orange-grad': { dark: ['90deg', '#ff7414', '#ffe0ca'], light: ['90deg', '#8a2c00', '#f5801f'] },
   orange: { dark: '#ff8a3a', light: '#d45800' },
   white: { dark: '#ffffff', light: '#1f2937' }
 });
@@ -89,12 +93,20 @@ export function getSkillColorRowByTotalValue(totalValue) {
     || SKILL_COLOR_TABLE[SKILL_COLOR_TABLE.length - 1];
 }
 
-function skillColorVerticalCss(row) {
-  if (!row) return '#ffffff';
+// グラデーションランクの下端は白。白い背景では枠が途切れて見えるため、ライトモードでは淡い色で止める。
+const LIGHT_FRAME_ENDS = {
+  gold: '#ffe27a', silver: '#c3cad3', bronze: '#e6b48f', 'red-grad': '#ff9fae', 'purple-grad': '#f2a6ff',
+  'blue-grad': '#a3d2ff', 'green-grad': '#9cefa8', 'yellow-grad': '#fff08a', 'orange-grad': '#ffc794'
+};
+function frameEndColor(row, light) {
+  return (light && LIGHT_FRAME_ENDS[row.rank]) || row.stops[row.stops.length - 1][0];
+}
 
-  // 単色ランクは完全な単色。
+function skillColorVerticalCss(row, light = false) {
+  // 単色ランクは完全な単色。背景画像として重ねるため、gradientの形で返す。
   if (row.type === 'solid') {
-    return row.color;
+    const color = light && row.rank === 'white' ? '#94a3b8' : row.color;
+    return `linear-gradient(${color},${color})`;
   }
 
   // 帯は低いので、停止位置を12～88%へ圧縮して赤～紫までを見せる。
@@ -107,7 +119,7 @@ function skillColorVerticalCss(row) {
   }
 
   // グラデーションランクだけ0%=上、100%=下。
-  return `linear-gradient(180deg, ${row.stops.map(([color,pos]) => `${color} ${pos}%`).join(', ')})`;
+  return `linear-gradient(180deg, ${row.stops.map(([color,pos]) => `${pos === 100 ? frameEndColor(row, light) : color} ${pos}%`).join(', ')})`;
 }
 
 function installSkillColorCss() {
@@ -123,64 +135,43 @@ function installSkillColorCss() {
     const selector = `.score-rank-${row.rank}`;
     const textRule = skillTextRule(selector, dark) + skillTextRule(`body.light-mode ${selector}`, light);
 
-    // 動きが止まっていても見分けられるよう、9500帯だけ数字の下に線を引く。
-    const sparkleTextRule = row.rank === 'sparkle-rainbow'
-      ? `${selector},body.light-mode ${selector}{background-size:200% 100%!important;` +
-        `text-decoration:underline 2px #ffd84d!important;text-underline-offset:3px!important;text-decoration-skip-ink:none!important;` +
-        `animation:skill-sparkle-text-flow calc(var(--skill-sparkle-cycle,1.6s) * 2) linear infinite,skill-sparkle-text-glow var(--skill-sparkle-cycle,1.6s) ease-in-out infinite!important;}` +
-        `body.light-mode ${selector}{text-decoration-color:#c2740a!important;}`
+    const flow = RAINBOW_FLOW[row.rank];
+    const flowAnimation = glow => `animation:skill-text-flow ${flow.seconds}s linear infinite` +
+      (row.rank === 'sparkle-rainbow' ? `,${glow} var(--skill-sparkle-cycle,1.6s) ease-in-out infinite` : '') + '!important;';
+    const flowRule = flow
+      ? `${selector},body.light-mode ${selector}{--skill-flow-from:${flow.from};background-size:${flow.size} 100%!important;` +
+        `${flowAnimation('skill-sparkle-text-glow')}}` +
+        `body.light-mode ${selector}{${flowAnimation('skill-sparkle-text-glow-light')}}`
       : '';
 
-    // 曲別Skillは数字を白で固定し、左右の帯だけをスキルカラーにする。
-    // 左右帯は「上→下」の縦グラデーションに統一する。
-    // 配色そのものは同じSKILL_COLOR_TABLEを参照。
-    // background-position / background-size を使うため、単色もgradient image化する。
-    // これで WHITE / ORANGE / YELLOW / GREEN / BLUE / PURPLE / RED など
-    // 非グラデーション帯も、グラデーション帯と同じ左右カラー帯になる。
-    const sidePaint = row.type === 'solid'
-      ? `linear-gradient(180deg, ${row.color} 0%, ${row.color} 100%)`
-      : skillColorVerticalCss(row);
-
+    // 曲別Skillの数字は無地の上に置き、四辺をそのランクの色で囲む。
+    // 左右は上から下へのグラデーション。上下は、虹のランクは横向きの虹、それ以外は左右の帯の端と同じ色にする。
+    const frame = light => {
+      const side = skillColorVerticalCss(row, light);
+      const flat = color => `linear-gradient(${color},${color})`;
+      const isRainbow = row.type !== 'solid' && row.rank.includes('rainbow');
+      const [top, bottom] = isRainbow
+        ? Array(2).fill(`linear-gradient(90deg, ${row.stops.map(([color,pos]) => `${color} ${pos}%`).join(', ')})`)
+        : row.type === 'solid' ? [side, side]
+          : [flat(row.stops[0][0]), flat(frameEndColor(row, light))];
+      return `--skill-frame-paint:${side},${side},${top},${bottom};background-image:var(--skill-frame-paint)!important;`;
+    };
     const songBoxRule =
-      `.skill-box-${row.rank}{` +
-      `--skill-side-paint:${sidePaint};` +
-      `background-image:${sidePaint},${sidePaint}!important;` +
-      `background-position:left top,right top!important;` +
-      `background-size:5px 100%,5px 100%!important;` +
-      `background-repeat:no-repeat,no-repeat!important;` +
+      `.skill-box-${row.rank}{${frame(false)}` +
+      `background-position:left top,right top,left top,left bottom!important;` +
+      `background-size:5px 100%,5px 100%,100% 2px,100% 2px!important;` +
+      `background-repeat:no-repeat!important;` +
       `background-color:#101827!important;` +
       `color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;` +
       `font-weight:900!important;` +
       `text-shadow:0 1px 2px rgba(0,0,0,.95)!important;` +
-      `border-top:1px solid #334155!important;border-bottom:1px solid #334155!important;` +
-      `border-left:0!important;border-right:0!important;` +
-      `box-sizing:border-box!important;}` +
-      `body.light-mode .skill-box-${row.rank}{` +
-      `background-image:${sidePaint},${sidePaint}!important;` +
-      `background-position:left top,right top!important;` +
-      `background-size:5px 100%,5px 100%!important;` +
-      `background-repeat:no-repeat,no-repeat!important;` +
-      `background-color:#f3f4f6!important;` +
-      `color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;` +
-      `-webkit-text-stroke:.45px #111827!important;` +
-      `text-shadow:0 1px 2px rgba(0,0,0,.9)!important;` +
-      `border-top:1px solid #cbd5e1!important;border-bottom:1px solid #cbd5e1!important;` +
-      `border-left:0!important;border-right:0!important;` +
-      `box-sizing:border-box!important;}`;
+      `border:0!important;box-sizing:border-box!important;}` +
+      `body.light-mode .skill-box-${row.rank}{${frame(true)}` +
+      `background-color:#fff!important;` +
+      `color:#111827!important;-webkit-text-fill-color:#111827!important;` +
+      `text-shadow:none!important;}`;
 
-    // 曲別スキル190.00以上は、左右の帯に加えて上下にも虹の線を引き、四辺を囲む。
-    const topPaint = row.type === 'solid' ? '' : `linear-gradient(90deg, ${row.stops.map(([color,pos]) => `${color} ${pos}%`).join(', ')})`;
-    const sparkleBandRule = row.rank === 'sparkle-rainbow'
-      ? `.skill-box-sparkle-rainbow,body.light-mode .skill-box-sparkle-rainbow{` +
-        `background-image:${sidePaint},${sidePaint},${topPaint},${topPaint}!important;` +
-        `background-position:left top,right top,left top,left bottom!important;` +
-        `background-size:5px 100%,5px 100%,100% 2px,100% 2px!important;` +
-        `background-repeat:no-repeat!important;` +
-        `border-top:0!important;border-bottom:0!important;` +
-        `box-shadow:none!important;filter:none!important;animation:none!important;}`
-      : '';
-
-    return textRule + sparkleTextRule + songBoxRule + sparkleBandRule;
+    return textRule + flowRule + songBoxRule;
   }).join('\n');
 
   document.head.appendChild(style);

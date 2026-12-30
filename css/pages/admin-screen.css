@@ -503,12 +503,12 @@
 
 /* ライトモード：スキルカラー・バッジ色は維持し、黒系の面だけ白系へ置換 */
 body.light-mode .admin-modal {
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #111827 !important;
 }
 
 body.light-mode .admin-card {
-  background: #f1f5f9 !important;
+  background: #fff !important;
   color: #111827 !important;
 }
 
@@ -846,7 +846,7 @@ body.light-mode .admin-form-sheet {
 
 body.light-mode .admin-master-mobile-sheet {
   border-color: #cbd5e1 !important;
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #111827 !important;
   box-shadow: 0 18px 48px rgba(15,23,42,.22) !important;
 }
@@ -854,7 +854,7 @@ body.light-mode .admin-master-mobile-sheet {
 body.light-mode .admin-master-mobile-head,
 body.light-mode .admin-master-mobile-actions {
   border-color: #cbd5e1;
-  background: #f8fafc;
+  background: #fff;
 }
 
 body.light-mode .admin-master-mobile-head h3 {

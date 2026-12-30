@@ -232,18 +232,18 @@
 body.light-mode .official-ranking-dialog,
 body.light-mode .official-ranking-row,
 body.light-mode .official-ranking-import {
-  background: #f8fafc;
+  background: #fff;
   color: #111827;
   border-color: #94a3b8;
 }
 
 body.light-mode .official-ranking-body {
-  background: #f1f5f9;
+  background: #fff;
 }
 
 body.light-mode .official-ranking-fixed-controls {
   border-color: #94a3b8;
-  background: #f1f5f9;
+  background: #fff;
 }
 
 body.light-mode .official-ranking-refreshing {

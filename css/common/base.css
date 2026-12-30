@@ -14,7 +14,7 @@ body {
 
 html.light-mode,
 html.light-mode body {
-  background-color: #f8fafc;
+  background-color: #fff;
   color: #0f172a;
   color-scheme: light;
 }
@@ -35,7 +35,7 @@ body {
   --cleanup-page-dark: #0b1220;
   --cleanup-control-dark: #111827;
   --cleanup-card-dark: #1f2937;
-  --cleanup-card-light: #f3f4f6;
+  --cleanup-card-light: #fff;
 }
 
 :root {
@@ -49,12 +49,12 @@ body {
 /* Apple/iOS系の考え方に寄せて、背景/カード/コントロールを階層化。
    黒縁は常用せず、通常文字は濃色でコントラストを確保する。 */
 body.light-mode {
-  background: var(--app-light-page-bg, #e5e7eb) !important;
+  background: var(--app-light-page-bg) !important;
   color: #111827 !important;
   -webkit-text-stroke: 0 !important;
   color-scheme: light !important;
-  --app-light-page-bg: #e5e7eb;
-  --app-light-card-bg: #f3f4f6;
+  --app-light-page-bg: #fff;
+  --app-light-card-bg: #fff;
 }
 
 body:not(.light-mode) {
@@ -80,7 +80,7 @@ body.admin-new-ui.light-mode {
   --admin-delete-bg: #fee2e2;
   --admin-delete-border: #ef4444;
   --admin-delete-ink: #b91c1c;
-  --admin-work-surface: #e5e7eb;
+  --admin-work-surface: #fff;
   --admin-song-title-color: #5b21b6;
 }
 

@@ -335,7 +335,7 @@ body.light-mode .section-note {
 /* ライトモード時だけ、自分の登録曲と同じく白地＋黒文字 */
 body.light-mode #appScreen,
 body.light-mode .user-detail-page {
-  background: #f3f4f6 !important;
+  background: #fff !important;
   color: #111827 !important;
 }
 
@@ -363,7 +363,7 @@ body.light-mode select {
 
 html:has(body.light-mode),
 body.light-mode #appScreen {
-  background: var(--app-light-page-bg, #e5e7eb) !important;
+  background: var(--app-light-page-bg) !important;
 }
 
 body.light-mode #versionSelect,
@@ -371,7 +371,7 @@ body.light-mode .app-menu-sheet #versionSelect {
   -webkit-appearance: none !important;
   appearance: none !important;
   color-scheme: light !important;
-  background-color: #f8fafc !important;
+  background-color: #fff !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
   border: 1px solid #94a3b8 !important;
@@ -392,7 +392,7 @@ body.light-mode .howto-dialog,
 body.light-mode .rival-manage-dialog,
 body.light-mode .skill-sync-dialog,
 body.light-mode .rate-compare-dialog {
-  background: #f3f4f6 !important;
+  background: #fff !important;
   color: #111827 !important;
   border-color: #94a3b8 !important;
   box-shadow: 0 18px 42px rgba(15,23,42,.20) !important;
@@ -449,7 +449,7 @@ body.light-mode .feedback-dialog input::placeholder {
 body.light-mode .feature-setting-row,
 body.light-mode .rate-row,
 body.light-mode .favorite-user-row {
-  background: #e9edf2 !important;
+  background: #fff !important;
   color: #111827 !important;
   border-color: #cbd5e1 !important;
 }
@@ -462,7 +462,7 @@ body.light-mode .feedback-dialog button[id*="Close"],
 body.light-mode .howto-dialog button[id*="Close"],
 body.light-mode .rival-manage-dialog button[id*="Close"],
 body.light-mode .skill-sync-dialog button[id*="Close"] {
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
   border: 1px solid #94a3b8 !important;
@@ -537,7 +537,7 @@ body.light-mode select {
   color-scheme: light !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
-  background-color: #f8fafc !important;
+  background-color: #fff !important;
   border-color: #94a3b8 !important;
   padding-right: 38px !important;
   background-position: calc(100% - 17px) 50%, calc(100% - 11px) 50% !important;
@@ -598,7 +598,7 @@ body.light-mode .tag-settings-empty {
 
 body.light-mode .tag-settings-row input,
 body.light-mode .score-tag-choice span {
-  background: #f8fafc;
+  background: #fff;
   color: #0f172a;
 }
 
@@ -630,7 +630,7 @@ select:not([multiple]) {
 body.light-mode select:not([multiple]) {
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
-  background-color: #f8fafc !important;
+  background-color: #fff !important;
   border-color: #94a3b8 !important;
   background-image: linear-gradient(45deg, transparent 50%, #334155 50%), linear-gradient(135deg, #334155 50%, transparent 50%) !important;
   background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50% !important;
@@ -714,7 +714,7 @@ body.admin-new-ui.light-mode #userListHeaderSlot .users-toolbar {
 
 body.admin-new-ui.light-mode :is(#searchArea #btnAdminRecordFilters, #userListHeaderSlot #btnAdminUserFilters, .admin-filter-toggle-button),
 body.admin-new-ui.light-mode :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-edit button {
-  background: #f8fafc !important;
+  background: #fff !important;
   border-color: #94a3b8 !important;
   color: #1e293b !important;
   -webkit-text-fill-color: #1e293b !important;

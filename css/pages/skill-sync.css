@@ -145,12 +145,12 @@
 /* ライバル管理 */
 /* スキル同期 */
 body.light-mode .skill-sync-dialog .skill-sync-browser-guide {
-  background: #e9edf2 !important;
+  background: #fff !important;
   border-color: #cbd5e1 !important;
 }
 
 body.light-mode .skill-sync-dialog .skill-sync-note {
-  background: #e9edf2 !important;
+  background: #fff !important;
   color: #334155 !important;
   -webkit-text-fill-color: #334155 !important;
   border-color: #cbd5e1 !important;
@@ -677,7 +677,7 @@ body.light-mode .skill-sync-dialog .skill-sync-encoding-note {
 body.light-mode .sync-visual-device,
 body.light-mode .sync-visual-card {
   border-color: #cbd5e1 !important;
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #334155 !important;
   -webkit-text-fill-color: #334155 !important;
 }

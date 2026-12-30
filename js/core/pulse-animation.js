@@ -6,7 +6,7 @@ import { $, isAppUi } from '../utils/dom.js';
 // no profile-specific CSS animation or timing correction.
 let adminPulseFramePending = false;
 const ADMIN_PULSE_ANIMATION_NAMES = new Set([
-  'skill-sparkle-text-glow', 'skill-sparkle-text-flow',
+  'skill-sparkle-text-glow', 'skill-sparkle-text-glow-light', 'skill-text-flow',
   'skill-sparkle-border-pulse', 'skill-sparkle-band-pulse', 'admin-song-border-pulse'
 ]);
 const ADMIN_PULSE_TARGET_SELECTOR = [
@@ -32,7 +32,7 @@ export function syncAdminPublicPulsePhase() {
   const ownHeader = document.querySelector('#appScreen > .p-header');
   const master = [...(ownHeader?.querySelectorAll('.score-val.score-rank-sparkle-rainbow') || [])]
     .flatMap(element => element.getAnimations({subtree:false}))
-    .find(animation => animation.animationName === 'skill-sparkle-text-glow' && animation.currentTime != null);
+    .find(animation => animation.animationName.startsWith('skill-sparkle-text-glow') && animation.currentTime != null);
   if (!master) return;
   const phase = Number(master.currentTime);
   for (const root of getAdminPulseRoots()) {

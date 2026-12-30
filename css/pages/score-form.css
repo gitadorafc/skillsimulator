@@ -30,7 +30,7 @@ body.light-mode .score-form {
   --score-label: #334155;
   --score-text: #111827;
   border-color: #94a3b8 !important;
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #111827 !important;
 }
 

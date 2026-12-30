@@ -97,7 +97,7 @@ body.light-mode .admin-form-sheet label {
 
 body.light-mode .feedback-admin-message,
 body.light-mode .feedback-admin-reply-box {
-  background: #f8fafc !important;
+  background: #fff !important;
   color: #1e293b !important;
   border-color: #cbd5e1 !important;
 }
