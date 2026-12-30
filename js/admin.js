@@ -267,9 +267,9 @@ export async function getPendingSongRequests(keyword = '') {
   return data ?? [];
 }
 
-// isHot が null のときは HOT / OTHER を変えない。
+// isHot が null のときは HOT / OTHER を変えない。承認した譜面のidを返す。
 export async function approveSongRequest(requestId, { title, part, level, isHot = null }) {
-  const { error } = await supabase.rpc('admin_approve_song_requests', {
+  const { data, error } = await supabase.rpc('admin_approve_song_requests', {
     p_request_id: requestId,
     p_title: title,
     p_part: part,
@@ -277,6 +277,7 @@ export async function approveSongRequest(requestId, { title, part, level, isHot 
     p_is_hot: isHot
   });
   if (error) throw error;
+  return data;
 }
 
 export async function rejectSongRequest(requestId) {
