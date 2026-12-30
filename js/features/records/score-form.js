@@ -19,7 +19,7 @@ import { isAdminConfirmedSongPartChange } from '../../admin-menu-behavior.js';
 import { savePrivateScoreComment } from '../../score-comments.js';
 import { setMyScoreTags } from '../../score-tags.js';
 import { calcSkill, deleteScore, formatLevel, formatRate, formatSkill, saveScore } from '../../scores.js';
-import { getSongByTitleAndPart, requestSongMaster } from '../../songs.js';
+import { getSongByTitleAndPart, getSongParts, requestSongMaster } from '../../songs.js';
 import { supabase } from '../../supabase.js';
 import { setSongPickerOpen } from '../admin/song-picker.js';
 import { loadScores } from './record-list.js';
@@ -29,6 +29,23 @@ import { getGfDefaultOption } from '../settings/display-settings.js';
 
 let autoLoadedExistingScore = false;
 let scoreModalScrollY = 0;
+// 編集を始めたスコア。曲データからパートが消えていても、このパートは選べるままにする。
+let openedScore = null;
+
+// 選んだ曲にあるパートだけを表示する。曲データに無い曲は、登録依頼のためにすべて表示する。
+export async function showPartsOfSong(title) {
+  const instrument = activeInstrument;
+  let parts = null;
+  try {
+    parts = await getSongParts(title, instrument, activeVersionId);
+  } catch (error) {
+    console.error('曲のパートの取得に失敗:', error);
+  }
+  if ($('formTitle').value.trim() !== title || instrument !== activeInstrument) return null;
+  if (parts && openedScore?.title === title && !parts.includes(openedScore.part)) parts.push(openedScore.part);
+  $('partSelect').setAvailable(parts);
+  return parts;
+}
 
 async function applyPreviousScoreSettings(title, part) {
   if (appState.editingScoreId) return;
@@ -101,6 +118,7 @@ function openNoteDetailsIfFilled() {
 export function openScoreModal(score = null, skipInitialFocus = false) {
   appState.previousScoreSettingsRequestSeq++;
   appState.editingScoreId = score?.score_id || null;
+  openedScore = score;
   autoLoadedExistingScore = false;
   appState.selectedSong = score?.song_id ? {
     id: score.song_id,
@@ -114,6 +132,7 @@ export function openScoreModal(score = null, skipInitialFocus = false) {
   $('formTitle').value = score?.title || '';
   $('partSelect').setInstrument(activeInstrument);
   $('partSelect').value = score?.part || instrumentParts()[0];
+  if (score) void showPartsOfSong(score.title);
   $('formLevel').value = score ? formatLevel(score.level) : '';
   $('formLevel').readOnly = !score || Boolean(score.song_id);
   $('formRate').value = score ? formatRate(score.achievement_rate) : '';
@@ -217,7 +236,6 @@ export function closeModal() {
 
 export async function refreshSelectedPart() {
   const title = $('formTitle').value.trim();
-  const part = $('partSelect').value;
 
   // 新規登録画面から自動的に既存データを読み込んだ後、別の曲・パートへ
   // 変更した場合は通常の新規登録状態へ戻す。
@@ -244,6 +262,9 @@ export async function refreshSelectedPart() {
   hide('levelCorrectionArea');
   $('correctionLevel').value = '';
 
+  await showPartsOfSong(title);
+  if ($('formTitle').value.trim() !== title) return;
+  const part = $('partSelect').value;
   if (!title || !part) {
     updateSkillPreview();
     return;
