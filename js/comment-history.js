@@ -49,6 +49,14 @@ function renderDetails(title, rowsMarkup, count) {
     </details>`;
 }
 
+// 読み込み中に開いた項目は、中身が届いても開いたままにする。
+function show(element, title, rowsMarkup, count) {
+  if (!element) return;
+  const isOpen = Boolean(element.querySelector('details')?.open);
+  element.innerHTML = renderDetails(title, rowsMarkup, count);
+  element.querySelector('details').open = isOpen;
+}
+
 export function createCommentHistory(commentElement, rateElement, fetchHistory = getMySongCommentHistory) {
   let sequence = 0;
 
@@ -61,8 +69,8 @@ export function createCommentHistory(commentElement, rateElement, fetchHistory =
   async function open(songId, versionId) {
     reset();
     const request = sequence;
-    if (commentElement) commentElement.textContent = 'コメント履歴を読み込み中…';
-    if (rateElement) rateElement.textContent = '過去作の達成率一覧/今作の達成率比較を読み込み中…';
+    show(commentElement, 'コメント一覧', renderEmpty('読み込み中...'), '…');
+    show(rateElement, '過去作の達成率一覧/今作の達成率比較', renderEmpty('読み込み中...'), '…');
 
     try {
       const rows = await fetchHistory(songId, versionId);
@@ -81,24 +89,12 @@ export function createCommentHistory(commentElement, rateElement, fetchHistory =
         row?.score_id && String(row.version_id) !== String(versionId)
       );
 
-      if (commentElement) {
-        commentElement.innerHTML = renderDetails(
-          'コメント一覧',
-          renderCommentRows(commentRows),
-          commentRows.length
-        );
-      }
-      if (rateElement) {
-        rateElement.innerHTML = renderDetails(
-          '過去作の達成率一覧/今作の達成率比較',
-          renderRateRows(rateRows, currentRate),
-          rateRows.length
-        );
-      }
+      show(commentElement, 'コメント一覧', renderCommentRows(commentRows), commentRows.length);
+      show(rateElement, '過去作の達成率一覧/今作の達成率比較', renderRateRows(rateRows, currentRate), rateRows.length);
     } catch (error) {
       if (request !== sequence) return;
-      if (commentElement) commentElement.innerHTML = renderDetails('コメント一覧', renderEmpty('取得できませんでした'), 0);
-      if (rateElement) rateElement.innerHTML = renderDetails('過去作の達成率一覧/今作の達成率比較', renderEmpty('取得できませんでした'), 0);
+      show(commentElement, 'コメント一覧', renderEmpty('取得できませんでした'), 0);
+      show(rateElement, '過去作の達成率一覧/今作の達成率比較', renderEmpty('取得できませんでした'), 0);
       console.warn('曲コメント・過去作履歴取得失敗:', error);
     }
   }
