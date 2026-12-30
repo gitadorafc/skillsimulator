@@ -68,12 +68,13 @@ export async function fetchMyScoreRows(versionId) {
 }
 
 // prefetched: 起動時に先に取り始めたスコア。バージョンが一致するときだけ使う。
-export async function loadScores({ silent = false, prefetched = null } = {}) {
+// freshは、保存の直後など、すでに始まっている通信の結果では古いときに使う。最新を表示できたらtrueを返す。
+export async function loadScores({ silent = false, prefetched = null, fresh = false } = {}) {
   const versionId = activeVersionId;
   const loadKey = String(versionId || '');
 
   // focusとvisibilitychangeが同時に発火しても同じ通信を重ねない。
-  if (scoreLoadInFlight?.key === loadKey) return scoreLoadInFlight.promise;
+  if (!fresh && scoreLoadInFlight?.key === loadKey) return scoreLoadInFlight.promise;
 
   const requestSeq = ++scoreLoadRequestSeq;
   const task = (async () => {
@@ -81,14 +82,16 @@ export async function loadScores({ silent = false, prefetched = null } = {}) {
       const rows = await (prefetched?.versionId === versionId ? prefetched.rows : fetchMyScoreRows(versionId));
 
       // バージョン切替前の遅い応答で現在画面を上書きしない。
-      if (requestSeq !== scoreLoadRequestSeq || versionId !== activeVersionId) return;
+      if (requestSeq !== scoreLoadRequestSeq || versionId !== activeVersionId) return false;
       appState.scores = rows;
       render();
+      return true;
     } catch (e) {
       console.error(e);
       if (!silent && requestSeq === scoreLoadRequestSeq) {
         await showSiteDialog('データ取得に失敗しました: ' + e.message, 'データ取得エラー');
       }
+      return false;
     }
   })();
 

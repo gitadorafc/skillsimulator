@@ -31,7 +31,7 @@ const SCREENS = [
   ['featureSettingsMask', 'btnCloseFeatureSettings', fromMenu],
   ['tagSettingsMask', 'btnCloseTagSettings', fromMenu],
   ['skillSyncMask', 'btnCloseSkillSync', fromMenu],
-  ['skillHistoryMask', 'btnCloseSkillHistory', fromMenu],
+  ['skillHistoryMask', 'btnCloseSkillHistory', () => $('skillHistoryMask').classList.contains('after-sync') ? 1 : fromMenu()],
   ['skillRankingMask', 'btnCloseSkillRanking', fromMenu],
   ['officialSkillRankingMask', 'btnCloseOfficialSkillRanking', fromMenu],
   ['rivalManageMask', 'btnCloseRivalManage', fromMenu],

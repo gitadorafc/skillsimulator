@@ -6,7 +6,10 @@ import { appState } from '../../core/state.js';
 import { normalizeSkillSyncRecords } from '../../skill-sync-data.js';
 import { normalizeSongTitle } from '../../song-title.js';
 import { loadScores } from '../records/record-list.js';
-import { importSkillSyncRecords, setSkillSyncStatus } from './skill-sync.js';
+import { openSyncComparison } from '../skill/skill-history.js';
+import {
+  importSkillSyncRecords, returnToSkillTop, saveSyncHistory, setSkillSyncStatus
+} from './skill-sync.js';
 import { EAMUSEMENT_ORIGIN, getEamusementSlug, saveSyncRows } from './sync-common.js';
 
 let allScoreSyncPopup = null;
@@ -15,10 +18,13 @@ let allScoreSyncId = '';
 let allScoreSyncTotals = { received: 0, saved: 0, requested: 0, skipped: 0 };
 // 同一同期ID・送信番号は一度だけ保存し、再送には同じ結果を返す。
 let allScoreChunkResults = new Map();
+// 同期で受け取ったパート。履歴を自動保存する機種の判定に使う。
+let allScoreSyncParts = new Set();
 
 async function saveAllScoreSyncChunk(records) {
   const rows = normalizeSkillSyncRecords(records, PARTS, normalizeSongTitle);
   if (!rows.length) return { saved: 0, requested: 0, skipped: records.length || 0 };
+  rows.forEach(row => allScoreSyncParts.add(row.part));
   return saveSyncRows(rows);
 }
 
@@ -57,6 +63,7 @@ async function handleOfficialSyncRequest(event) {
 
     allScoreSyncId = syncId;
     allScoreSyncPopup = event.source;
+    allScoreSyncParts = new Set();
     allScoreSyncTotals = { received: 0, saved: 0, requested: 0, skipped: 0 };
     allScoreChunkResults = new Map();
     setSkillSyncStatus('公式サイト側で全曲同期を開始しました。完了まで公式サイトの進捗画面を閉じないでください。', 'running');
@@ -128,17 +135,24 @@ async function handleAllScoreSyncMessage(event) {
   }
 
   if (data.type === 'GITADORA_ALL_SCORE_SYNC_DONE') {
+    let comparisons = [];
     try {
       await recordMyActivity('SYNC');
-      await loadScores();
+      const scoresAreFresh = await loadScores({ fresh: true });
       const summary = `同期完了：取得 ${allScoreSyncTotals.received}件 / 登録・更新 ${allScoreSyncTotals.saved}件` +
         (allScoreSyncTotals.requested ? ` / 登録依頼 ${allScoreSyncTotals.requested}件` : '') +
         (allScoreSyncTotals.skipped ? ` / スキップ ${allScoreSyncTotals.skipped}件` : '');
       setSkillSyncStatus(summary, 'success');
-      await showSiteDialog(summary, '全曲同期完了');
+      const history = await saveSyncHistory(allScoreSyncParts, scoresAreFresh);
+      comparisons = history.comparisons;
+      await showSiteDialog(summary + history.notice, '全曲同期完了');
     } finally {
       appState.skillSyncInProgress = false;
       allScoreSyncPopup = null;
+    }
+    if (comparisons.length) {
+      returnToSkillTop();
+      await openSyncComparison(comparisons);
     }
   }
 }
@@ -176,6 +190,7 @@ export async function processOfficialSyncBridgeRequest() {
     }
     allScoreSyncId = payload.syncId;
     allScoreSyncPopup = window.opener;
+    allScoreSyncParts = new Set();
     allScoreSyncTotals = { received: 0, saved: 0, requested: 0, skipped: 0 };
     window.opener.postMessage({
       type:'GITADORA_OFFICIAL_SYNC_READY',

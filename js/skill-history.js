@@ -20,6 +20,17 @@ export function serializeSkillHistoryRow(row) {
   };
 }
 
+// 合計スキル値と、対象曲（曲名・パート・スキル値）がすべて同じか。並び順の違いは無視する。
+export function isSameSkillTarget(a, b) {
+  const signature = target => JSON.stringify([
+    Number(target.total).toFixed(2),
+    ...[...target.hotRows, ...target.otherRows]
+      .map(row => `${row.title}\u0000${row.part}\u0000${Number(row.skill).toFixed(2)}`)
+      .sort()
+  ]);
+  return signature(a) === signature(b);
+}
+
 export function renderSkillHistoryRows(rows, getTotalSkillRank) {
   if (!rows.length) {
     return '<div class="skill-history-empty">保存した履歴はありません。</div>';

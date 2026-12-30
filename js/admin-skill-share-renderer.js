@@ -10,6 +10,8 @@ export async function renderAdminJacketSkillShareFile({
   const validSnapshot = snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot) ? snapshot : null;
   const target = validSnapshot || currentTotals;
   const isComparison = Boolean(comparisonBaseline);
+  // 保存した履歴どうしの比較では「現在」がないので、前・後で示す。
+  const [newLabel, oldLabel] = validSnapshot?.savedAt ? ['後', '前'] : ['現在', '前回'];
   // Match exact charts first, then match a replaced part within the same
   // song. Consume baseline rows at most once; HOT/OTHER moves are not NEW.
   const songKey = row => normalizeSongTitle(String(row?.title || ''));
@@ -342,8 +344,8 @@ export async function renderAdminJacketSkillShareFile({
     const base = Number(comparisonBaseline.total || 0);
     const change = total - base;
     const lines = [
-      ['現在', formatDate(validSnapshot?.savedAt), total],
-      ['前回', formatDate(comparisonBaseline.savedAt), base]
+      [newLabel, formatDate(validSnapshot?.savedAt), total],
+      [oldLabel, formatDate(comparisonBaseline.savedAt), base]
     ];
     const changeText = `${change > 0 ? '+' : ''}${change.toFixed(2)}`;
     const size = 20;
@@ -451,8 +453,8 @@ export async function renderAdminJacketSkillShareFile({
         const skill = Number(entry.skill || 0);
         drawSkill(skill, skill * 50, cardRight, y, skillSize);
       };
-      drawLine(row, '現在', top + 62, textColor);
-      drawLine(previous, '前回', top + 91, '#94a3b8');
+      drawLine(row, newLabel, top + 62, textColor);
+      drawLine(previous, oldLabel, top + 91, '#94a3b8');
     });
   };
 
