@@ -1,0 +1,236 @@
+/* 使い方。 */
+
+.howto-dialog {
+  width: min(92vw,520px);
+  background: #0f172a;
+  color: #fff;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 84dvh;
+}
+
+.howto-body section {
+  padding: 12px 0;
+  border-bottom: 1px solid #1e293b;
+}
+
+.howto-body b {
+  font-size: 13px;
+}
+
+.howto-body p {
+  font-size: 11px;
+  line-height: 1.65;
+  color: #cbd5e1;
+  margin: 5px 0 0;
+}
+
+/* メニュー内の画面から、該当項目の使い方だけを前面で読めるようにする。 */
+.menu-context-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.menu-context-actions .menu-context-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 34px;
+  min-width: 52px;
+  padding: 0 9px;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  background: #111827;
+  color: #e2e8f0;
+  -webkit-text-fill-color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#howToMask {
+  z-index: 3300;
+}
+
+.howto-dialog > .app-menu-head {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 0 11px;
+  background: #0f172a;
+  border-bottom: 1px solid #334155;
+}
+
+.howto-dialog > .app-menu-head > strong {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+
+/* 使い方：説明文と箇条書きの文字サイズを揃え、スクロール時の崩れを防ぐ。 */
+.howto-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+}
+
+.howto-index {
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  background: #111827;
+}
+
+.howto-index > strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.howto-index-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.howto-index-links a {
+  padding: 6px 9px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  color: #93c5fd;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.howto-index-links a:focus-visible,
+.menu-context-help:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+#howToMask.howto-contextual .howto-index,
+#howToMask.howto-contextual .howto-body section:not(.howto-active) {
+  display: none;
+}
+
+#howToMask.howto-contextual .howto-body section {
+  border-bottom: 0;
+}
+
+#howToMask.howto-contextual .howto-body section b {
+  display: none;
+}
+
+body.light-mode .howto-index {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+body.light-mode .howto-index-links a {
+  color: #1d4ed8;
+  border-color: #94a3b8;
+}
+
+.howto-body section p {
+  margin: 9px 0 0;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.howto-body section p + p {
+  margin-top: 8px;
+}
+
+.howto-body section ul {
+  margin: 8px 0 0;
+  padding: 0 0 0 1.5em;
+  list-style: disc outside;
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.howto-body section li {
+  display: list-item;
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+
+.howto-body section li + li {
+  margin-top: 4px;
+}
+
+body.light-mode .howto-body section ul {
+  color: #334155;
+}
+
+body.admin-new-ui .admin-workspace-actions > :is(button, .menu-context-help) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: none !important;
+  width: auto !important;
+  min-width: 52px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 11px !important;
+  border: 1px solid #64748b !important;
+  border-radius: 7px !important;
+  background: #111827 !important;
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  text-align: center !important;
+  cursor: pointer;
+}
+
+body.admin-new-ui.light-mode .admin-workspace-actions > :is(button, .menu-context-help) {
+  background: #f8fafc !important;
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+  border-color: #94a3b8 !important;
+}
+
+/* The help screen uses the same readable body typography as other admin
+   menu descriptions; the old 11px rule was defined in common app.css. */
+body.admin-new-ui #howToMask .howto-body :is(p, li) {
+  font-size: 14px !important;
+  line-height: 1.65;
+}
+
+body.admin-new-ui #howToMask .howto-body section b {
+  font-size: 15px;
+}
+
+body.admin-new-ui #howToMask .howto-index > strong {
+  font-size: 14px;
+}
+
+body.admin-new-ui #howToMask .howto-index-links a {
+  font-size: 13px;
+  line-height: 1.45;
+}

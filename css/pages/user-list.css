@@ -1,0 +1,843 @@
+/* ユーザー一覧。 */
+
+@keyframes skill-sparkle-row-glow {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+/* VERSIONを左上、GF/DMをその右へ */
+.user-header-row {
+  background: #111827;
+  border-bottom: 1px solid #1e293b;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-height: 48px;
+  padding: 4px 8px !important;
+}
+
+/* プレイヤーリストは枠内光点を使わず、行の枠とスキル文字だけを発光させる。 */
+.user-list-row-sparkle-rainbow {
+  position: relative !important;
+  overflow: hidden !important;
+  border-color: #ff2d8d !important;
+  background: linear-gradient(90deg,rgba(0,119,255,.20),rgba(214,44,255,.16),rgba(255,45,141,.12),#111827 58%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03),0 0 9px rgba(236,72,153,.16) !important;
+  animation: skill-sparkle-row-glow var(--skill-sparkle-cycle) ease-in-out infinite !important;
+}
+
+body.light-mode .user-list-row-sparkle-rainbow,
+body.light-mode .user-list-row-sparkle-rainbow:active {
+  border: 2px solid #db2777 !important;
+  background: linear-gradient(90deg,rgba(219,39,119,.16),rgba(124,58,237,.13),rgba(14,165,233,.11),#d8dde5 65%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.62) !important;
+  animation: none !important;
+  filter: none !important;
+}
+
+/* ヘッダーとユーザーリストの9500値は、テーマ別の小さな文字グローを使う。 */
+:is(.score-val, .user-list-skill-value, .user-detail-skill-value).score-rank-sparkle-rainbow {
+  animation: skill-sparkle-text-sweep var(--skill-sparkle-cycle) linear infinite,skill-sparkle-text-glow var(--skill-sparkle-cycle) ease-in-out infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.light-mode) .user-list-row-sparkle-rainbow {
+    animation: skill-sparkle-row-glow var(--skill-sparkle-cycle) ease-in-out infinite !important;
+  }
+}
+
+.users-toolbar {
+  position: sticky;
+  top: 128px;
+  z-index: 4;
+  padding: 8px 3px;
+  background: #030712;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 7px;
+}
+
+.users-toolbar input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  background: #111827;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+/* ユーザーリストも同じトーンの枠線 */
+/* ユーザーリストは常に横一列 */
+.user-list-row {
+  color: #f8fafc;
+  cursor: pointer;
+  border: 1px solid #475569 !important;
+  border-radius: 8px !important;
+  background: #111827 !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.015);
+  display: grid !important;
+  grid-template-areas: none !important;
+  padding: 9px 8px !important;
+  gap: 5px !important;
+}
+
+.user-list-name {
+  font-size: 13px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  text-align: left !important;
+}
+
+.user-list-total {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.favorite-toggle {
+  border: 0;
+  border-radius: 7px;
+  background: #1e293b;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 18px !important;
+  justify-self: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+}
+
+.favorite-toggle.active {
+  color: #facc15;
+}
+
+.favorite-toggle.pending {
+  cursor: wait;
+  transform: scale(.92);
+}
+
+.user-list-row:active {
+  border-color: #64748b !important;
+  background: #172033 !important;
+}
+
+@media (max-width: 520px) {
+  .users-toolbar {
+    grid-template-columns: minmax(0, 1fr) 132px;
+  }
+}
+
+@media (max-width: 520px) {
+  .user-list-gf {
+    text-align: left;
+  }
+
+  .user-list-dm {
+    text-align: left;
+  }
+}
+
+.user-list-skill {
+  text-align: right !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 20px !important;
+  height: 24px !important;
+}
+
+@media (max-width: 520px) {
+  .favorite-toggle {
+    min-width: 30px !important;
+  }
+}
+
+.user-list-name,
+.user-list-gf,
+.user-list-dm,
+.favorite-toggle {
+  grid-area: auto !important;
+}
+
+@media (max-width: 520px) {
+  .user-header-row {
+    padding: 4px !important;
+    gap: 4px !important;
+  }
+}
+
+.user-list-skill-value {
+  font-size: 12px !important;
+  justify-self: end !important;
+  vertical-align: middle !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-block !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  align-self: center !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+  font-feature-settings: "tnum" 1, "lnum" 1 !important;
+  font-family: "SFMono-Regular", "Roboto Mono", "Noto Sans Mono", Consolas, monospace !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  font-weight: 900 !important;
+}
+
+@media (max-width: 520px) {
+  .user-list-name {
+    font-size: 11px !important;
+  }
+
+  .user-list-skill-value {
+    font-size: 11px !important;
+  }
+}
+
+#viewUsers,
+#userList,
+.users-toolbar,
+.user-list-row {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.user-list-name,
+.user-list-skill {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 430px) {
+  .user-list-row {
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+    gap: 3px !important;
+  }
+
+  .user-list-name {
+    font-size: 10px !important;
+  }
+}
+
+/* ユーザーリスト: 可能な限り1行を詰める */
+.user-list-row {
+  grid-template-columns: minmax(112px, 1fr) 70px 70px 70px 34px !important;
+  column-gap: 5px !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+  margin-bottom: 4px !important;
+  align-items: center !important;
+}
+
+@media (max-width: 430px) {
+  .user-list-row {
+    grid-template-columns: minmax(98px, 1fr) 64px 64px 64px 30px !important;
+    column-gap: 3px !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    margin-bottom: 3px !important;
+  }
+
+  .user-list-skill-value {
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    font-size: 10px !important;
+  }
+}
+
+.user-list-pager {
+  justify-content: center;
+  min-height: 48px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px 12px;
+}
+
+.user-list-pager button {
+  min-width: 78px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  background: #172033;
+  color: #e2e8f0;
+  font-weight: 900;
+}
+
+/* ユーザーリスト */
+body.light-mode .user-list-name {
+  color: #111827 !important;
+}
+
+/* 検索・フィルタ */
+body.light-mode .users-toolbar input {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* ヘッダーとユーザーリストへ、色を潰さない最小限の共通輪郭を加える。 */
+body.light-mode :is(.score-val, .user-list-skill-value)[class*="score-rank-"] {
+  -webkit-text-stroke: .2px rgba(15,23,42,.75) !important;
+}
+
+body.light-mode .user-list-row,
+body.light-mode .user-list-row:active {
+  background: #d8dde5 !important;
+  color: #111827 !important;
+  border-color: #8b98aa !important;
+  box-shadow: 0 1px 1px rgba(15,23,42,.05) !important;
+}
+
+body.light-mode .user-list-pager {
+  color: #64748b !important;
+}
+
+body.light-mode .user-list-pager button {
+  border: 1px solid #94a3b8 !important;
+  background: #f8fafc !important;
+  color: #111827 !important;
+  box-shadow: none !important;
+}
+
+body.light-mode .user-list-pager button:not(:disabled):active {
+  background: #e2e8f0 !important;
+}
+
+body.light-mode .user-list-pager button:disabled {
+  background: #e2e8f0 !important;
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+  opacity: 1 !important;
+}
+
+.user-pager-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.user-pager-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: #111827;
+  color: #e5e7eb;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.user-pager-arrow:disabled {
+  opacity: .35;
+}
+
+.user-list-page-summary {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+body.light-mode .user-pager-arrow {
+  background: #f8fafc !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+body.light-mode .user-list-page-summary {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+@media (max-width: 380px) {
+  .user-pager-arrow {
+    min-width: 31px;
+    height: 32px;
+    padding: 0 5px;
+  }
+
+  .user-pager-main {
+    gap: 3px;
+  }
+}
+
+#userListPager.user-list-pager {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  padding: 10px 6px 12px !important;
+  overflow: hidden !important;
+}
+
+#userListPager .user-pager-main {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#userListPager button.user-pager-arrow {
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 7px !important;
+}
+
+#userListPager .user-list-page-summary {
+  width: auto !important;
+  text-align: center !important;
+}
+
+@media (max-width: 420px) {
+  #userListPager.user-list-pager {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  #userListPager .user-pager-main {
+    gap: 3px !important;
+  }
+
+  #userListPager button.user-pager-arrow {
+    flex-basis: 32px !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+  }
+}
+
+#userListPager .user-pager-jump {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ページ選択は横幅が狭いので少し内側へ */
+#userListPager .user-pager-jump select {
+  height: 34px;
+  min-width: 70px;
+  padding: 0 24px 0 8px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: #111827;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+  padding-right: 30px !important;
+  background-position: calc(100% - 8px) 50% !important;
+  background-size: 14px 14px !important;
+}
+
+/* ページ選択も他のプルダウンと同じ▼表示 */
+body.light-mode #userListPager .user-pager-jump select {
+  background: #f8fafc !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+  padding-right: 30px !important;
+  background-image: linear-gradient(45deg, transparent 50%, #334155 50%), linear-gradient(135deg, #334155 50%, transparent 50%) !important;
+  background-position: calc(100% - 14px) 50%, calc(100% - 8px) 50% !important;
+  background-size: 6px 6px,6px 6px !important;
+  background-repeat: no-repeat !important;
+}
+
+@media (max-width: 520px) {
+  #userListPager .user-pager-jump select {
+    min-width: 88px;
+  }
+}
+
+/* 後段のライトモード共通指定より9500帯を優先する。 */
+body.light-mode .user-list-row.user-list-row-sparkle-rainbow,
+body.light-mode .user-list-row.user-list-row-sparkle-rainbow:active {
+  border: 2px solid #db2777 !important;
+  background: linear-gradient(90deg,rgba(219,39,119,.16),rgba(124,58,237,.13),rgba(14,165,233,.11),#d8dde5 65%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.62) !important;
+  animation: none !important;
+}
+
+/* ユーザー一覧の一覧下地を1色にする。 */
+body.light-mode #viewUsers #userList,
+body.light-mode #viewUsers #userListPager {
+  background: var(--app-light-page-bg) !important;
+  background-color: var(--app-light-page-bg) !important;
+  background-image: none !important;
+}
+
+body.light-mode #viewUsers .user-list-row,
+body.light-mode #viewUsers .user-list-row:active,
+body.light-mode #viewUsers .user-list-row.user-list-row-sparkle-rainbow,
+body.light-mode #viewUsers .user-list-row.user-list-row-sparkle-rainbow:active {
+  background: var(--app-light-page-bg) !important;
+  background-color: var(--app-light-page-bg) !important;
+  background-image: none !important;
+  border: 1px solid #8b98aa !important;
+  box-shadow: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+
+body:not(.light-mode):has(#viewUsers:not(.hidden)) .p-container {
+  background: var(--app-dark-user-list-bg) !important;
+}
+
+/* 固定領域・一覧下地・ユーザー行を同じ面色にする。 */
+body:not(.light-mode) #viewUsers #userList,
+body:not(.light-mode) #viewUsers #userListPager,
+body:not(.light-mode) #viewUsers .user-list-row,
+body:not(.light-mode) #viewUsers .user-list-row:active {
+  background: var(--app-dark-user-list-bg) !important;
+  background-color: var(--app-dark-user-list-bg) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* 9500ユーザー行の赤・ピンク系の枠と背景だけを外し、文字演出は維持する。 */
+body:not(.light-mode) #viewUsers .user-list-row.user-list-row-sparkle-rainbow,
+body:not(.light-mode) #viewUsers .user-list-row.user-list-row-sparkle-rainbow:active {
+  border: 1px solid #475569 !important;
+  background: var(--app-dark-user-list-bg) !important;
+  background-color: var(--app-dark-user-list-bg) !important;
+  background-image: none !important;
+  animation: none !important;
+}
+
+/* 内部スクロール中は高負荷な明滅だけを止め、スクロール停止後に再開する。 */
+body.app-scroll-layout.app-scrolling :is(#appScreen > .p-container, .user-detail-body, .admin-body) :is(.score-rank-sparkle-rainbow, .user-list-row-sparkle-rainbow, .skill-box-sparkle-rainbow) {
+  animation-play-state: paused !important;
+}
+
+/* ユーザーリストの検索・並び替えを固定ヘッダーへ統合する。 */
+.user-list-header-slot {
+  display: none;
+}
+
+body.app-scroll-layout .user-list-header-slot .user-list-sticky::before {
+  display: none !important;
+}
+
+body.light-mode.app-scroll-layout .user-list-header-slot,
+body.light-mode.app-scroll-layout .user-list-header-slot .user-list-sticky,
+body.light-mode.app-scroll-layout .user-list-header-slot :is(.users-toolbar, .user-list-sort-controls, .user-list-sort-field) {
+  background: var(--app-light-page-bg) !important;
+  background-color: var(--app-light-page-bg) !important;
+}
+
+body.light-mode.app-scroll-layout .user-list-header-slot .users-toolbar input {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: #ffffff !important;
+}
+
+body.light-mode.app-scroll-layout .user-list-header-slot .user-list-sort-field select {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #94a3b8 !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+body.light-mode.app-scroll-layout .user-list-header-slot .user-list-sort-controls {
+  border-color: #94a3b8 !important;
+}
+
+body.light-mode.app-scroll-layout .user-list-header-slot .user-list-sort-field {
+  color: #64748b !important;
+}
+
+/* ユーザー一覧はテーマごとに1種類の面色だけを使う。 */
+body:not(.light-mode) :is(#viewUsers, #viewUsers #userList, #viewUsers #userListPager, #viewUsers .user-list-row, #viewUsers .user-list-row:active) {
+  background: var(--cleanup-page-dark) !important;
+  background-color: var(--cleanup-page-dark) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+body.light-mode :is(.p-tabs, .p-container, #viewSkill, #viewAllManage, #viewUsers, .user-detail-body, .sk-section, .empty-state) {
+  background: var(--app-light-page-bg, #e5e7eb) !important;
+  background-image: none !important;
+  color: #111827 !important;
+}
+
+body #viewUsers .user-list-row {
+  grid-template-columns: minmax(112px, 1fr) 70px 70px 70px 34px !important;
+  column-gap: 5px !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  margin: 0 0 4px !important;
+  padding: 3px 8px !important;
+  border: 1px solid #475569 !important;
+  box-shadow: none !important;
+}
+
+body #viewUsers .user-list-name {
+  min-width: 0 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+}
+
+body #viewUsers .user-list-skill {
+  min-width: 0 !important;
+  text-align: center !important;
+}
+
+body #viewUsers .user-list-skill-value {
+  display: inline-block !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+}
+
+body #viewUsers .favorite-toggle {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border-radius: 7px !important;
+}
+
+body.light-mode #viewUsers .user-list-row {
+  border-color: #8b98aa !important;
+}
+
+@media (max-width: 430px) {
+  body #viewUsers .user-list-row {
+    grid-template-columns: minmax(98px, 1fr) 64px 64px 64px 30px !important;
+    column-gap: 3px !important;
+    min-height: 42px !important;
+    height: 42px !important;
+    margin-bottom: 3px !important;
+    padding: 2px 5px !important;
+  }
+
+  body #viewUsers .user-list-name {
+    font-size: 10px !important;
+  }
+
+  body #viewUsers .user-list-skill-value {
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* Admin-only unified animation behavior for own and viewed-user cards.
+   The generic scroll optimization pauses public animations; admin cards use
+   a single running timeline in both screens instead of pausing/restarting
+   only when a viewed profile is scrolled. */
+body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill, #viewAllManage, #userDetailSkill, #userDetailRecords) :is(.score-rank-sparkle-rainbow, .user-list-row-sparkle-rainbow, .skill-box-sparkle-rainbow, .ar-record.skill-row-sparkle-rainbow) {
+  animation-play-state: running !important;
+}
+
+body.admin-new-ui.light-mode .favorite-toggle {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+body.admin-new-ui.light-mode .favorite-toggle.active {
+  color: #eab308 !important;
+  -webkit-text-fill-color: #eab308 !important;
+}
+
+/* Admin user list: compact search with a registered-list-style filter popover. */
+body.admin-new-ui #userListHeaderSlot .users-toolbar #userSearch {
+  grid-column: 1;
+}
+
+body.admin-new-ui #userListHeaderSlot #btnAdminUserFilters svg {
+  width: 21px;
+  height: 21px;
+}
+
+body.admin-new-ui #userListHeaderSlot {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+body.admin-new-ui.app-scroll-layout #userListHeaderSlot:not(.hidden) {
+  display: block;
+}
+
+body.admin-new-ui #userListHeaderSlot .user-list-sticky {
+  position: relative;
+  top: auto;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+}
+
+body.admin-new-ui #userListHeaderSlot #userListSortControls {
+  display: none;
+}
+
+body.admin-new-ui #userListHeaderSlot.admin-user-filters-expanded #userListSortControls {
+  display: grid;
+  right: 0;
+  z-index: 55;
+  width: min(410px,100%);
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  margin: 0;
+}
+
+body.admin-new-ui #userListHeaderSlot #userListSortControls .user-list-sort-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: auto;
+  min-width: 0;
+}
+
+body.admin-new-ui #userListHeaderSlot #userListSortControls select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  border: 1px solid #415671;
+  border-radius: 6px;
+  background: #111827;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+body.admin-new-ui #userListHeaderSlot #userListSortControls .user-list-sort-field > span {
+  color: #cce4f5;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Light filters share the workspace surface; no grey fill behind the two fields. */
+body.admin-new-ui.light-mode #userListHeaderSlot #userListSortControls {
+  background: #f8fafc !important;
+  background-image: none !important;
+  border-color: #a6bad0 !important;
+}
+
+body.admin-new-ui.light-mode #userListHeaderSlot #userListSortControls .user-list-sort-field {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+body.admin-new-ui.light-mode #userListHeaderSlot #userListSortControls .user-list-sort-field > span {
+  color: #344c67 !important;
+  -webkit-text-fill-color: #344c67 !important;
+}
+
+body.admin-new-ui.light-mode #userListHeaderSlot #userListSortControls select {
+  background: #fff !important;
+  color: #17243a !important;
+  -webkit-text-fill-color: #17243a !important;
+  border-color: #9db0c5 !important;
+}
+
+@media (min-width: 1100px) {
+  body.admin-new-ui #appScreen > .p-header > .user-header-row {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    height: var(--admin-top-height);
+    min-height: var(--admin-top-height);
+    flex-direction: row;
+    border-bottom: 1px solid #30425a;
+    background: #101827;
+  }
+
+  body.admin-new-ui #appScreen > .p-header > .user-header-row > .header-mode-controls,
+  body.admin-new-ui #appScreen > .p-header > .user-header-row > .header-account-controls {
+    position: static;
+    display: flex;
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 7px;
+  }
+}
+
+@media (width < 1100px) {
+  body.admin-new-ui #appScreen > .p-header > .user-header-row {
+    position: relative;
+    width: 100%;
+    left: auto;
+    top: auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+    height: 50px;
+    min-height: 50px;
+  }
+
+  body.admin-new-ui #appScreen > .p-header > .user-header-row > .header-mode-controls {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  body.admin-new-ui #appScreen > .p-header > .user-header-row > .header-account-controls {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  body.admin-new-ui #appScreen > .p-header > .user-header-row .header-account-controls :is(#btnMenu, #btnRefreshApp) {
+    display: inline-flex !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+  }
+}

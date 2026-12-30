@@ -1,0 +1,346 @@
+/* ユーザー詳細画面。 */
+
+.user-detail-page {
+  position: fixed;
+  inset: 0;
+  z-index: 1800;
+  display: none;
+  overflow: hidden;
+  background: #030712;
+  color: #f8fafc;
+}
+
+.user-detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #1f2937;
+  background: #0f172a;
+  grid-template-columns: auto minmax(0,1fr) auto !important;
+  min-width: 0;
+}
+
+.user-detail-back {
+  border: 0;
+  border-radius: 7px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-weight: 900;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  min-width: 62px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  writing-mode: horizontal-tb;
+}
+
+.user-detail-name {
+  font-size: 15px;
+  font-weight: 900;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-detail-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #263244;
+  background: #0f172a;
+}
+
+.user-detail-summary > div {
+  padding: 10px 4px;
+  border-right: 1px solid #263244;
+  text-align: center;
+}
+
+.user-detail-summary > div:last-child {
+  border-right: 0;
+}
+
+.user-detail-summary strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 17px;
+}
+
+.user-detail-summary strong.user-detail-skill-value {
+  max-width: 100% !important;
+  align-self: center !important;
+}
+
+.user-detail-skill-value {
+  display: inline-block !important;
+  width: max-content !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+  font-variant-numeric: normal !important;
+  font-feature-settings: normal !important;
+}
+
+.user-detail-x-link {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #111827;
+  color: #fff !important;
+  border: 1px solid #475569;
+  font-size: 15px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+/* ダーク／ライトともタブの上下余白を同じにし、固定領域の縦幅を揃える。 */
+.user-detail-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #0b1424;
+  gap: 6px !important;
+  padding: 6px !important;
+}
+
+.user-detail-tab {
+  min-height: 38px;
+  border: 0;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #9ca3af;
+  font-weight: 900;
+  font-size: 12px;
+}
+
+body.light-mode .user-detail-tab.active {
+  background: var(--app-accent) !important;
+  color: #fff !important;
+}
+
+body.light-mode .user-detail-tab {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* 背景マスクはライト時も薄いグレーに */
+.user-detail-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #0f172a;
+}
+
+.user-detail-sticky .user-detail-header {
+  position: relative !important;
+  top: auto !important;
+  z-index: auto !important;
+}
+
+/* ユーザーリスト */
+/* Xボタンは視認性のため白地に黒文字 */
+body.light-mode .user-detail-x-link {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border-color: #64748b !important;
+}
+
+/* ユーザー詳細の戻るボタンをライトテーマ化 */
+body.light-mode .user-detail-back {
+  background: #f8fafc !important;
+  border: 1px solid #94a3b8 !important;
+  border-radius: 7px !important;
+  box-shadow: 0 1px 1px rgba(15,23,42,.06) !important;
+}
+
+body.light-mode .user-detail-back:active {
+  background: #e2e8f0 !important;
+}
+
+.user-detail-instrument-switch .instrument-btn {
+  width: 36px;
+  min-width: 36px;
+  height: 30px;
+  padding: 0;
+}
+
+/* ユーザー詳細もメインタブと同じ面・間隔・枠線にする。 */
+body.light-mode .user-detail-tabs {
+  background: var(--app-light-page-bg) !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode .user-detail-tabs > .user-detail-tab:not(.active) {
+  background: var(--app-light-page-bg) !important;
+  border: 1px solid #94a3b8 !important;
+  border-radius: 7px !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+  box-shadow: none !important;
+}
+
+body.light-mode .user-detail-tabs > .user-detail-tab.active {
+  border: 1px solid #3f6ba4 !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+
+.user-detail-records-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 4px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.user-detail-records-more button {
+  width: min(100%,240px);
+  min-height: 38px;
+  border: 1px solid var(--app-accent);
+  border-radius: 7px;
+  background: var(--app-accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.user-detail-records-more button:active {
+  border-color: var(--app-accent-pressed);
+  background: var(--app-accent-pressed);
+}
+
+body.light-mode .user-detail-records-more {
+  background: var(--app-light-page-bg) !important;
+  color: #64748b !important;
+}
+
+.user-detail-instrument-switch {
+  flex: 0 0 auto !important;
+}
+
+/* 登録曲非公開でタブが存在しない場合も、固定領域の下端に同じ面を残す。 */
+.user-detail-sticky.user-detail-no-tabs {
+  padding-bottom: 6px;
+}
+
+body.app-scroll-layout.app-scrolling :is(#appScreen > .p-container, .user-detail-body, .admin-body) .skill-box-sparkle-rainbow::before,
+body.app-scroll-layout.app-scrolling :is(#appScreen > .p-container, .user-detail-body, .admin-body) .skill-box-sparkle-rainbow::after {
+  animation-play-state: paused !important;
+}
+
+/* Canonical two-row scroll frame for both own and viewed-user pages.
+   Both HTML shells carry ui-scroll-frame / ui-scroll-header / ui-scroll-body.
+   The page header stays in row one; only the body in row two scrolls.
+   Keep the overlays, authorization and read-only card columns untouched. */
+body.app-scroll-layout :is(#appScreen:not(.hidden), #userDetailPage.user-detail-open).ui-scroll-frame {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: max-content minmax(0,1fr);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden !important;
+}
+
+/* Desktop viewed-user overlay owns its own inset in admin-app.css. */
+body.app-scroll-layout #userDetailPage.user-detail-open.ui-scroll-frame {
+  width: auto;
+}
+
+body.app-scroll-layout :is(#appScreen:not(.hidden), #userDetailPage.user-detail-open).ui-scroll-frame > .ui-scroll-header {
+  position: relative !important;
+  top: auto !important;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+/* The admin desktop workspace supplies the sidebar inset as an inherited
+   token; other screens keep the shared 6px inset. */
+body.app-scroll-layout :is(#appScreen:not(.hidden), #userDetailPage.user-detail-open).ui-scroll-frame > .ui-scroll-body:not(.hidden) {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 6px;
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+@media (min-width: 1100px) {
+  /* Viewed profiles use the same right-side workspace, with their own sticky
+     name/skill/tab bar. Their existing markup and click handlers stay intact. */
+  body.admin-new-ui #userDetailPage.user-detail-page {
+    min-height: 0 !important;
+    overflow: hidden !important;
+    z-index: 1100;
+  }
+}
+
+body.admin-new-ui #userDetailPage .user-detail-sticky {
+  min-width: 0;
+}
+
+/* Use the same first-row height as the administrator's own header at
+   every logical width; below 400px JS scales the 400px-wide layout.
+   Viewed profiles remain read-only; public profile CSS is not affected. */
+body.admin-new-ui #userDetailPage .user-detail-header {
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  padding: 4px 9px;
+  gap: 8px;
+}
+
+body.admin-new-ui #userDetailPage .user-detail-summary {
+  min-height: 54px;
+  align-items: stretch;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+
+body.admin-new-ui #userDetailPage .user-detail-summary > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 3px;
+  min-width: 0;
+}
+
+body.admin-new-ui #userDetailPage .user-detail-summary .score-val {
+  margin: 2px auto 0 !important;
+}
+
+@media (min-width: 1100px) {
+  body.admin-new-ui #userDetailPage .user-detail-summary {
+    min-height: 63px;
+  }
+}

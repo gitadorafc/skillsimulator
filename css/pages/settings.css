@@ -1,0 +1,296 @@
+/* 設定とタグの設定。 */
+
+.feature-settings-dialog {
+  width: min(92vw,520px);
+  max-height: 84dvh;
+  overflow: auto;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.45);
+}
+
+.feature-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-setting-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid #253247;
+}
+
+.feature-setting-row > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-setting-row strong {
+  font-size: 13px;
+}
+
+.feature-setting-row small {
+  color: #94a3b8;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.feature-setting-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--app-accent-pressed);
+}
+
+.feature-settings-status {
+  min-height: 18px;
+  color: #fca5a5;
+}
+
+.feature-settings-save {
+  width: 100%;
+  min-height: 44px;
+}
+
+/* 設定項目が無効な場合の共通表示 */
+#settingLightMode:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* 比較表の見出し等にダーク固定が残った場合も明示的に上書き */
+/* 3. 機能設定：主要アクションの文字色は他ボタン同様に白 */
+body.light-mode .feature-settings-save {
+  background: var(--app-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: var(--app-accent-pressed) !important;
+}
+
+.tag-settings-dialog {
+  width: min(100%, 480px);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.tag-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #334155;
+}
+
+.tag-settings-head button {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.tag-settings-body {
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.tag-settings-body > p {
+  margin: 0 0 12px;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tag-settings-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.tag-settings-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px;
+}
+
+.tag-settings-row input {
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #111827;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.tag-settings-row button {
+  min-width: 58px;
+  border: 0;
+  border-radius: 8px;
+  background: #7f1d1d;
+  color: #fecaca;
+  font-weight: 900;
+}
+
+.tag-settings-add {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 10px;
+  border: 1px dashed #64748b;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #bfdbfe;
+  font-weight: 900;
+}
+
+.tag-settings-add:disabled {
+  opacity: .45;
+}
+
+.tag-settings-status {
+  min-height: 20px;
+  margin-top: 8px;
+  color: #fca5a5;
+}
+
+.tag-settings-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+body.light-mode .tag-settings-dialog {
+  border-color: #94a3b8;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+body.light-mode .tag-settings-add {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+/* 上部VERSION */
+/* 登録タブ：通常表示と横並び表示で、編集ボタンの指定サイズを分ける。 */
+/* 曲詳細 */
+/* 曲登録・編集 */
+/* MENU / How to use / マイページ */
+/* スキル対象同期 */
+/* スキル対象の画像共有 */
+/* スキル対象ランキング */
+.feature-setting-select {
+  flex: 0 0 auto;
+  width: 124px;
+  min-height: 38px;
+  padding: 5px 32px 5px 10px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+body.light-mode .feature-setting-select {
+  border-color: #94a3b8 !important;
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+
+/* Tag actions: explicit rows prevent status, add, and save from sharing an
+   implicit grid cell. Gap is retained on narrow modal widths. */
+body.admin-new-ui .admin-workspace-panel > .tag-settings-body {
+  padding: 0;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  column-gap: 10px;
+  row-gap: 12px;
+  align-items: center;
+}
+
+body.admin-new-ui .admin-workspace-panel .tag-settings-body > p {
+  grid-column: 1/-1;
+  grid-row: 1;
+  margin-bottom: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+body.admin-new-ui .admin-workspace-panel .tag-settings-body > .tag-settings-rows {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+
+body.admin-new-ui .admin-workspace-panel .tag-settings-body > .tag-settings-status {
+  grid-column: 1/-1;
+  grid-row: 3;
+  margin: 0;
+  min-height: 0;
+}
+
+body.admin-new-ui .admin-workspace-panel .tag-settings-actions {
+  grid-column: 3;
+  grid-row: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0;
+}
+
+body.admin-new-ui .admin-workspace-panel .tag-settings-actions > #btnCancelTagSettings {
+  display: none;
+}
+
+body.admin-new-ui .admin-workspace-panel .tag-settings-actions #btnSaveTagSettings {
+  margin: 0 !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px !important;
+  line-height: 1 !important;
+}
+
+/* In-place completion feedback for administrator menu screens.
+   The content screen remains mounted after a successful save. */
+body.admin-new-ui :is(#featureSettingsStatus, #tagSettingsStatus, #mypageSaveStatus)[data-state="success"] {
+  color: #86efac !important;
+  -webkit-text-fill-color: #86efac !important;
+  font-weight: 700;
+}
+
+body.admin-new-ui.light-mode :is(#featureSettingsStatus, #tagSettingsStatus, #mypageSaveStatus)[data-state="success"] {
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+body.admin-new-ui .feature-setting-row > span {
+  gap: 5px;
+}
+
+body.admin-new-ui #tagSettingsMask .tag-settings-row {
+  align-items: center;
+}

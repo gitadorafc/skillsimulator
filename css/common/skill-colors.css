@@ -1,0 +1,92 @@
+/* スキルカラーの文字・帯と、その点滅アニメーション。 */
+
+@property --skill-band-light-alpha {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: .03;
+}
+
+@property --skill-border-light-alpha {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: .04;
+}
+
+@keyframes skill-sparkle-text-sweep {
+  0% {
+    background-position: 0 0,180% 0;
+  }
+  100% {
+    background-position: 0 0,-80% 0;
+  }
+}
+
+@keyframes skill-sparkle-text-glow {
+  0%, 100% {
+    filter: brightness(.94) saturate(1.04) drop-shadow(0 0 .45px rgba(255,255,255,.28)) drop-shadow(0 0 1.1px rgba(236,72,153,.22));
+  }
+  50% {
+    filter: brightness(1.12) saturate(1.14) drop-shadow(0 0 .85px rgba(255,255,255,.58)) drop-shadow(0 0 2.3px rgba(236,72,153,.44));
+  }
+}
+
+@keyframes skill-sparkle-border-pulse {
+  0%, 100% {
+    opacity: .78;
+    filter: brightness(1.05) drop-shadow(0 0 1px rgba(255,255,255,.5));
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.85) drop-shadow(0 0 4px rgba(255,255,255,.95));
+  }
+}
+
+@keyframes skill-sparkle-band-pulse {
+  0%, 100% {
+    opacity: .78;
+    filter: brightness(1.05);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.85);
+  }
+}
+
+.m-gold-text {
+  background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+}
+
+.m-rainbow-text {
+  background: linear-gradient(90deg, #4ade80 0%, #3b82f6 30%, #a855f7 60%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* iPhoneの「視差効果を減らす」がONでも、9500帯の演出だけは維持する。 */
+  body:not(.light-mode) .score-rank-sparkle-rainbow {
+    animation: skill-sparkle-text-sweep var(--skill-sparkle-cycle) linear infinite, skill-sparkle-text-glow var(--skill-sparkle-cycle) ease-in-out infinite !important;
+  }
+
+  body:not(.light-mode) .skill-box-sparkle-rainbow {
+    animation: none !important;
+  }
+}
+
+body.light-mode [class*="skill-box-"] {
+  background: #f3f4f6 !important;
+  background-image: none !important;
+  border-color: #cbd5e1 !important;
+  color: #111827 !important;
+}
+
+/* ライトモードのスキルカラー文字は、全ランク共通で無加工にする。 */
+body.light-mode [class*="score-rank-"] {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  filter: none !important;
+}

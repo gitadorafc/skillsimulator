@@ -1,0 +1,169 @@
+/* サイト共通のお知らせ・確認ダイアログ。 */
+
+.site-dialog-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(2, 6, 23, .72);
+  backdrop-filter: blur(2px);
+}
+
+.site-dialog {
+  width: 100%;
+  max-width: 390px;
+  overflow: hidden;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  background: #0f172a;
+  color: #f8fafc;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .48);
+}
+
+.site-dialog-head {
+  padding: 16px 18px 10px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.site-dialog-message {
+  padding: 4px 18px 18px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.site-dialog-ok {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--app-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.site-dialog-ok:active {
+  background: var(--app-accent-pressed);
+}
+
+.site-dialog-cancel {
+  flex: 1;
+  min-height: 42px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-weight: 900;
+}
+
+.site-dialog-actions {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  padding: 0 18px 18px !important;
+}
+
+.site-dialog-actions .site-dialog-cancel,
+.site-dialog-actions .site-dialog-ok {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  border-radius: 9px !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+}
+
+.site-dialog-actions .site-dialog-cancel {
+  border: 1px solid #475569 !important;
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+.site-dialog-actions .site-dialog-ok {
+  border: 0 !important;
+}
+
+.site-dialog-actions:has(.site-dialog-cancel:not(.hidden)) .site-dialog-ok {
+  background: #c81e1e !important;
+}
+
+.site-dialog-actions:has(.site-dialog-cancel:not(.hidden)) .site-dialog-ok:active {
+  background: #a91414 !important;
+}
+
+.site-dialog-input {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font: inherit;
+}
+
+/* サイト共通のエラー/確認メッセージもライト対応 */
+body.light-mode .site-dialog-input {
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* 共通エラー/確認モーダルのボタン */
+body.light-mode .site-dialog-actions button,
+body.light-mode .site-dialog button {
+  border-color: #94a3b8 !important;
+}
+
+body.light-mode .site-dialog .site-dialog-cancel {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+body.light-mode :is(.mdl-sheet, .mypage-sheet, .admin-form-sheet, .feature-settings-dialog, .feedback-dialog, .howto-dialog, .rival-manage-dialog, .skill-sync-dialog, .support-dialog, .site-dialog, .rate-compare-dialog, .rate-compare-body, .admin-modal, .user-detail-page, .suggestion-list) {
+  color-scheme: light !important;
+  scrollbar-color: #64748b #e2e8f0;
+}
+
+body.light-mode :is(.mdl-sheet, .mypage-sheet, .admin-form-sheet, .feature-settings-dialog, .feedback-dialog, .howto-dialog, .rival-manage-dialog, .skill-sync-dialog, .support-dialog, .site-dialog, .rate-compare-dialog, .rate-compare-body, .admin-modal, .user-detail-page, .suggestion-list)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+body.light-mode :is(.mdl-sheet, .mypage-sheet, .admin-form-sheet, .feature-settings-dialog, .feedback-dialog, .howto-dialog, .rival-manage-dialog, .skill-sync-dialog, .support-dialog, .site-dialog, .rate-compare-dialog, .rate-compare-body, .admin-modal, .user-detail-page, .suggestion-list)::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+body.light-mode :is(.mdl-sheet, .mypage-sheet, .admin-form-sheet, .feature-settings-dialog, .feedback-dialog, .howto-dialog, .rival-manage-dialog, .skill-sync-dialog, .support-dialog, .site-dialog, .rate-compare-dialog, .rate-compare-body, .admin-modal, .user-detail-page, .suggestion-list)::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border: 2px solid #e2e8f0;
+  border-radius: 999px;
+}
+
+/* 投稿禁止理由入力を他の確認モーダルと同じ形に保つ */
+#siteDialogMask .site-dialog {
+  width: min(92vw,520px);
+}
+
+#siteDialogMask .site-dialog-input:not(.hidden) {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 10px 18px 14px;
+  min-height: 44px;
+}
+
+#siteDialogMask .site-dialog-message {
+  overflow-wrap: anywhere;
+}

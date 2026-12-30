@@ -1,0 +1,361 @@
+/* マイページ。 */
+
+.mypage-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: none;
+  z-index: 1100;
+}
+
+.mypage-sheet {
+  width: 100%;
+  background: #fff;
+  color: #111827;
+}
+
+.mypage-sheet input {
+  width: 100%;
+  padding: 9px;
+  font-size: 16px;
+}
+
+.danger-zone {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.mypage-name-row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.mypage-name-row input {
+  flex: 1;
+}
+
+.btn-name-change {
+  flex: 0 0 auto;
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 15px;
+  background: var(--app-accent);
+  color: #fff;
+  font-weight: 900;
+}
+
+.mypage-section-title {
+  margin-bottom: 8px;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.mypage-section-title span {
+  margin-left: 4px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+#mypageModal.mypage-modal {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: rgba(2, 6, 23, .72) !important;
+  backdrop-filter: blur(3px);
+}
+
+#mypageModal .mypage-sheet {
+  width: 100% !important;
+  max-width: 480px !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  padding: 18px !important;
+  border: 1px solid #334155 !important;
+  border-radius: 14px !important;
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,.48) !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+#mypageModal .mypage-sheet h3 {
+  color: #f8fafc !important;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+}
+
+#mypageModal .mypage-sheet label {
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+}
+
+#mypageModal .mypage-sheet input {
+  min-height: 46px !important;
+  padding: 9px 11px !important;
+  border: 1px solid #475569 !important;
+  border-radius: 8px !important;
+  background: #111827 !important;
+  color: #f8fafc !important;
+  font-size: 16px !important;
+}
+
+#mypageModal .mypage-sheet input::placeholder {
+  color: #64748b !important;
+}
+
+#mypageModal .section-note {
+  color: #94a3b8 !important;
+}
+
+#mypageModal .btn-name-change {
+  background: var(--app-accent) !important;
+  color: #fff !important;
+}
+
+#mypageModal .btn-cancel {
+  background: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+#mypageModal .danger-zone {
+  border-top-color: #334155 !important;
+}
+
+#mypageModal .danger-zone button {
+  border-color: #7f1d1d !important;
+  background: #2a1115 !important;
+  color: #fca5a5 !important;
+}
+
+@media (max-width: 600px) {
+  #mypageModal .mypage-sheet {
+    max-width: 460px !important;
+    max-height: calc(100dvh - 24px) !important;
+    padding: 16px !important;
+  }
+}
+
+.mypage-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mypage-title-row h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.mypage-close {
+  border: 0;
+  background: transparent;
+  color: #93c5fd;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 6px 2px 6px 10px;
+}
+
+.mypage-logout-zone {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #334155;
+}
+
+.mypage-logout {
+  width: 100% !important;
+  min-height: 42px;
+}
+
+.mypage-x-block {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* HOT：枠と文字色は維持し、内側だけ背景色と同化 */
+/* カード文字 */
+/* マイページ */
+body.light-mode .mypage-modal .mypage-sheet {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* マイページ固有 */
+body.light-mode #mypageModal .mypage-sheet {
+  background: #f3f4f6 !important;
+}
+
+body.light-mode #mypageModal .btn-cancel {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode #mypageModal .danger-zone,
+body.light-mode #mypageModal .mypage-x-block {
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode #mypageModal .danger-zone button,
+body.light-mode #mypageModal .btn-danger-wide {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  -webkit-text-fill-color: #b91c1c !important;
+  border-color: #ef4444 !important;
+}
+
+body.light-mode #mypageModal .mypage-sheet input,
+body.light-mode #mypageModal #mypageUsernameInput,
+body.light-mode #mypageModal #newPassword,
+body.light-mode #mypageModal #mypageXIdInput {
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #94a3b8 !important;
+  color-scheme: light !important;
+}
+
+body.light-mode #mypageModal .mypage-sheet input::placeholder,
+body.light-mode #mypageModal #newPassword::placeholder,
+body.light-mode #mypageModal #mypageXIdInput::placeholder {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+
+.mypage-user-switch {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #334155;
+}
+
+.mypage-user-switch-button {
+  width: 100%;
+  min-height: 42px;
+  margin-bottom: 5px;
+}
+
+body.light-mode .mypage-user-switch {
+  border-color: #cbd5e1;
+}
+
+body.admin-new-ui #mypageSaveStatus:empty {
+  display: none;
+}
+
+body.admin-new-ui #mypageSaveStatus:not(:empty) {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body.admin-new-ui #mypageModal .mypage-name-row {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+body.admin-new-ui #mypageModal .mypage-x-block {
+  border-top: 0;
+}
+
+body.admin-new-ui #mypageModal .mypage-name-row > input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 12px !important;
+}
+
+body.admin-new-ui #mypageModal .mypage-name-row > .btn-name-change {
+  flex: 0 0 auto;
+  padding: 0 14px !important;
+  border-radius: 6px !important;
+}
+
+/* My Page: exactly one compact action row on admin desktop and modal.
+   Order and semantics come from the existing HTML: delete / logout / switch. */
+body.admin-new-ui #mypageModal .mypage-account-actions {
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  padding: 15px 0 0 !important;
+  margin: 16px 0 0 !important;
+  border-top: 1px solid #334155 !important;
+}
+
+body.admin-new-ui #mypageModal .mypage-account-actions > :is(.danger-zone, .mypage-logout-zone, .mypage-user-switch) {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+body.admin-new-ui #mypageModal .mypage-account-actions > .hidden {
+  display: none !important;
+}
+
+body.admin-new-ui #mypageModal .mypage-account-actions :is(#btnDeleteAccount, #btnLogout, #btnMypageUserSwitch) {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
+  word-break: keep-all;
+  font-size: 13px !important;
+}
+
+body.admin-new-ui #mypageModal #btnMypageUserSwitch,
+body.admin-new-ui.light-mode #mypageModal #btnMypageUserSwitch {
+  background: #0e7490 !important;
+  border-color: #155e75 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+body.admin-new-ui.light-mode #mypageModal #btnLogout {
+  background: #e2e8f0 !important;
+  border: 1px solid #94a3b8 !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+body.admin-new-ui.light-mode #mypageModal .mypage-account-actions {
+  border-top-color: #cbd5e1 !important;
+}
+
+@media (max-width: 600px) {
+  body.admin-new-ui #mypageModal .mypage-account-actions {
+    gap: 6px !important;
+  }
+
+  body.admin-new-ui #mypageModal .mypage-account-actions :is(#btnDeleteAccount, #btnLogout, #btnMypageUserSwitch) {
+    font-size: 11px !important;
+    padding: 0 9px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+}
