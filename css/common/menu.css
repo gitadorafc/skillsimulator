@@ -69,11 +69,30 @@
   text-align: left;
 }
 
-/* 2列の一覧で1画面に収める。 */
+/* どの機能も同じ大きさのカードで並べる。機能が増えたら下へ伸び、メニュー全体がスクロールする。 */
 .app-menu-list {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  column-gap: 14px;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.app-menu-list .app-menu-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 10px;
+  border: 1px solid #3b5068;
+  border-radius: 11px;
+  background: #172336;
+}
+
+.app-menu-list .app-menu-item:active {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
 }
 
 .app-menu-item strong {
@@ -81,22 +100,10 @@
   font-weight: 800;
 }
 
-.app-menu-list .app-menu-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 46px;
-  padding: 0 2px;
-  border: 0;
-  border-bottom: 1px solid #2b3a50;
-  background: transparent;
-  font-size: 14px;
-}
-
-.app-menu-list .app-menu-item::after {
-  content: "›";
-  color: #94a3b8;
-  font-size: 18px;
+.app-menu-item small {
+  color: #c3cfdd;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .app-menu-version {
@@ -140,9 +147,18 @@ body.light-mode .app-menu-group h3 {
   color: #475569;
 }
 
-body.light-mode .app-menu-item {
-  border-color: #cbd5e1;
+body.light-mode .app-menu-list .app-menu-item {
+  border-color: #94a3b8;
+  background: #fff;
   color: #111827;
+}
+
+body.light-mode .app-menu-item small {
+  color: #475569;
+}
+
+body.light-mode .app-menu-list .app-menu-item:active {
+  background: var(--app-accent-soft);
 }
 
 .app-code-version {
