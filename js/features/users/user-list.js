@@ -83,17 +83,9 @@ export async function loadUsers({ resetPage = false, forceRefresh = false } = {}
   }
 }
 
-export function syncUserListSortControls() {
-  const keySelect = $('userListSortKey');
-  const directionSelect = $('userListSortDirection');
-  if (keySelect) keySelect.value = appState.userListSort.key;
-  if (directionSelect) directionSelect.value = appState.userListSort.dir;
-}
-
 export function renderUsers() {
   const { key, dir } = appState.userListSort;
   const sign = dir === 'asc' ? 1 : -1;
-  syncUserListSortControls();
 
   const users = [...appState.publicUsers].sort((a, b) => {
     const gfA = Number(a.gf_skill) || 0, gfB = Number(b.gf_skill) || 0;
@@ -129,6 +121,8 @@ export function renderUsers() {
   const pageUsers = users.slice(pageStart, pageStart + USER_LIST_PAGE_SIZE);
 
   $('userListHead').innerHTML = renderUserListHead({ key, dir });
+  // 番号の列は、全員の人数の桁数に合わせて広げる（css/pages/user-list.css）。
+  $('viewUsers').style.setProperty('--user-list-digits', Math.max(2, String(users.length).length));
 
   // 順位はスキル順に全員を並べているときだけ表示する（検索中・名前順では意味を持たない）。
   const showPosition = key !== 'name' && !$('userSearch')?.value.trim();
@@ -212,16 +206,6 @@ export function bindUserListEvents() {
     userSearchTimer = setTimeout(() => loadUsers({ resetPage: true }), 250);
   });
 
-  $('userListSortKey')?.addEventListener('change', event => {
-    appState.userListSort.key = event.target.value;
-    appState.userListPage = 0;
-    renderUsers();
-  });
-  $('userListSortDirection')?.addEventListener('change', event => {
-    appState.userListSort.dir = event.target.value;
-    appState.userListPage = 0;
-    renderUsers();
-  });
   $('userListPager')?.addEventListener('click', e => {
     const navButton = e.target.closest('[data-user-page]');
 

@@ -1,7 +1,6 @@
 // メイン画面のスクロールと、ダイアログ表示中の背面スクロール固定。
 import { $ } from '../utils/dom.js';
 import { activeTabName } from './tabs.js';
-import { setAdminUserFilterOpen } from '../features/admin/users.js';
 
 let globalModalScrollY = 0;
 let globalModalScrollLocked = false;
@@ -85,7 +84,6 @@ export function syncUserListHeaderVisibility() {
   const visible = document.body.classList.contains('app-scroll-layout') &&
     activeTabName === 'USERS';
   slot.classList.toggle('hidden', !visible);
-  if (!visible) setAdminUserFilterOpen(false);
 }
 
 export function applyAppScrollLayout(enabled) {

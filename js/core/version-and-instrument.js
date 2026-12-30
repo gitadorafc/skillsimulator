@@ -13,7 +13,7 @@ import { closeRateComparison } from '../features/users/rate-comparison.js';
 import {
   closeUserDetail, openUserDetail, userDetailReturnTarget, viewedUserId, viewedUserName
 } from '../features/users/user-detail.js';
-import { loadUsers, syncUserListSortControls } from '../features/users/user-list.js';
+import { loadUsers } from '../features/users/user-list.js';
 
 export let activeInstrument = localStorage.getItem('gitadora_instrument') === 'DM' ? 'DM' : 'GF';
 export let activeVersionId = localStorage.getItem('gitadora_version_id') || null;
@@ -90,7 +90,6 @@ export function updateDmBassMirrorFieldVisibility() {
 export function applyInstrumentUI() {
   document.querySelectorAll('[data-instrument]').forEach(b => b.classList.toggle('active', b.dataset.instrument === activeInstrument));
   $('partSelect').setInstrument(activeInstrument);
-  syncUserListSortControls();
 
   document.body.classList.toggle('dm-mode', activeInstrument === 'DM');
   if (activeInstrument === 'DM' && $('formOption')) {

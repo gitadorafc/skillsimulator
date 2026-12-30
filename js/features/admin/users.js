@@ -22,10 +22,6 @@ const adminUserListPending = new Map();
 let adminUserListCacheGeneration = 0;
 let adminUserSearchTimer = null;
 
-// Admin UI only: user-list sorting uses the same icon popover pattern as registered songs.
-const adminUserFilterSlot = $('userListHeaderSlot');
-const adminUserFilterButton = $('btnAdminUserFilters');
-
 export function clearAdminUserListCache() {
   adminUserListCache.clear();
   adminUserListPending.clear();
@@ -139,13 +135,6 @@ async function submitAdminPassword() {
   await showSiteDialog('パスワードを変更しました。', '変更完了');
 }
 
-export function setAdminUserFilterOpen(open) {
-  if (!adminUserFilterSlot || !adminUserFilterButton) return;
-  adminUserFilterSlot.classList.toggle('admin-user-filters-expanded', open);
-  adminUserFilterButton.setAttribute('aria-expanded', String(open));
-  adminUserFilterButton.setAttribute('aria-label', open ? 'フィルタを閉じる' : 'フィルタを開く');
-}
-
 // ユーザー管理の行の開閉と「削除」「PW変更」。
 async function handleAdminUserClick(e) {
   const toggle = e.target.closest('[data-admin-toggle-user]');
@@ -251,22 +240,6 @@ export function bindAdminUsersEvents() {
       await showSiteDialog('変更に失敗しました: ' + e.message, 'エラー');
     } finally {
       $('btnAdminPasswordSave').disabled = false;
-    }
-  });
-
-  adminUserFilterButton?.addEventListener('click', event => {
-    event.stopPropagation();
-    setAdminUserFilterOpen(!adminUserFilterSlot.classList.contains('admin-user-filters-expanded'));
-  });
-  document.addEventListener('pointerdown', event => {
-    if (adminUserFilterSlot?.classList.contains('admin-user-filters-expanded') && !adminUserFilterSlot.contains(event.target)) {
-      setAdminUserFilterOpen(false);
-    }
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && adminUserFilterSlot?.classList.contains('admin-user-filters-expanded')) {
-      setAdminUserFilterOpen(false);
-      adminUserFilterButton?.focus();
     }
   });
 
