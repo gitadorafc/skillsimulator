@@ -1,4 +1,4 @@
-import { clearRankSide, getClearRank, loadClearRankImages } from './clear-rank.js';
+import { CLEAR_RANK_ENABLED, getClearRank, loadClearRankImages } from './clear-rank.js';
 import { getSkillCanvasPaint } from './skill-colors.js';
 import { formatSkillHistoryDate } from './skill-history.js';
 import { normalizeSongTitle } from './song-title.js';
@@ -153,21 +153,16 @@ export async function renderAdminJacketSkillShareFile({
     const { fill, glow } = getSkillCanvasPaint(c, totalValue, y, size);
     drawNumber(value.toFixed(2), x, y, size, fill, { align, glow });
   };
-  // xは右端。クリアランクは、サイトの曲カードと同じ側に出す。
+  // xは%の右端。クリアランクは、サイトの曲カードと同じく達成率の左に、数字と同じ高さで出す。
   const drawRate = (row, x, y, size, color, { showRank = false } = {}) => {
-    if (showRank && clearRankSide) {
-      const slotW = size * 1.75;
-      const slotH = size * 1.35;
-      const gap = size * .3;
-      const image = clearRankImages.get(getClearRank(row.achievement_rate));
-      const slotX = clearRankSide === 'right' ? x - slotW
-        : x - numberWidth('100.00', size) - size * .72 - gap - slotW;
-      if (image) {
-        const scale = Math.min(slotW / image.naturalWidth, slotH / image.naturalHeight);
-        const [w, h] = [image.naturalWidth * scale, image.naturalHeight * scale];
-        c.drawImage(image, slotX + (slotW - w) / 2, y - h / 2, w, h);
-      }
-      if (clearRankSide === 'right') x -= slotW + gap;
+    const image = showRank && CLEAR_RANK_ENABLED && clearRankImages.get(getClearRank(row.achievement_rate));
+    if (image) {
+      const rateLeft = x - numberWidth('100.00', size) - size * .72 - 2;
+      const digits = c.measureText('0');
+      const h = digits.actualBoundingBoxAscent + digits.actualBoundingBoxDescent;
+      const w = h * image.naturalWidth / image.naturalHeight;
+      const slotCenter = rateLeft - size * .9;
+      c.drawImage(image, slotCenter - w / 2, y + size * .36 + digits.actualBoundingBoxDescent - h, w, h);
     }
     setFont(size * .72, 600);
     const numberRight = x - c.measureText('%').width - 2;
