@@ -55,48 +55,94 @@
   margin-bottom: 10px;
 }
 
-.app-menu-head button {
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 8px;
-  background: #1e293b;
-  color: #fff;
-  font-size: 20px;
+.app-menu-group h3 {
+  margin: 14px 0 7px;
+  color: #b6c2d2;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .app-menu-item {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 12px;
-  margin: 7px 0;
-  border: 1px solid #334155;
-  border-radius: 9px;
-  background: #111827;
   color: #fff;
-  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.35;
   text-align: left;
 }
 
-.app-menu-version {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #334155;
-  padding-bottom: 0 !important;
+/* よく使う4つは説明付きの大きなボタン、残りは2列の一覧で1画面に収める。 */
+.app-menu-tiles,
+.app-menu-list {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
 }
 
-.app-menu-version label {
-  display: block;
-  font-size: 9px;
+.app-menu-tiles {
+  gap: 8px;
+}
+
+.app-menu-tiles .app-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 74px;
+  padding: 12px 10px;
+  border: 1px solid #3b5068;
+  border-radius: 11px;
+  background: #172336;
+}
+
+.app-menu-tiles .app-menu-item-main {
+  border-color: #3a93ab;
+  background: var(--app-accent);
+}
+
+.app-menu-item strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.app-menu-item small {
+  color: #dbe4ef;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.app-menu-list {
+  column-gap: 14px;
+}
+
+.app-menu-list .app-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid #2b3a50;
+  background: transparent;
+  font-size: 14px;
+}
+
+.app-menu-list .app-menu-item::after {
+  content: "›";
   color: #94a3b8;
-  font-weight: 900;
-  margin-bottom: 5px;
+  font-size: 18px;
 }
 
-.app-menu-version select {
+.app-menu-version {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.app-menu-version #versionSelect {
   width: 100%;
-  min-height: 40px;
+  max-width: none;
+  min-height: 46px;
+  font-size: 14px;
 }
 
 /* MENU */
@@ -125,36 +171,37 @@ body.light-mode .app-menu-sheet {
   border-color: #94a3b8 !important;
 }
 
+body.light-mode .app-menu-group h3,
+body.light-mode .app-menu-item small {
+  color: #475569;
+}
+
 body.light-mode .app-menu-item {
-  background: #f3f4f6 !important;
-  color: #111827 !important;
-  border-color: #64748b !important;
+  border-color: #cbd5e1;
+  color: #111827;
+}
+
+body.light-mode .app-menu-tiles .app-menu-item:not(.app-menu-item-main) {
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+body.light-mode .app-menu-tiles .app-menu-item-main,
+body.light-mode .app-menu-tiles .app-menu-item-main small {
+  color: #fff;
 }
 
 .app-code-version {
   margin-top: 7px;
   width: 100%;
   text-align: right;
-  color: #64748b;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .04em;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 body.light-mode .app-code-version {
   color: #64748b !important;
-}
-
-#menuOfuseSupport.app-menu-item {
-  width: 100% !important;
-  margin: 0 !important;
-}
-
-/* VERSIONは他のMENU項目と同じ横幅 */
-.app-menu-version,
-.app-menu-version #versionSelect {
-  width: 100% !important;
-  max-width: none !important;
 }
 
 /* MENU配下画面の「戻る」を共通の枠付きボタンへ */
@@ -192,33 +239,6 @@ body.light-mode .song-catalog-row {
   background: #f8fafc;
   color: #0f172a;
   border-color: #94a3b8;
-}
-
-/* 要望・不具合 */
-#menuMask .app-menu-group-label {
-  margin: 9px 2px 3px;
-  padding-top: 9px;
-  border-top: 1px solid #253247;
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .08em;
-}
-
-#menuMask .app-menu-head + .app-menu-group-label {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
-
-#menuMask .app-menu-item {
-  margin: 4px 0;
-  padding: 12px;
-}
-
-body.light-mode #menuMask .app-menu-group-label {
-  border-color: #cbd5e1;
-  color: #64748b;
 }
 
 #menuMask .app-menu-head {
@@ -332,16 +352,6 @@ body.admin-new-ui .menu-screen-dialog {
 }
 
 @media (width < 1100px) {
-  /* Mobile/tablet administrator MENU: readable entries without changing geometry. */
-  body.admin-new-ui #menuMask .app-menu-item {
-    font-size: 16px;
-    line-height: 1.4;
-  }
-
-  body.admin-new-ui #menuMask .app-menu-group-label {
-    font-size: 12px;
-  }
-
   body.admin-new-ui :is(#menuMask, #mypageModal, #featureSettingsMask, #tagSettingsMask, #skillSyncMask, #allScoreSyncMask, #skillShareMask, #skillHistoryMask, #skillRankingMask, #officialSkillRankingMask, #rivalManageMask, #songPlayersMask, #songCatalogMask, #howToMask, #feedbackMask, #supportMask, #accountSwitchMask, #rateCompareMask, #domModal) {
     background: rgba(2,6,23,.72) !important;
     -webkit-backdrop-filter: blur(2px) !important;
@@ -386,7 +396,7 @@ body.admin-new-ui .admin-workspace-panel {
 /* Admin menu action buttons have a content-sized width and align right.
    Tabs/segmented selectors, expandable song rows, card editing buttons and
    filter controls deliberately retain their own widths. */
-body.admin-new-ui .admin-workspace-panel :is(#btnSaveFeatureSettings, #btnSaveTagSettings, #btnSubmitFeedback, #btnExecuteSkillShare, #btnCopyOfficialRankingScript, #btnAddTagSetting, #btnAddSwitchAccount, #btnMypageUserSwitch, #btnLogout, #btnDeleteAccount, #btnLoadMoreSkillHistory, #btnLoadSkillRanking, #btnShowSongCatalog, #btnSaveSongCatalogFavoriteName, #btnShareSkillHistory, #btnCopySkillSync, #btnCopyAllScoreSync, #btnOpenEamusement, #btnOpenAllScoreSyncEamusement, .support-ofuse-button, .official-ranking-import .btn-submit) {
+body.admin-new-ui .admin-workspace-panel :is(#btnSaveTagSettings, #btnSubmitFeedback, #btnExecuteSkillShare, #btnCopyOfficialRankingScript, #btnAddTagSetting, #btnAddSwitchAccount, #btnMypageUserSwitch, #btnLogout, #btnDeleteAccount, #btnLoadMoreSkillHistory, #btnLoadSkillRanking, #btnShowSongCatalog, #btnSaveSongCatalogFavoriteName, #btnShareSkillHistory, #btnCopySkillSync, #btnCopyAllScoreSync, #btnOpenEamusement, #btnOpenAllScoreSyncEamusement, .support-ofuse-button, .official-ranking-import .btn-submit) {
   display: table;
   width: max-content !important;
   max-width: 100% !important;
@@ -404,7 +414,7 @@ body.admin-new-ui .admin-workspace-panel #btnLoadSkillRanking {
   text-align: center;
 }
 
-body.admin-new-ui :is(#btnChangeUsername, #btnChangePassword, #btnSaveXId, #btnSaveFeatureSettings, #btnSaveTagSettings, #btnSubmitFeedback, #btnAddSwitchAccount, #btnOpenLevelCorrection, #btnShowSongCatalog, #btnCopyOfficialRankingScript, #btnCopySkillSync, #btnCopyAllScoreSync, #btnOpenEamusement, .support-ofuse-button) {
+body.admin-new-ui :is(#btnChangeUsername, #btnChangePassword, #btnSaveXId, #btnSaveTagSettings, #btnSubmitFeedback, #btnAddSwitchAccount, #btnShowSongCatalog, #btnCopyOfficialRankingScript, #btnCopySkillSync, #btnCopyAllScoreSync, #btnOpenEamusement, .support-ofuse-button) {
   background: var(--app-accent) !important;
   border-color: var(--app-accent) !important;
   color: #fff !important;
@@ -675,13 +685,13 @@ body.admin-new-ui.light-mode .menu-screen-dialog {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 38px;
-    width: 38px;
-    min-width: 38px;
-    max-width: 38px;
-    height: 38px;
-    min-height: 38px;
-    max-height: 38px;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
     padding: 0;
     margin: 0;
     font-size: 21px;

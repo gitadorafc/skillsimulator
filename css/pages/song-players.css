@@ -315,6 +315,11 @@ body.light-mode .song-players-song :is(img, i) {
   background: #e2e8f0;
 }
 
+/* メニューの幅が足りないときは「曲から」の後で改行する。 */
+#btnMenuSongPlayers strong {
+  word-break: keep-all;
+}
+
 /* PCでは右側の作業領域全体がスクロールする。 */
 @media (min-width: 1100px) {
   body.admin-new-ui #songPlayersMask .song-players-body {

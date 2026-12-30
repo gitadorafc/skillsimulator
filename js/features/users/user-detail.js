@@ -42,7 +42,9 @@ export function renderViewedUserSkill() {
 
   $('userDetailSkill').innerHTML = renderUserDetailSkillSections({
     hotCards: renderAdminRegisteredRecords(target.hotRows, 'SKILL', true),
-    otherCards: renderAdminRegisteredRecords(target.otherRows, 'SKILL', true)
+    otherCards: renderAdminRegisteredRecords(target.otherRows, 'SKILL', true),
+    hotCount: target.hotRows.length,
+    otherCount: target.otherRows.length
   });
   requestAnimationFrame(() => { clampAdminTwoColumnTitles(); scheduleAdminPublicPulsePhase(); });
 }

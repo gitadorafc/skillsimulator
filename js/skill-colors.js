@@ -37,6 +37,46 @@ const SKILL_COLOR_TABLE = Object.freeze([
   { min: 0, rank: 'white', type: 'solid', color: '#ffffff' }
 ]);
 
+// サイト上の文字だけに使う、読みやすさ優先の配色（色味は上の表と同じ系統）。
+// 帯・枠・共有画像は上の表のまま。単色ランクとグラデーションランクの違いも残す。
+const RAINBOW_TEXT = {
+  dark: ['90deg', '#ff5c5c', '#ffb03a 25%', '#f7e64a 42%', '#4be36a 60%', '#45c8ff 80%', '#c08bff'],
+  light: ['90deg', '#b91c1c', '#a14b00 28%', '#13743a 52%', '#1d4fc4 76%', '#8a12a8']
+};
+const SKILL_TEXT_COLORS = Object.freeze({
+  'sparkle-rainbow': RAINBOW_TEXT,
+  'deep-rainbow': RAINBOW_TEXT,
+  rainbow: {
+    dark: ['90deg', '#ffb3b3', '#ffe9a0 35%', '#aef0b8 65%', '#b5d4ff'],
+    light: ['90deg', '#b84545', '#96590f 28%', '#2f7547 52%', '#3a65b0 76%', '#8448a8']
+  },
+  gold: { dark: ['180deg', '#ffcb2e', '#ffe88a'], light: ['180deg', '#6b4500', '#946200'] },
+  silver: { dark: ['180deg', '#c3ccd6', '#ffffff'], light: ['180deg', '#374151', '#5b677a'] },
+  bronze: { dark: ['180deg', '#e09258', '#ffd3b3'], light: ['180deg', '#6b3315', '#9a4d28'] },
+  'red-grad': { dark: ['180deg', '#ff6076', '#ffc2cb'], light: ['180deg', '#8f0d18', '#d4213a'] },
+  red: { dark: '#ff5a70', light: '#c1121f' },
+  'purple-grad': { dark: ['180deg', '#e56bff', '#f9d2ff'], light: ['180deg', '#620a7a', '#a726c9'] },
+  purple: { dark: '#e863ff', light: '#8a12a8' },
+  'blue-grad': { dark: ['180deg', '#5fb2ff', '#cfe8ff'], light: ['180deg', '#0b3d80', '#1f6fd0'] },
+  blue: { dark: '#58a9ff', light: '#1259b5' },
+  'green-grad': { dark: ['180deg', '#45e060', '#ccffd4'], light: ['180deg', '#075518', '#0f7d2b'] },
+  green: { dark: '#35d84d', light: '#0b7a24' },
+  'yellow-grad': { dark: ['180deg', '#ffdf3d', '#fff8c9'], light: ['180deg', '#574600', '#806600'] },
+  yellow: { dark: '#ffe600', light: '#756000' },
+  'orange-grad': { dark: ['180deg', '#ff9950', '#ffdcc2'], light: ['180deg', '#803200', '#b84c00'] },
+  orange: { dark: '#ff8a3a', light: '#ad4500' },
+  white: { dark: '#ffffff', light: '#1f2937' }
+});
+
+function skillTextRule(selector, paint) {
+  if (typeof paint === 'string') {
+    return `${selector}{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;` +
+      `-webkit-text-fill-color:${paint}!important;color:${paint}!important;filter:none!important;}`;
+  }
+  return `${selector}{background:linear-gradient(${paint.join(',')})!important;-webkit-background-clip:text!important;background-clip:text!important;` +
+    `-webkit-text-fill-color:transparent!important;color:transparent!important;}`;
+}
+
 export function getSkillColorRowByTotalValue(totalValue) {
   const value = Number(totalValue) || 0;
   return SKILL_COLOR_TABLE.find(row => value >= row.min)
@@ -47,16 +87,11 @@ function skillColorVerticalCss(row) {
   if (!row) return '#ffffff';
 
   // 単色ランクは完全な単色。
-  // TOTAL / HOT / OTHER / ユーザーリスト / ライバル管理など、
-  // score-rank-* を使う表示はすべて同じ単色になる。
   if (row.type === 'solid') {
     return row.color;
   }
 
-  // RAINBOW文字だけは、CSSのline-box内で文字そのものが占める高さが狭いため、
-  // 0～100%をそのまま使うと中央の緑～青付近しか見えない。
-  // 色・順番は左右帯と完全に同じまま、停止位置だけ12～88%へ圧縮して
-  // 赤～紫まで文字の中に見えるようにする。
+  // 帯は低いので、停止位置を12～88%へ圧縮して赤～紫までを見せる。
   if (row.rank === 'rainbow' || row.rank === 'deep-rainbow' || row.rank === 'sparkle-rainbow') {
     const stops = row.stops.map(([color,pos]) => {
       const mapped = 12 + (Number(pos) / 100) * 76;
@@ -78,16 +113,14 @@ function installSkillColorCss() {
 
   style.textContent = SKILL_COLOR_TABLE.map(row => {
     // TOTAL / HOT / OTHER / ユーザーリスト等の文字色
-    const textPaint = skillColorVerticalCss(row);
-    const textRule = row.type === 'solid'
-      ? `.score-rank-${row.rank}{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:${row.color}!important;color:${row.color}!important;filter:none!important;}`
-      : row.rank === 'sparkle-rainbow'
-        ? `.score-rank-sparkle-rainbow{background-image:${textPaint}!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;}`
-        : `.score-rank-${row.rank}{background:${textPaint}!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;filter:none!important;}`;
+    const { dark, light } = SKILL_TEXT_COLORS[row.rank];
+    const selector = `.score-rank-${row.rank}`;
+    const textRule = skillTextRule(selector, dark) + skillTextRule(`body.light-mode ${selector}`, light);
 
+    // 9500帯は同じ虹色の上を白い光が横切る。ライトでは文字が消えないよう光を弱める。
     const sparkleTextRule = row.rank === 'sparkle-rainbow'
-      ? `.score-rank-sparkle-rainbow{` +
-        `background-image:${textPaint},linear-gradient(110deg,transparent 30%,rgba(255,255,255,.15) 41%,#ffffff 49%,rgba(255,255,255,.22) 57%,transparent 69%)!important;` +
+      ? [[selector, dark, 1], [`body.light-mode ${selector}`, light, .3]].map(([target, paint, shine]) => `${target}{` +
+        `background-image:linear-gradient(${paint.join(',')}),linear-gradient(110deg,transparent 30%,rgba(255,255,255,${shine * .15}) 41%,rgba(255,255,255,${shine}) 49%,rgba(255,255,255,${shine * .22}) 57%,transparent 69%)!important;` +
         `background-size:100% 100%,260% 100%!important;` +
         `background-position:0 0,180% 0;` +
         `background-repeat:no-repeat!important;` +
@@ -95,7 +128,7 @@ function installSkillColorCss() {
         `-webkit-background-clip:text!important;background-clip:text!important;` +
         `-webkit-text-fill-color:transparent!important;color:transparent!important;` +
         `filter:drop-shadow(0 0 .45px rgba(255,255,255,.32)) drop-shadow(0 0 1.2px rgba(236,72,153,.24));` +
-        `animation:skill-sparkle-text-sweep var(--skill-sparkle-cycle,1.6s) linear infinite,skill-sparkle-text-glow var(--skill-sparkle-cycle,1.6s) ease-in-out infinite!important;}`
+        `animation:skill-sparkle-text-sweep var(--skill-sparkle-cycle,1.6s) linear infinite,skill-sparkle-text-glow var(--skill-sparkle-cycle,1.6s) ease-in-out infinite!important;}`).join('')
       : '';
 
     // 曲別Skillは数字を白で固定し、左右の帯だけをスキルカラーにする。

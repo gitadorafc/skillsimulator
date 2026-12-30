@@ -29,7 +29,7 @@ export function createTutorialController({
   const steps = [
     {
       title: 'GITADORA Skill Simulatorへようこそ',
-      text: '最初に、基本的な使い方をかんたんに案内します。<br>あとからMENUの<strong>「チュートリアルをもう一度見る」</strong>で再確認できます。'
+      text: '最初に、基本的な使い方をかんたんに案内します。<br>あとからメニューの<strong>「チュートリアル」</strong>で再確認できます。'
     },
     {
       selector: '.header-mode-controls .instrument-switch',
@@ -39,49 +39,49 @@ export function createTutorialController({
     {
       selector: '[data-tab="SKILL"]',
       title: 'スキル対象を確認',
-      text: '「スキル対象」では、HOT / OTHERそれぞれの上位25曲とTOTALスキルを確認できます。',
+      text: '「スキル対象」では、HOT / OTHERそれぞれの上位25曲とTOTALスキルを確認できます。上の<strong>HOT / OTHER</strong>ボタンで、見たい枠へすぐ移動できます。',
       before: async () => { closeMenu(); await switchTab('SKILL'); }
     },
     {
       selector: '[data-tab="RECORDS"]',
       title: 'スコアを登録・編集',
-      text: '「登録」ではスキル対象外の曲も含めて管理できます。＋登録から手動追加し、登録済みの曲をタップすると編集できます。',
+      text: '「登録」ではスキル対象外の曲も含めて管理できます。「＋」から手動追加し、登録済みの曲をタップすると編集できます。',
       before: async () => { closeMenu(); await switchTab('RECORDS'); }
     },
     {
       selector: '[data-tab="USERS"]',
       title: 'ライバルを見つける',
-      text: '「ユーザーリスト」から他のユーザーを確認し、GF / DMそれぞれライバル登録できます。曲詳細ではライバルとの達成率比較もできます。',
+      text: '「ユーザー」から他のユーザーを確認し、GF / DMそれぞれライバル登録できます。曲詳細ではライバルとの達成率比較もできます。',
       before: async () => { closeMenu(); await switchTab('USERS'); }
     },
     {
       selector: '#btnMenuSkillSync',
       title: '公式サイトから同期',
-      text: 'MENUの<strong>「公式サイト同期」</strong>から、スキル対象のみ・全曲など同期する範囲を選べます。最初にスコアを取り込む場合はここから進めるのがおすすめです。',
+      text: 'メニューの<strong>「公式サイト同期」</strong>から、スキル対象のみ・全曲など同期する範囲を選べます。最初にスコアを取り込む場合はここから進めるのがおすすめです。',
       before: async () => { openMenu(); await nextFrame(); }
     },
     {
       selector: '#btnMenuFeatureSettings',
       title: '機能設定を変更',
-      text: 'MENUの<strong>「機能設定」</strong>では、表示テーマ・スキル対象の表示方法・文字サイズ・GFのデフォルトオプションを変更できます。登録曲やXアカウント情報の公開範囲もここで設定します。',
+      text: 'メニューの<strong>「機能設定」</strong>では、表示テーマ・スキル対象の表示方法・GFのデフォルトオプションを変更できます。登録曲やXアカウント情報の公開範囲もここで設定します。変更はすぐに保存されます。',
       before: async () => { openMenu(); await nextFrame(); }
     },
     {
       selector: '#btnMenuMypage',
       title: 'アカウント設定',
-      text: 'MENUの<strong>「マイページ」</strong>では、ユーザー名・パスワード・X IDを変更できます。利用できる場合は、この端末に保存したユーザーへの切り替えも行えます。',
+      text: 'メニューの<strong>「マイページ」</strong>では、ユーザー名・パスワード・X IDを変更できます。利用できる場合は、この端末に保存したユーザーへの切り替えも行えます。',
       before: async () => { openMenu(); await nextFrame(); }
     },
     {
       selector: '#versionSelect',
       title: 'ゲームバージョンを切り替える',
-      text: 'MENU下部の<strong>VERSION</strong>から、表示・登録するGITADORAのゲームバージョンを切り替えます。',
+      text: 'メニューの一番上の<strong>バージョン</strong>から、表示・登録するGITADORAのゲームバージョンを切り替えます。',
       before: async () => { openMenu(); await nextFrame(); }
     },
     {
       selector: '#btnMenuTutorial',
       title: 'いつでも見直せます',
-      text: '操作に迷ったらMENUの<strong>「使い方」</strong>を確認できます。このチュートリアルも<strong>「チュートリアルをもう一度見る」</strong>から何度でも再表示できます。',
+      text: '操作に迷ったらメニューの<strong>「使い方」</strong>を確認できます。このチュートリアルも<strong>「チュートリアル」</strong>から何度でも再表示できます。',
       before: async () => { openMenu(); await nextFrame(); }
     }
   ];

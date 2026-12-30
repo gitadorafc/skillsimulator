@@ -1,18 +1,5 @@
 import { escapeHtml } from './utils/dom.js';
 
-export function renderPartOptions(parts, instrument) {
-  const optionHtml = part => `<option value="${part}">${part}</option>`;
-  if (instrument === 'DM') return parts.map(optionHtml).join('');
-
-  return `
-    <optgroup label="-GUITAR-">
-      ${parts.filter(part => part.endsWith('-G')).map(optionHtml).join('')}
-    </optgroup>
-    <optgroup label="-BASS-">
-      ${parts.filter(part => part.endsWith('-B')).map(optionHtml).join('')}
-    </optgroup>`;
-}
-
 export function renderSongSuggestions(rows, title, exactCurrentSong) {
     // 完全一致する曲名は候補の先頭へ。
     const sortedRows = [...(rows ?? [])].sort((a, b) => {

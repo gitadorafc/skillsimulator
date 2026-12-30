@@ -19,6 +19,65 @@
   margin-bottom: 12px;
 }
 
+/* HOT / OTHERへ1回で移動するボタン。スクロールしても上に残す。 */
+.skill-jump {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 2px 0 6px;
+  background: var(--cleanup-page-dark);
+}
+
+.skill-jump button {
+  height: 42px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #111827;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.skill-jump small {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skill-jump button[data-skill-jump="hot"].active {
+  border-color: #ef4444;
+  background: #7f1d1d;
+  color: #fff;
+}
+
+.skill-jump button[data-skill-jump="other"].active {
+  border-color: #38a3c4;
+  background: #14506a;
+  color: #fff;
+}
+
+body.light-mode .skill-jump {
+  background: var(--app-light-page-bg);
+}
+
+body.light-mode .skill-jump button:not(.active) {
+  border-color: #94a3b8;
+  background: #fff;
+  color: #1e293b;
+}
+
+body.light-mode .skill-jump button[data-skill-jump="hot"].active {
+  background: #b91c1c;
+}
+
+body.skill-target-columns .skill-jump,
+body:not(.skill-target-columns) .skill-jump + .skill-hot-section > h2 {
+  display: none;
+}
+
 .sk-section h2 {
   font-size: 13px;
   font-weight: 900;
@@ -436,7 +495,7 @@ body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailR
   font-size: inherit;
 }
 
-body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-mini-label {
+body.admin-new-ui :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) :is(.ar-mini-label, .ar-title-medal) {
   display: none;
 }
 
@@ -541,15 +600,16 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #us
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-record {
-    grid-template-columns: 40px minmax(0,1fr) 67px 32px;
-    grid-template-rows: 20px 20px;
-    gap: 3px 2px;
-    padding: 4px;
-    min-height: 53px;
+    grid-template-columns: 46px minmax(0,1fr) 70px 42px;
+    grid-template-rows: 27px 25px;
+    gap: 0 6px;
+    padding: 4px 3px 4px 5px;
+    min-height: 64px;
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#userDetailSkill, #userDetailRecords) .ar-record.ar-readonly {
-    grid-template-columns: 40px minmax(0,1fr) 67px;
+    grid-template-columns: 46px minmax(0,1fr) 70px;
+    padding-right: 6px;
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-no {
@@ -559,8 +619,8 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #us
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-art {
     grid-column: 1;
     grid-row: 1/3;
-    width: 37px;
-    height: 37px;
+    width: 46px;
+    height: 46px;
     align-self: center;
   }
 
@@ -570,41 +630,36 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #us
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-song-name {
-    font-size: 12px;
+    font-size: 15px;
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-metrics {
     grid-column: 2;
     grid-row: 2;
-    display: grid;
-    grid-template-columns: 48px 28px 48px 24px 49px;
-    gap: 2px;
+    display: flex;
+    gap: 6px;
     align-items: center;
     min-width: 0;
   }
 
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-part {
-    grid-column: 1;
-    justify-content: start;
+  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-metrics > * {
+    flex: none;
   }
 
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-level {
-    grid-column: 2;
-    text-align: left;
-  }
-
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-rate {
-    grid-column: 3;
-  }
-
+  /* FC/EXCのメダルは曲名の横に出し、下段は数字とオプションだけにする。 */
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-fc-cell {
-    grid-column: 4;
-    min-height: 22px;
+    display: none;
   }
 
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-option {
-    grid-column: 5;
-    justify-content: start;
+  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-title-medal {
+    display: inline-flex;
+    flex: none;
+  }
+
+  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-level .ar-mini-label {
+    display: inline;
+    margin-right: 2px;
+    font-size: 12px;
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-bear-medal {
@@ -615,7 +670,9 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #us
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-skill {
     grid-column: 3;
     grid-row: 1/3;
-    font-size: 12px;
+    width: 70px !important;
+    max-width: 70px !important;
+    font-size: 15px;
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-edit {
@@ -624,18 +681,20 @@ body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #us
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-edit button {
-    width: 30px;
-    height: 30px;
+    width: 42px;
+    height: 44px;
   }
 
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-level strong,
   body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-rate strong {
-    font-size: 10px;
+    font-size: 13px;
   }
 
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-option .opt-badge,
-  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) .ar-part .p-badge {
-    padding: 0 3px !important;
+  body.admin-new-ui:not(.skill-target-columns) :is(#viewAllManage, #viewSkill, #userDetailSkill, #userDetailRecords) :is(.ar-part .p-badge, .ar-option .opt-badge) {
+    height: 20px !important;
+    max-height: 20px !important;
+    padding: 0 4px !important;
+    font-size: 11px !important;
   }
 }
 

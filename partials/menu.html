@@ -1,33 +1,41 @@
 <div id="menuMask" class="site-dialog-mask">
   <div class="app-menu-sheet">
-    <div class="app-menu-head"><strong>MENU</strong><button id="btnCloseMenu" type="button">×</button></div>
-    <div class="app-menu-group-label">アカウント・設定</div>
-    <button id="btnMenuMypage" type="button" class="app-menu-item">マイページ <span>›</span></button>
-    <button id="btnMenuFeatureSettings" type="button" class="app-menu-item">機能設定 <span>›</span></button>
-    <button id="btnMenuTags" type="button" class="app-menu-item hidden">タグ設定 <span>›</span></button>
-    <div class="app-menu-group-label">スキル機能</div>
-    <div id="skillSyncMenuSlot"><button id="btnMenuSkillSync" type="button" class="app-menu-item">公式サイト同期 <span>›</span></button></div>
-    <button id="btnMenuSkillShareHistory" type="button" class="app-menu-item">現在のスキル対象を共有・保存 <span>›</span></button>
-    <button id="btnMenuSkillRanking" type="button" class="app-menu-item">スキル対象ランキング <span>›</span></button>
-    <button id="btnMenuSongPlayers" type="button" class="app-menu-item">曲からプレイヤーを探す <span>›</span></button>
-    <button id="btnMenuOfficialSkillRanking" type="button" class="app-menu-item hidden">公式スキルランキング <span>›</span></button>
-    <button id="btnMenuRivals" type="button" class="app-menu-item">ライバル管理 <span>›</span></button>
-    <div id="songCatalogMenuGroup" class="hidden">
-      <div class="app-menu-group-label">曲データ</div>
-      <button id="btnMenuSongCatalog" type="button" class="app-menu-item">曲データ一覧 <span>›</span></button>
-      <button type="button" class="app-menu-item" data-menu-favorite-slot="1">お気に入りリスト1 <span>›</span></button>
-      <button type="button" class="app-menu-item" data-menu-favorite-slot="2">お気に入りリスト2 <span>›</span></button>
-      <button type="button" class="app-menu-item" data-menu-favorite-slot="3">お気に入りリスト3 <span>›</span></button>
-    </div>
-    <div class="app-menu-group-label">ヘルプ・運営</div>
-    <button id="btnMenuHowTo" type="button" class="app-menu-item">使い方 <span>›</span></button>
-    <button id="btnMenuTutorial" type="button" class="app-menu-item">チュートリアルをもう一度見る <span>›</span></button>
-    <button id="btnMenuFeedback" type="button" class="app-menu-item">要望・不具合報告 <span>›</span></button>
-    <button id="menuOfuseSupport" type="button" class="app-menu-item hidden">運営を支援する <span>›</span></button>
-    <div class="app-menu-version">
-      <label>VERSION</label>
+    <div class="app-menu-head"><strong>メニュー</strong><button id="btnCloseMenu" type="button" class="screen-close">戻る</button></div>
+    <label class="app-menu-version">
+      <span>バージョン</span>
       <select id="versionSelect" class="version-select" aria-label="GITADORAバージョン"></select>
-      <div class="app-code-version" aria-label="アプリバージョン">APP VERSION 4.37.1</div>
-    </div>
+    </label>
+    <!-- data-desktop-group は、PC幅のサイドメニューで入る見出しの番号（desktop-workspace.js）。 -->
+    <section class="app-menu-group">
+      <h3>よく使う機能</h3>
+      <div class="app-menu-tiles">
+        <button id="btnMenuSkillSync" type="button" class="app-menu-item app-menu-item-main" data-desktop-group="1"><strong>公式サイト同期</strong><small>スコアを取り込む</small></button>
+        <button id="btnMenuSkillShareHistory" type="button" class="app-menu-item" data-desktop-group="1"><strong>共有・保存</strong><small>スキル対象を画像にする</small></button>
+        <button id="btnMenuSkillRanking" type="button" class="app-menu-item" data-desktop-group="1"><strong>スキル対象ランキング</strong><small>同じ帯の人の対象曲</small></button>
+        <button id="btnMenuRivals" type="button" class="app-menu-item" data-desktop-group="1"><strong>ライバル</strong><small>スキルを比べる</small></button>
+      </div>
+    </section>
+    <section class="app-menu-group">
+      <h3>データ</h3>
+      <div class="app-menu-list">
+        <button id="btnMenuSongCatalog" type="button" class="app-menu-item" data-desktop-group="2"><strong>曲データ一覧</strong></button>
+        <button id="btnMenuSongFavorites" type="button" class="app-menu-item" data-desktop-group="2"><strong>お気に入り</strong></button>
+        <button id="btnMenuSongPlayers" type="button" class="app-menu-item" data-desktop-group="1"><strong>曲から<wbr>プレイヤーを探す</strong></button>
+        <button id="btnMenuOfficialSkillRanking" type="button" class="app-menu-item hidden" data-desktop-group="1"><strong>公式ランキング</strong></button>
+        <button id="btnMenuTags" type="button" class="app-menu-item hidden" data-desktop-group="0"><strong>タグ設定</strong></button>
+      </div>
+    </section>
+    <section class="app-menu-group">
+      <h3>設定・ヘルプ</h3>
+      <div class="app-menu-list">
+        <button id="btnMenuMypage" type="button" class="app-menu-item" data-desktop-group="0"><strong>マイページ</strong></button>
+        <button id="btnMenuFeatureSettings" type="button" class="app-menu-item" data-desktop-group="0"><strong>機能設定</strong></button>
+        <button id="btnMenuHowTo" type="button" class="app-menu-item" data-desktop-group="3"><strong>使い方</strong></button>
+        <button id="btnMenuTutorial" type="button" class="app-menu-item" data-desktop-group="3"><strong>チュートリアル</strong></button>
+        <button id="btnMenuFeedback" type="button" class="app-menu-item" data-desktop-group="3"><strong>要望・不具合</strong></button>
+        <button id="menuOfuseSupport" type="button" class="app-menu-item hidden" data-desktop-group="3"><strong>運営を支援</strong></button>
+      </div>
+    </section>
+    <div class="app-code-version" aria-label="アプリバージョン">APP VERSION</div>
   </div>
 </div>
