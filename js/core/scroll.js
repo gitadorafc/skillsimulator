@@ -1,5 +1,5 @@
 // メイン画面のスクロールと、ダイアログ表示中の背面スクロール固定。
-import { $ } from '../utils/dom.js';
+import { $, isAppUi, isDesktopWidth } from '../utils/dom.js';
 import { activeTabName } from './tabs.js';
 
 let globalModalScrollY = 0;
@@ -35,6 +35,8 @@ const modalScrollObserver = new MutationObserver(() => {
 
 export function isOverlayVisible(element) {
   if (!element) return false;
+  // PC幅のメニューは左に出したままなので、重なる画面には数えない。
+  if (element.id === 'menuMask' && isAppUi() && isDesktopWidth()) return false;
   const style = getComputedStyle(element);
   return style.display !== 'none' &&
          style.visibility !== 'hidden' &&

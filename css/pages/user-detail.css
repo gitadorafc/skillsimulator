@@ -343,9 +343,3 @@ body.admin-new-ui #userDetailPage .user-detail-summary > div {
 body.admin-new-ui #userDetailPage .user-detail-summary .score-val {
   margin: 2px auto 0 !important;
 }
-
-@media (min-width: 1100px) {
-  body.admin-new-ui #userDetailPage .user-detail-summary {
-    min-height: 63px;
-  }
-}

@@ -41,8 +41,8 @@ export function renderViewedUserSkill() {
 
 
   $('userDetailSkill').innerHTML = renderUserDetailSkillSections({
-    hotCards: renderAdminRegisteredRecords(target.hotRows, 'SKILL', true),
-    otherCards: renderAdminRegisteredRecords(target.otherRows, 'SKILL', true),
+    hotCards: renderAdminRegisteredRecords(target.hotRows, true),
+    otherCards: renderAdminRegisteredRecords(target.otherRows, true),
     hotCount: target.hotRows.length,
     otherCount: target.otherRows.length,
     currentTab: $('userDetailSkill').dataset.songTab

@@ -19,7 +19,7 @@ let prefetchedThreads = null;
 function alignAdminBoardHeaderToThreads() {
   if (!isAppUi()) return;
   const header = document.getElementById('boardMainFixed');
-  const thread = document.querySelector('#boardMainBody .admin-board-thread-card');
+  const thread = document.querySelector('#boardMainBody .admin-board-thread-list');
   if (!header || header.classList.contains('hidden')) return;
   // Search bar always follows the shared 8px toolbar inset. Only the
   // notice tracks the thread's horizontal bounds inside the scroll region.

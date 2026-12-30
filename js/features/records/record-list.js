@@ -129,9 +129,7 @@ export function getVisibleRegisteredRows(data, batch) {
 // Shared registered-song shell for own and viewed-user pages.  Only the
 // read-only flag, paging state and click target depend on the viewer.
 function renderRegisteredSongCards(rows, readOnly = false) {
-  const recordMarkup = subset => renderAdminRegisteredRecords(
-    subset, readOnly ? 'PUBLIC' : undefined, readOnly
-  );
+  const recordMarkup = subset => renderAdminRegisteredRecords(subset, readOnly);
   if (!document.body.classList.contains('skill-target-columns')) {
     return recordMarkup(rows);
   }

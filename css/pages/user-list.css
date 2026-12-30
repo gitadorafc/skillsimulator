@@ -486,14 +486,8 @@ body.light-mode :is(.p-tabs, .p-container, #viewSkill, #viewAllManage, #viewUser
   color: #111827 !important;
 }
 
-/* 見出しと行は同じ列幅を使う。 */
-#viewUsers {
-  --user-list-columns: 34px minmax(112px,1fr) 84px 84px 92px 44px;
-}
-
 body #viewUsers :is(.user-list-head, .user-list-row) {
   display: grid !important;
-  grid-template-columns: var(--user-list-columns) !important;
   column-gap: 3px !important;
   align-items: center !important;
   padding: 0 5px !important;
@@ -607,21 +601,6 @@ body #viewUsers .user-list-skill {
   justify-content: center !important;
 }
 
-/* 隣の数字とつながって見えないよう、列の間に細い線を入れる。 */
-body #viewUsers :is(.user-list-dm, .user-list-total)::before {
-  content: "";
-  position: absolute;
-  top: 1px;
-  bottom: 1px;
-  left: -2px;
-  width: 1px;
-  background: #3a485e;
-}
-
-body.light-mode #viewUsers :is(.user-list-dm, .user-list-total)::before {
-  background: #c3ccd8;
-}
-
 body #viewUsers .user-list-skill-value {
   display: inline-block !important;
   width: auto !important;
@@ -663,147 +642,145 @@ body.light-mode #viewUsers .user-list-row {
   border-color: #dbe1e9 !important;
 }
 
-/* スマホは2段。上に名前、下に残り2つの数字、右に並べ替えている数字（data-main）を大きく出す。 */
-@media (max-width: 700px) {
-  body #viewUsers .user-list-row {
-    grid-template: "no name name main star" 25px "no sub1 sub2 main star" 20px / calc(var(--user-list-digits, 3) * 7.5px + 2px) 82px minmax(0,1fr) auto 38px !important;
-    align-content: center !important;
-    row-gap: 0 !important;
-    height: 58px !important;
-    min-height: 58px !important;
-  }
+/* 2段。上に名前、下に残り2つの数字、右に並べ替えている数字（data-main）を大きく出す。 */
+body #viewUsers .user-list-row {
+  grid-template: "no name name main star" 25px "no sub1 sub2 main star" 20px / calc(var(--user-list-digits, 3) * 7.5px + 2px) 82px minmax(0,1fr) auto 38px !important;
+  align-content: center !important;
+  row-gap: 0 !important;
+  height: 58px !important;
+  min-height: 58px !important;
+}
 
-  /* 番号は右にそろえ、桁数が増えても名前との間を同じだけ空ける。 */
-  body #viewUsers .user-list-position {
-    grid-area: no;
-    padding-right: 4px;
-    font-size: 11.5px;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
+/* 番号は右にそろえ、桁数が増えても名前との間を同じだけ空ける。 */
+body #viewUsers .user-list-position {
+  grid-area: no;
+  padding-right: 4px;
+  font-size: 11.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 
-  body #viewUsers .user-list-name {
-    grid-area: name !important;
-    -webkit-line-clamp: 1;
-    padding-right: 6px;
-    font-size: 15.5px !important;
-    word-break: break-all;
-  }
+body #viewUsers .user-list-name {
+  grid-area: name !important;
+  -webkit-line-clamp: 1;
+  padding-right: 6px;
+  font-size: 15.5px !important;
+  word-break: break-all;
+}
 
-  body #viewUsers .user-list-row > :last-child {
-    grid-area: star !important;
-  }
+body #viewUsers .user-list-row > :last-child {
+  grid-area: star !important;
+}
 
-  body #viewUsers .user-list-skill {
-    height: 20px !important;
-    align-items: baseline !important;
-    justify-content: flex-start !important;
-    padding-top: 3px;
-  }
+body #viewUsers .user-list-skill {
+  height: 20px !important;
+  align-items: baseline !important;
+  justify-content: flex-start !important;
+  padding-top: 3px;
+}
 
-  body #viewUsers .user-list-skill::before {
-    content: attr(data-label);
-    position: static;
-    flex: none;
-    width: auto;
-    margin-right: 4px;
-    background: none;
-    color: #94a3b8;
-    font-size: 12px;
-    font-weight: 600;
-    /* 漢字と英字で書体が違っても、行の中の高さを同じにする。 */
-    line-height: 1;
-  }
+body #viewUsers .user-list-skill::before {
+  content: attr(data-label);
+  position: static;
+  flex: none;
+  width: auto;
+  margin-right: 4px;
+  background: none;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  /* 漢字と英字で書体が違っても、行の中の高さを同じにする。 */
+  line-height: 1;
+}
 
-  body.light-mode #viewUsers .user-list-skill::before {
-    background: none;
-    color: #64748b;
-  }
+body.light-mode #viewUsers .user-list-skill::before {
+  background: none;
+  color: #64748b;
+}
 
-  body #viewUsers .user-list-skill-value {
-    align-self: baseline !important;
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-  }
+body #viewUsers .user-list-skill-value {
+  align-self: baseline !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
 
-  /* 名前順は番号も大きい数字も無く、2段目にGF・DM・合計を並べる。 */
-  body #viewUsers [data-main="name"] .user-list-row {
-    grid-template: "name name name star" 25px "sub1 sub2 sub3 star" 20px / 90px 90px minmax(0,1fr) 38px !important;
-    padding-left: 10px !important;
-  }
+/* 名前順は番号も大きい数字も無く、2段目にGF・DM・合計を並べる。 */
+body #viewUsers [data-main="name"] .user-list-row {
+  grid-template: "name name name star" 25px "sub1 sub2 sub3 star" 20px / 90px 90px minmax(0,1fr) 38px !important;
+  padding-left: 10px !important;
+}
 
-  [data-main="name"] .user-list-position {
-    display: none;
-  }
+[data-main="name"] .user-list-position {
+  display: none;
+}
 
-  [data-main="name"] .user-list-total {
-    grid-area: sub3 !important;
-  }
+[data-main="name"] .user-list-total {
+  grid-area: sub3 !important;
+}
 
-  :is([data-main="dm"], [data-main="total"], [data-main="name"]) .user-list-gf,
-  [data-main="gf"] .user-list-dm {
-    grid-area: sub1 !important;
-  }
+:is([data-main="dm"], [data-main="total"], [data-main="name"]) .user-list-gf,
+[data-main="gf"] .user-list-dm {
+  grid-area: sub1 !important;
+}
 
-  :is([data-main="gf"], [data-main="dm"]) .user-list-total,
-  :is([data-main="total"], [data-main="name"]) .user-list-dm {
-    grid-area: sub2 !important;
-  }
+:is([data-main="gf"], [data-main="dm"]) .user-list-total,
+:is([data-main="total"], [data-main="name"]) .user-list-dm {
+  grid-area: sub2 !important;
+}
 
-  body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total) {
-    grid-area: main !important;
-    align-items: center !important;
-    height: auto !important;
-    padding-top: 0;
-  }
+body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total) {
+  grid-area: main !important;
+  align-items: center !important;
+  height: auto !important;
+  padding-top: 0;
+}
 
-  body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total)::before {
-    content: none;
-  }
+body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total)::before {
+  content: none;
+}
 
-  body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total) .user-list-skill-value {
-    font-size: 16px !important;
-    font-weight: 700 !important;
-  }
+body #viewUsers :is([data-main="gf"] .user-list-gf, [data-main="dm"] .user-list-dm, [data-main="total"] .user-list-total) .user-list-skill-value {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
 
-  body #viewUsers .favorite-toggle {
-    width: 38px !important;
-    min-width: 38px !important;
-  }
+body #viewUsers .favorite-toggle {
+  width: 38px !important;
+  min-width: 38px !important;
+}
 
-  /* 見出しは、並べ替えを選ぶボタンにする。 */
-  body #viewUsers .user-list-head {
-    grid-template-columns: repeat(4, minmax(0,1fr)) !important;
-    column-gap: 6px !important;
-    padding: 4px 5px 8px !important;
-  }
+/* 見出しは、並べ替えを選ぶボタンにする。 */
+body #viewUsers .user-list-head {
+  grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+  column-gap: 6px !important;
+  padding: 4px 5px 8px !important;
+}
 
-  .user-list-head > span {
-    display: none;
-  }
+.user-list-head > span {
+  display: none;
+}
 
-  #viewUsers .user-list-head button {
-    min-height: 40px;
-    padding: 0;
-    border: 1px solid #3a485e;
-    border-radius: 8px;
-    font-size: 13px;
-    text-align: center;
-  }
+#viewUsers .user-list-head button {
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid #3a485e;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+}
 
-  #viewUsers .user-list-head button span {
-    position: static;
-  }
+#viewUsers .user-list-head button span {
+  position: static;
+}
 
-  body.light-mode #viewUsers .user-list-head button {
-    border-color: #c3ccd8;
-  }
+body.light-mode #viewUsers .user-list-head button {
+  border-color: #c3ccd8;
+}
 
-  body #viewUsers .user-list-head button.active {
-    border-color: var(--app-accent);
-    background: var(--app-accent);
-    color: #fff;
-  }
+body #viewUsers .user-list-head button.active {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #fff;
 }
 
 body.admin-new-ui.light-mode .favorite-toggle {
@@ -889,4 +866,17 @@ body.admin-new-ui #userListHeaderSlot .user-list-sticky {
 
 .user-list-self {
   white-space: nowrap;
+}
+
+/* PC幅は、スマホと同じ行を複数の列に並べる。 */
+@media (min-width: 1100px) {
+  body.admin-new-ui #viewUsers #userList {
+    display: grid;
+    grid-template-columns: var(--list-columns);
+    column-gap: 20px;
+  }
+
+  #userList > :is(.user-list-head, .empty-state) {
+    grid-column: 1 / -1;
+  }
 }

@@ -383,7 +383,6 @@ body.admin-new-ui :is(.p-tab-btn.active, .p-tab-btn[aria-selected="true"]) {
   body.admin-new-ui #appScreen > .p-header > .score-row {
     display: grid;
     grid-template-columns: repeat(3,minmax(0,1fr));
-    min-height: 63px;
   }
 
   body.admin-new-ui #appScreen > .p-header > .score-row > .score-cell {
