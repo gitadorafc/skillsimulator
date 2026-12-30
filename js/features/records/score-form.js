@@ -159,9 +159,6 @@ export function openScoreModal(score = null, skipInitialFocus = false) {
   $('btnSubmitForm').textContent = '保存する';
   $('editDeleteArea').classList.toggle('hidden', !score);
   hide('masterRequestArea');
-  hide('levelCorrectionArea');
-  $('correctionLevel').value = '';
-  if (appState.selectedSong) show('levelCorrectionArea');
 
   // iOS Safariではモーダル内のinputにフォーカスすると、
   // 背景ページ側のスクロール位置まで動くことがある。
@@ -172,7 +169,6 @@ export function openScoreModal(score = null, skipInitialFocus = false) {
     pinBodyAt(scoreModalScrollY);
   }
 
-  $('levelCorrectionArea').open = false;
   openNoteDetailsIfFilled();
   $('domModal').style.display = 'flex';
 
@@ -259,8 +255,6 @@ export async function refreshSelectedPart() {
   $('formLevel').value = '';
   $('formLevel').readOnly = true;
   hide('masterRequestArea');
-  hide('levelCorrectionArea');
-  $('correctionLevel').value = '';
 
   await showPartsOfSong(title);
   if ($('formTitle').value.trim() !== title) return;
@@ -278,7 +272,6 @@ export async function refreshSelectedPart() {
       $('formLevel').readOnly = true;
       $('btnSubmitForm').textContent = '保存する';
       hide('masterRequestArea');
-      show('levelCorrectionArea');
 
       // 既に登録済みの曲・パートなら現在値を表示し、保存時は既存行を更新する。
       if (!appState.editingScoreId) {
@@ -326,7 +319,6 @@ function setMissingMasterState() {
   $('songSuggestions').innerHTML = '';
   $('btnSubmitForm').textContent = '登録依頼して保存';
   show('masterRequestArea');
-  hide('levelCorrectionArea');
   updateSkillPreview();
 }
 

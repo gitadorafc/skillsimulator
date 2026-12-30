@@ -1,11 +1,9 @@
 // スコア登録画面の曲名候補と、難易度の修正報告。
 import { $, hide } from '../../utils/dom.js';
-import { showSiteDialog } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId } from '../../core/version-and-instrument.js';
 import { renderSongSuggestions } from '../../score-form-renderer.js';
-import { formatLevel } from '../../scores.js';
-import { requestSongLevelCorrection, searchSongTitles } from '../../songs.js';
+import { searchSongTitles } from '../../songs.js';
 import { refreshSelectedPart, showPartsOfSong, updateSkillPreview } from './score-form.js';
 import { getGfDefaultOption } from '../settings/display-settings.js';
 
@@ -29,7 +27,6 @@ export async function suggestSongs() {
   $('formLevel').value = '';
   $('formLevel').readOnly = true;
   hide('masterRequestArea');
-  hide('levelCorrectionArea');
   updateSkillPreview();
 
   if (!title) {
@@ -63,7 +60,6 @@ export async function suggestSongs() {
     appState.selectedSong = null;
     $('formLevel').value = '';
     $('formLevel').readOnly = true;
-    hide('levelCorrectionArea');
       hide('masterRequestArea');
     updateSkillPreview();
   } catch (e) {
@@ -105,43 +101,6 @@ async function handleSuggestionClick(e) {
 }
 
 export function bindSongSuggestEvents() {
-  $('levelCorrectionArea').addEventListener('toggle', event => {
-    if (event.target.open) $('correctionLevel').value = appState.selectedSong ? formatLevel(appState.selectedSong.level) : '';
-  });
-
-  $('btnSendLevelCorrection').addEventListener('click', async () => {
-    const button = $('btnSendLevelCorrection');
-    if (!appState.selectedSong?.id) {
-      await showSiteDialog('対象譜面を取得できません。', 'エラー');
-      return;
-    }
-
-    const proposedLevel = $('correctionLevel').value;
-    const numericProposedLevel = Number(proposedLevel);
-    if (!proposedLevel || !Number.isFinite(numericProposedLevel) || numericProposedLevel <= 0 || numericProposedLevel > 9.99) {
-      await showSiteDialog('難易度は0.01～9.99の範囲で入力してください。', '入力エラー');
-      return;
-    }
-
-    const original = button.textContent;
-    try {
-      button.disabled = true;
-      button.textContent = '送信中';
-      await requestSongLevelCorrection({
-        songId: appState.selectedSong.id,
-        proposedLevel,
-        versionId: activeVersionId
-      });
-          $('levelCorrectionArea').open = false;
-      await showSiteDialog('難易度修正依頼を送信しました。', '送信完了');
-    } catch (e) {
-      await showSiteDialog(e.message || '難易度修正依頼の送信に失敗しました。', 'エラー');
-    } finally {
-      button.disabled = false;
-      button.textContent = original;
-    }
-  });
-
   $('formTitle').addEventListener('input', scheduleSongSuggestions);
 
   // IME変換確定時は待ち時間なしで最新候補を再取得する。
