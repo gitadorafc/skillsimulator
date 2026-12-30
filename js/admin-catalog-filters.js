@@ -1,34 +1,31 @@
-/* 曲データ一覧・お気に入りリストのフィルタ開閉ボタン。 */
-export function setupAdminCatalogFilters(favorite) {
-  const controls = document.querySelector('#songCatalogMask .song-catalog-controls');
-  const favoriteName = document.getElementById('songCatalogFavoriteName');
-  if (!controls || !favoriteName) return;
-  let toggle = document.querySelector('#songCatalogMask .admin-catalog-filter-toggle');
-  let panel = controls.querySelector('.admin-catalog-filter-panel');
-  if (!panel) {
-    panel = document.createElement('div');
-    panel.className = 'admin-catalog-filter-panel';
-    while (controls.firstChild) panel.appendChild(controls.firstChild);
-    controls.appendChild(panel);
-  }
-  if (!toggle) {
-    toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'admin-catalog-filter-toggle admin-filter-toggle-button';
-    toggle.setAttribute('title', 'フィルタ');
-    toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8L4 5z"/></svg>';
-    toggle.addEventListener('click', () => {
-      const expanded = controls.classList.toggle('admin-catalog-filters-open');
-      toggle.setAttribute('aria-expanded', String(expanded));
-      toggle.setAttribute('aria-label', expanded ? 'フィルタを閉じる' : 'フィルタを開く');
-    });
-  }
-  (favorite ? favoriteName : controls).appendChild(toggle);
-  controls.classList.remove('admin-catalog-filters-open');
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-label', 'フィルタを開く');
-  controls.classList.toggle('admin-catalog-favorite-mode', favorite);
-  // Favorite controls belong next to 名前を保存, not in the separate row.
-  controls.classList.toggle('admin-catalog-favorite-controls', favorite);
+/* 曲データ一覧・お気に入りリストの絞り込みの開閉。 */
+const FILTER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8L4 5z"/></svg>';
+
+function setOpen(open) {
+  document.querySelector('#songCatalogMask .song-catalog-controls').classList.toggle('admin-catalog-filters-open', open);
+  document.querySelector('#songCatalogMask .admin-catalog-filter-toggle').setAttribute('aria-expanded', String(open));
 }
 
+export function closeCatalogFilters() { setOpen(false); }
+
+export function setupAdminCatalogFilters(favorite) {
+  const controls = document.querySelector('#songCatalogMask .song-catalog-controls');
+  if (!controls) return;
+  if (!controls.querySelector('.admin-catalog-filter-panel')) {
+    const panel = document.createElement('div');
+    panel.className = 'admin-catalog-filter-panel';
+    panel.append(...controls.childNodes);
+    // いまの並び順と、絞り込みを開くボタンを1行に並べる。
+    const condition = document.createElement('div');
+    condition.id = 'songCatalogCondition';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'admin-catalog-filter-toggle';
+    toggle.innerHTML = `${FILTER_ICON}<span>絞り込み</span>`;
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    controls.append(condition, toggle, panel);
+  }
+  setOpen(false);
+  // お気に入りは選んだ条件がすぐ反映されるので、表示ボタンの行は並びだけを変える。
+  controls.classList.toggle('admin-catalog-favorite-controls', favorite);
+}

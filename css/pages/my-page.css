@@ -20,12 +20,6 @@
   font-size: 16px;
 }
 
-.danger-zone {
-  margin-top: 22px;
-  padding-top: 14px;
-  border-top: 1px solid #e5e7eb;
-}
-
 .mypage-name-row {
   display: flex;
   gap: 7px;
@@ -123,16 +117,6 @@
   color: #e2e8f0 !important;
 }
 
-#mypageModal .danger-zone {
-  border-top-color: #334155 !important;
-}
-
-#mypageModal .danger-zone button {
-  border-color: #7f1d1d !important;
-  background: #2a1115 !important;
-  color: #fca5a5 !important;
-}
-
 @media (max-width: 600px) {
   #mypageModal .mypage-sheet {
     max-width: 460px !important;
@@ -163,17 +147,6 @@
   padding: 6px 2px 6px 10px;
 }
 
-.mypage-logout-zone {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid #334155;
-}
-
-.mypage-logout {
-  width: 100% !important;
-  min-height: 42px;
-}
-
 .mypage-x-block {
   margin-top: 14px;
   padding-top: 14px;
@@ -199,17 +172,8 @@ body.light-mode #mypageModal .btn-cancel {
   border-color: #cbd5e1 !important;
 }
 
-body.light-mode #mypageModal .danger-zone,
 body.light-mode #mypageModal .mypage-x-block {
   border-color: #cbd5e1 !important;
-}
-
-body.light-mode #mypageModal .danger-zone button,
-body.light-mode #mypageModal .btn-danger-wide {
-  background: #fee2e2 !important;
-  color: #b91c1c !important;
-  -webkit-text-fill-color: #b91c1c !important;
-  border-color: #ef4444 !important;
 }
 
 body.light-mode #mypageModal .mypage-sheet input,
@@ -228,22 +192,6 @@ body.light-mode #mypageModal #newPassword::placeholder,
 body.light-mode #mypageModal #mypageXIdInput::placeholder {
   color: #94a3b8 !important;
   -webkit-text-fill-color: #94a3b8 !important;
-}
-
-.mypage-user-switch {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #334155;
-}
-
-.mypage-user-switch-button {
-  width: 100%;
-  min-height: 42px;
-  margin-bottom: 5px;
-}
-
-body.light-mode .mypage-user-switch {
-  border-color: #cbd5e1;
 }
 
 body.admin-new-ui #mypageSaveStatus:empty {
@@ -278,82 +226,46 @@ body.admin-new-ui #mypageModal .mypage-name-row > .btn-name-change {
   border-radius: 6px !important;
 }
 
-/* My Page: exactly one compact action row on admin desktop and modal.
-   Order and semantics come from the existing HTML: delete / logout / switch. */
-body.admin-new-ui #mypageModal .mypage-account-actions {
-  display: flex !important;
-  flex-flow: row nowrap !important;
-  justify-content: flex-end !important;
-  align-items: center !important;
-  gap: 10px !important;
-  width: 100% !important;
-  padding: 15px 0 0 !important;
-  margin: 16px 0 0 !important;
-  border-top: 1px solid #334155 !important;
+/* よく使う切替・ログアウトを並べ、元に戻せない削除は離して置く。 */
+.mypage-account-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #334155;
 }
 
-body.admin-new-ui #mypageModal .mypage-account-actions > :is(.danger-zone, .mypage-logout-zone, .mypage-user-switch) {
-  display: flex !important;
-  flex: 0 0 auto !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: auto !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
+.mypage-account-actions button {
+  flex: 1 1 0;
+  min-height: 46px;
+  border: 1px solid #5b7d99;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
 }
 
-body.admin-new-ui #mypageModal .mypage-account-actions > .hidden {
-  display: none !important;
+.mypage-delete {
+  margin-top: 26px;
+  text-align: center;
 }
 
-body.admin-new-ui #mypageModal .mypage-account-actions :is(#btnDeleteAccount, #btnLogout, #btnMypageUserSwitch) {
-  display: inline-flex !important;
-  flex: 0 0 auto !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: auto !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  height: 42px !important;
-  min-height: 42px !important;
-  padding: 0 16px !important;
-  margin: 0 !important;
-  border-radius: 8px !important;
-  white-space: nowrap !important;
-  word-break: keep-all;
-  font-size: 13px !important;
+.mypage-delete button {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-body.admin-new-ui #mypageModal #btnMypageUserSwitch,
-body.admin-new-ui.light-mode #mypageModal #btnMypageUserSwitch {
-  background: #0e7490 !important;
-  border-color: #155e75 !important;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
+body.light-mode .mypage-account-actions {
+  border-top-color: #cbd5e1;
 }
 
-body.admin-new-ui.light-mode #mypageModal #btnLogout {
-  background: #e2e8f0 !important;
-  border: 1px solid #94a3b8 !important;
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
-}
-
-body.admin-new-ui.light-mode #mypageModal .mypage-account-actions {
-  border-top-color: #cbd5e1 !important;
-}
-
-@media (max-width: 600px) {
-  body.admin-new-ui #mypageModal .mypage-account-actions {
-    gap: 6px !important;
+@media (min-width: 1100px) {
+  .mypage-account-actions {
+    max-width: 420px;
   }
 
-  body.admin-new-ui #mypageModal .mypage-account-actions :is(#btnDeleteAccount, #btnLogout, #btnMypageUserSwitch) {
-    font-size: 11px !important;
-    padding: 0 9px !important;
-    height: 38px !important;
-    min-height: 38px !important;
+  .mypage-delete {
+    text-align: left;
   }
 }

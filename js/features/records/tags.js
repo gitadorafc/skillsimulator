@@ -123,7 +123,6 @@ async function saveTagSettings() {
 export function bindTagsEvents() {
   $('btnMenuTags').addEventListener('click', openTagSettings);
   $('btnCloseTagSettings').addEventListener('click', () => closeTagSettings(true));
-  $('btnCancelTagSettings').addEventListener('click', () => closeTagSettings(true));
   $('tagSettingsMask').addEventListener('click', event => {
     if (event.target === $('tagSettingsMask')) closeTagSettings(true);
   });

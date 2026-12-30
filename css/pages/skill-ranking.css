@@ -1,499 +1,271 @@
 /* スキル対象曲ランキング。 */
 
 .skill-ranking-dialog {
-  width: min(94vw,760px);
-  max-height: min(92dvh,900px);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  background: #0f172a;
   color: #f8fafc;
-  box-shadow: 0 24px 60px rgba(0,0,0,.55);
-}
-
-.skill-ranking-head {
-  position: relative;
-  z-index: 7;
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-bottom: 1px solid #334155;
-  background: #111827;
-}
-
-.skill-ranking-head-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.skill-ranking-title-line {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.skill-ranking-context {
-  margin-top: 3px;
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 800;
 }
 
 .skill-ranking-body {
-  position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0 12px 12px;
+  /* 枠線が端に触れると、iPhoneでは右端が欠ける。左右に余白を取り、位置は変えない。 */
+  margin: 0 -4px;
+  padding: 0 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #64748b #0f172a;
-  scrollbar-width: auto;
 }
 
 .skill-ranking-fixed-controls {
-  position: relative;
-  z-index: 1;
-  background: #111827;
-  box-shadow: none;
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding-bottom: 10px;
 }
 
 .skill-ranking-range {
   display: grid;
-  grid-template-columns: minmax(0,1fr) 14px minmax(0,1fr) 82px;
+  grid-template-columns: minmax(0,1fr) 16px minmax(0,1fr) 72px;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
-.skill-ranking-sort-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 900;
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
-
-.skill-ranking-range select,
-.skill-ranking-sort-wrap select {
+.skill-ranking-fixed-controls select {
   width: 100%;
-  height: 34px;
-  min-height: 34px;
-  padding: 0 28px 0 10px;
+  height: 44px;
+  padding: 0 12px;
   border: 1px solid #475569;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 900;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .skill-ranking-range-separator {
-  color: #94a3b8;
+  color: #cbd5e1;
   text-align: center;
-  font-weight: 900;
 }
 
 .skill-ranking-load {
-  height: 34px;
-  min-height: 34px;
-  border: 1px solid var(--app-accent);
-  border-radius: 7px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
   background: var(--app-accent);
   color: #fff;
-  font-size: 11px;
-  font-weight: 900;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .skill-ranking-load:disabled {
   opacity: .55;
+  font-size: 13px;
 }
 
 .skill-ranking-status {
-  min-width: 0;
-  padding: 0 2px;
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1.15;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .skill-ranking-status.error {
   color: #fca5a5;
 }
 
-.skill-ranking-control-labels {
-  display: grid;
-  grid-template-columns: 42% minmax(0,1fr);
-  align-items: end;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.skill-ranking-sort-label {
-  padding-left: 2px;
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 900;
-  line-height: 1.15;
-}
-
 .skill-ranking-controls {
-  display: flex;
-  align-items: end;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
   gap: 8px;
-  margin-top: 2px;
 }
 
 .skill-ranking-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  flex: 0 0 42%;
-  width: 42%;
-  max-width: 220px;
-  height: 34px;
+  gap: 2px;
+  height: 44px;
   padding: 2px;
-  border: 1px solid #334155;
+  border: 1px solid #475569;
   border-radius: 8px;
-  background: #111827;
 }
 
 .skill-ranking-tab {
-  height: 28px;
-  min-height: 28px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 900;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* スキル対象の見出しと同じ、HOT / OTHERの色。 */
+.skill-ranking-tab.active[data-ranking-category="HOT"] {
+  border-color: #991b1b;
+  background: #450a0a;
+  color: #fecaca;
+}
+
+.skill-ranking-tab.active[data-ranking-category="OTHER"] {
+  border-color: #367e9d;
+  background: #173447;
+  color: #b6ebf5;
 }
 
 .skill-ranking-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 5px;
+  display: grid;
+  gap: 8px;
 }
 
 .skill-ranking-row {
-  padding: 5px 7px;
+  min-width: 0;
+  padding: 10px;
   border: 1px solid #334155;
   border-radius: 8px;
   background: #111827;
 }
 
 .skill-ranking-row-top {
-  display: grid;
-  grid-template-columns: 32px minmax(0,1fr) 54px 48px;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
 }
 
 .skill-ranking-position {
-  color: #60a5fa;
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.1;
+  flex: none;
+  min-width: 22px;
+  color: #7db4fb;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .skill-ranking-song {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.1;
+  color: var(--admin-song-title-color);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .skill-ranking-row .p-badge {
-  width: 54px;
-  height: 17px;
+  flex: none;
+  width: 50px;
+  height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1;
 }
 
 .skill-ranking-level {
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 900;
-  line-height: 1.1;
+  flex: none;
+  min-width: 30px;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 700;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .skill-ranking-metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.15fr;
-  margin-top: 4px;
-  padding-top: 4px;
-  border-top: 1px solid rgba(148,163,184,.24);
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  margin-top: 9px;
 }
 
-.skill-ranking-metric {
-  min-width: 0;
-  padding: 0 7px;
-  border-left: 1px solid rgba(148,163,184,.2);
-}
-
-.skill-ranking-metric:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.skill-ranking-metric:last-child {
-  padding-right: 0;
-}
-
-.skill-ranking-metric small {
+.skill-ranking-metric small,
+.skill-ranking-metric em {
   display: block;
-  color: #94a3b8;
-  font-size: 8px;
-  font-weight: 900;
-  line-height: 1.1;
+  color: #b6c2d2;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .skill-ranking-metric strong {
   display: block;
-  margin-top: 1px;
-  color: #f8fafc;
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 1.1;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.skill-ranking-metric em {
-  display: block;
-  margin-top: 0;
-  color: #94a3b8;
-  font-size: 8px;
-  font-style: normal;
-  font-weight: 800;
-  line-height: 1.1;
-  white-space: nowrap;
+/* 平均より上は青、下は赤。 */
+.skill-ranking-metric em.skill-ranking-comparison {
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.skill-ranking-comparison.positive {
-  color: #86efac;
+.skill-ranking-metric em.positive {
+  color: #7db4fb;
 }
 
-.skill-ranking-comparison.negative {
-  color: #fca5a5;
-}
-
-.skill-ranking-comparison.neutral {
-  color: #e2e8f0;
+.skill-ranking-metric em.negative {
+  color: #f98a8a;
 }
 
 .skill-ranking-empty {
-  padding: 24px 10px;
-  border: 1px dashed #475569;
-  border-radius: 8px;
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 800;
+  padding: 28px 10px;
+  color: #cbd5e1;
+  font-size: 14px;
   text-align: center;
 }
 
-body.light-mode .skill-ranking-dialog,
-body.light-mode .skill-ranking-head,
-body.light-mode .skill-ranking-tabs,
-body.light-mode .skill-ranking-row {
-  background: #fff;
+body.light-mode .skill-ranking-dialog {
   color: #111827;
+}
+
+body.light-mode .skill-ranking-row {
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+body.light-mode .skill-ranking-tabs {
   border-color: #94a3b8;
 }
 
-body.light-mode .skill-ranking-body {
+body.light-mode .skill-ranking-tab.active[data-ranking-category="HOT"] {
+  border-color: #b91c1c;
   background: #fff;
-  scrollbar-color: #94a3b8 #f1f5f9;
+  color: #7f1d1d;
 }
 
-body.light-mode .skill-ranking-fixed-controls {
+body.light-mode .skill-ranking-tab.active[data-ranking-category="OTHER"] {
+  border-color: #257a9e;
   background: #fff;
+  color: #15556d;
 }
 
-body.light-mode .skill-ranking-metric strong {
-  color: #111827;
-}
-
-body.light-mode .skill-ranking-comparison.neutral {
+body.light-mode :is(.skill-ranking-status, .skill-ranking-range-separator, .skill-ranking-tab:not(.active), .skill-ranking-level, .skill-ranking-metric small, .skill-ranking-metric em, .skill-ranking-empty) {
   color: #475569;
 }
 
-@media (max-width: 560px) {
-  .skill-ranking-dialog {
-    width: 96vw;
-    max-height: 94dvh;
-  }
-
-  .skill-ranking-head {
-    padding: 11px;
-  }
-
-  .skill-ranking-body {
-    padding: 0 9px 9px;
-  }
-
-  .skill-ranking-range {
-    grid-template-columns: minmax(0,1fr) 12px minmax(0,1fr) 76px;
-  }
-
-  .skill-ranking-controls {
-    align-items: stretch;
-  }
-
-  .skill-ranking-tabs {
-    flex-basis: 42%;
-    max-width: none;
-    align-self: end;
-  }
-
-  .skill-ranking-row-top {
-    grid-template-columns: 28px minmax(0,1fr) 50px 43px;
-    gap: 4px;
-  }
-
-  .skill-ranking-row .p-badge {
-    width: 50px;
-  }
-
-  .skill-ranking-metric {
-    padding: 0 5px;
-  }
+body.light-mode .skill-ranking-status.error {
+  color: #b91c1c;
 }
 
-/* Ranking switch uses the same semantic HOT / OTHER surfaces as the
-   skill-target headings, rather than the former pink and green fills. */
-body.admin-new-ui .skill-ranking-tab.active[data-ranking-category="HOT"] {
-  background: #450a0a;
-  color: #fecaca;
-  border: 1px solid #991b1b;
+body.light-mode .skill-ranking-position {
+  color: #325c94;
 }
 
-body.admin-new-ui .skill-ranking-tab.active[data-ranking-category="OTHER"] {
-  background: #173447;
-  color: #b6ebf5;
-  border: 1px solid #367e9d;
+body.light-mode .skill-ranking-metric em.positive {
+  color: #1d4ed8;
 }
 
-body.admin-new-ui.light-mode .skill-ranking-tab.active[data-ranking-category="HOT"] {
-  background: #fff;
-  color: #7f1d1d;
-  border-color: #b91c1c;
+body.light-mode .skill-ranking-metric em.negative {
+  color: #b91c1c;
 }
 
-body.admin-new-ui.light-mode .skill-ranking-tab.active[data-ranking-category="OTHER"] {
-  background: #fff;
-  color: #15556d;
-  border-color: #257a9e;
-}
-
-/* The two ranking filter toolbars use the normal workspace surface. */
-body.admin-new-ui #skillRankingMask .skill-ranking-head {
-  background: transparent !important;
-  background-image: none !important;
-}
-
-body.admin-new-ui #skillRankingMask .skill-ranking-fixed-controls,
-body.admin-new-ui #officialSkillRankingMask .official-ranking-fixed-controls {
-  background: transparent !important;
-  background-image: none !important;
-  box-shadow: none;
-}
-
-/* Skill ranking: remove 8-9px microtype on both light and dark admin.
-   Keep rows compact and preserve the existing three-column metrics grid. */
-body.admin-new-ui #skillRankingMask .skill-ranking-context,
-body.admin-new-ui #skillRankingMask .skill-ranking-status,
-body.admin-new-ui #skillRankingMask .skill-ranking-sort-wrap {
-  font-size: 11px;
-  line-height: 1.3;
-}
-
-body.admin-new-ui #skillRankingMask .skill-ranking-position,
-body.admin-new-ui #skillRankingMask .skill-ranking-song {
-  font-size: 12px;
-  line-height: 1.25;
-}
-
-body.admin-new-ui #skillRankingMask .skill-ranking-level {
-  font-size: 10px;
-}
-
-body.admin-new-ui #skillRankingMask .skill-ranking-metric small,
-body.admin-new-ui #skillRankingMask .skill-ranking-metric em {
-  font-size: 10px;
-  line-height: 1.2;
-}
-
-body.admin-new-ui #skillRankingMask .skill-ranking-metric strong {
-  font-size: 13px;
-  line-height: 1.2;
-}
-
-body.admin-new-ui #skillRankingMask .skill-ranking-metric {
-  padding-left: 5px;
-  padding-right: 5px;
-}
-
-body.admin-new-ui #skillRankingMask .skill-ranking-row .p-badge {
-  font-size: 10px;
-}
-
-/* Light-mode ranking secondary metadata was too pale on white cards. */
-body.admin-new-ui.light-mode #skillRankingMask :is(.skill-ranking-context, .skill-ranking-status, .skill-ranking-sort-wrap, .skill-ranking-position, .skill-ranking-level) {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
-}
-
-body.admin-new-ui.light-mode #skillRankingMask .skill-ranking-metric :is(small,em:not(.skill-ranking-comparison)) {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
-}
-
-/* Comparison delta: consistent blue for gains and red for losses in both themes.
-   Keep the other ranking metadata neutral. */
-body.admin-new-ui #skillRankingMask .skill-ranking-comparison.positive {
-  color: #60a5fa !important;
-  -webkit-text-fill-color: #60a5fa !important;
-}
-
-body.admin-new-ui #skillRankingMask .skill-ranking-comparison.negative {
-  color: #f87171 !important;
-  -webkit-text-fill-color: #f87171 !important;
-}
-
-body.admin-new-ui.light-mode #skillRankingMask .skill-ranking-comparison.positive {
-  color: #1d4ed8 !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
-}
-
-body.admin-new-ui.light-mode #skillRankingMask .skill-ranking-comparison.negative {
-  color: #b91c1c !important;
-  -webkit-text-fill-color: #b91c1c !important;
-}
-
-body.admin-new-ui.light-mode #skillRankingMask .skill-ranking-row .skill-ranking-position {
-  color: #325c94 !important;
-  -webkit-text-fill-color: #325c94 !important;
-}
-
-body.admin-new-ui :is(.ar-song-name, .dc-song-title, .song-catalog-title, .skill-ranking-song, .admin-master-mobile-title, .admin-master-title-controls .master-title, .song-title-text) {
+body.admin-new-ui :is(.ar-song-name, .dc-song-title, .song-catalog-title, .admin-master-mobile-title, .admin-master-title-controls .master-title, .song-title-text) {
   color: var(--admin-song-title-color) !important;
   -webkit-text-fill-color: var(--admin-song-title-color) !important;
 }

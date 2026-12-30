@@ -48,12 +48,12 @@ export function sortSkillRankingRows(rows, sortKey) {
 
 function formatComparison(value) {
   if (value == null || !Number.isFinite(Number(value))) {
-    return { text: '比較なし', className: 'neutral' };
+    return { text: '未登録', className: 'neutral' };
   }
   const number = Number(value);
-  if (number > 0) return { text: `+${number.toFixed(2)}`, className: 'positive' };
-  if (number < 0) return { text: number.toFixed(2), className: 'negative' };
-  return { text: '±0.00', className: 'neutral' };
+  if (number > 0) return { text: `平均より +${number.toFixed(2)}`, className: 'positive' };
+  if (number < 0) return { text: `平均より ${number.toFixed(2)}`, className: 'negative' };
+  return { text: '平均と同じ', className: 'neutral' };
 }
 
 export function renderSkillRankingRows(rows, getPartColorClass) {
@@ -63,25 +63,24 @@ export function renderSkillRankingRows(rows, getPartColorClass) {
     return `
       <div class="skill-ranking-row">
         <div class="skill-ranking-row-top">
-          <span class="skill-ranking-position">#${index + 1}</span>
+          <span class="skill-ranking-position">${index + 1}</span>
           <span class="skill-ranking-song" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</span>
           <span class="p-badge ${getPartColorClass(row.part)}">${escapeHtml(row.part)}</span>
-          <span class="skill-ranking-level">Lv${Number(row.level).toFixed(2)}</span>
+          <span class="skill-ranking-level">${Number(row.level).toFixed(2)}</span>
         </div>
         <div class="skill-ranking-metrics">
           <div class="skill-ranking-metric">
-            <small>対象入り割合</small>
+            <small>対象の割合</small>
             <strong>${Number(row.inclusion_percentage).toFixed(2)}%</strong>
             <em>${Number(row.target_user_count)} / ${Number(row.eligible_user_count)}人</em>
           </div>
           <div class="skill-ranking-metric">
-            <small>スキル値平均</small>
+            <small>平均スキル</small>
             <strong>${Number(row.average_skill).toFixed(2)}</strong>
-            
           </div>
           <div class="skill-ranking-metric">
-            <small>平均との比較</small>
-            <strong>${ownSkill == null ? '未登録' : ownSkill.toFixed(2)}</strong>
+            <small>自分のスキル</small>
+            <strong>${ownSkill == null ? '－' : ownSkill.toFixed(2)}</strong>
             <em class="skill-ranking-comparison ${comparison.className}">${comparison.text}</em>
           </div>
         </div>

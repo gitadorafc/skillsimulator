@@ -17,7 +17,7 @@
   display: grid;
   grid-template-columns: 112px minmax(0,1fr);
   gap: 8px;
-  padding: 12px 0 8px;
+  padding: 0 0 8px;
 }
 
 .song-players-instruments {
@@ -40,8 +40,12 @@
 }
 
 .song-players-instruments button.active {
-  background: var(--app-accent);
+  background: #d92a60;
   color: #fff;
+}
+
+.song-players-instruments button.active[data-song-players-instrument="DM"] {
+  background: #2b821c;
 }
 
 /* 16px未満にすると、iPhoneで入力時に画面が拡大される。 */

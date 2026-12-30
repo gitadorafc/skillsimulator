@@ -1,629 +1,211 @@
 /* スキル画像の保存・共有。 */
 
 .skill-history-dialog {
-  width: min(620px,calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  background: #0f172a;
   color: #e2e8f0;
-  box-shadow: 0 18px 50px rgba(0,0,0,.42);
-}
-
-.skill-history-head {
-  min-height: 58px;
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-bottom: 1px solid #334155;
-}
-
-.skill-history-head > div {
-  min-width: 0;
-}
-
-.skill-history-head strong {
-  font-size: 18px;
-  font-weight: 900;
-}
-
-.skill-history-context {
-  margin-top: 3px;
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 800;
 }
 
 .skill-history-body {
   min-height: 0;
-  padding: 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
-.skill-history-share {
-  width: 100%;
-  min-height: 46px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--app-accent);
-  color: #fff;
+.skill-history-label {
+  margin: 0 0 7px;
+  color: #cbd5e1;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
-.skill-history-save-option {
-  min-height: 38px;
+.skill-history-choices {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.skill-history-choices button {
+  min-height: 46px;
   border: 1px solid #64748b;
   border-radius: 8px;
   background: #111827;
   color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: 15px;
+  font-weight: 800;
 }
 
-.skill-history-save-option.active {
-  border-color: var(--app-accent-pressed);
+.skill-history-choices button.active {
+  color: #fff;
+}
+
+.skill-history-choices button.active[data-skill-unified-selection="GF"] {
+  border-color: #d92a60;
+  background: #d92a60;
+}
+
+.skill-history-choices button.active[data-skill-unified-selection="DM"] {
+  border-color: #2b821c;
+  background: #2b821c;
+}
+
+.skill-history-choices button.active[data-skill-unified-selection="BOTH"] {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+}
+
+.skill-history-actions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+
+.skill-history-actions button {
+  min-height: 46px;
+  border: 1px solid #5b7d99;
+  border-radius: 8px;
+  background: #1b2c42;
+  color: #e6f0fa;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.skill-history-actions #btnUnifiedSkillShare {
+  grid-column: 1/-1;
+  border-color: var(--app-accent);
   background: var(--app-accent);
   color: #fff;
 }
 
+.skill-history-actions button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
 .skill-history-status {
-  min-height: 15px;
-  padding: 4px 2px 2px;
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 800;
+  padding: 12px 0 0;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.skill-history-status:empty {
+  display: none;
 }
 
 .skill-history-list-title {
-  margin: 2px 1px 4px;
+  margin-top: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #334155;
   color: #cbd5e1;
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.skill-history-list {
-  display: grid;
-  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .skill-history-row {
-  min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  gap: 5px;
+  grid-template-columns: minmax(0,1fr) repeat(3,auto);
   align-items: center;
-}
-
-.skill-history-row.has-compare {
-  grid-template-columns: minmax(0,1fr) auto auto auto;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 0;
+  border-bottom: 1px solid #334155;
 }
 
 .skill-history-summary {
+  display: grid;
+  gap: 4px;
   min-width: 0;
-  padding: 2px 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-  border: 1px solid #334155;
-  border-radius: 7px;
-  background: #111827;
-  color: #e2e8f0;
-  font-size: 11px;
-  font-weight: 900;
-  text-align: left;
 }
 
 .skill-history-date {
-  min-width: 0;
-  flex: 1 1 auto;
+  color: #cbd5e1;
+  font-size: 12px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .skill-history-value {
-  flex: 0 0 auto;
-  font-size: 14px;
-  font-weight: 900;
-  font-family: "SFMono-Regular","Roboto Mono","Noto Sans Mono",Consolas,monospace;
+  justify-self: start;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: "tnum" 1,"lnum" 1;
-  letter-spacing: 0;
-  white-space: nowrap;
 }
 
-.skill-history-display,
-.skill-history-delete {
-  min-width: 46px;
-  padding: 0 5px;
-  border-radius: 7px;
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.skill-history-display {
-  border: 1px solid var(--app-accent);
-  background: #172554;
-  color: #bfdbfe;
-}
-
-.skill-history-compare {
-  min-width: 46px;
-  padding: 0 5px;
-  border: 1px solid var(--app-accent);
-  border-radius: 7px;
-  background: #172554;
-  color: #bfdbfe;
-  font-size: 11px;
-  font-weight: 900;
-}
-
-@media (max-width: 430px) {
-  .skill-history-row {
-    gap: 3px;
-  }
-
-  .skill-history-summary {
-    padding: 2px 5px;
-    gap: 4px;
-    font-size: 10px;
-  }
-
-  .skill-history-value {
-    font-size: 13px;
-  }
-
-  .skill-history-display,
-  .skill-history-compare,
-  .skill-history-delete {
-    min-width: 40px;
-    padding: 0 3px;
-    font-size: 10px;
-  }
-}
-
-.skill-history-unified-select {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 5px;
-  margin-bottom: 8px;
-}
-
-.skill-history-unified-actions {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 5px;
-}
-
-.skill-history-unified-action {
-  min-width: 0;
-  min-height: 42px;
-  padding: 5px 3px;
-  border: 1px solid var(--app-accent-pressed);
+.skill-history-row button {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #5b7d99;
   border-radius: 8px;
-  background: var(--app-accent);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.25;
-}
-
-.skill-history-unified-action:disabled {
-  opacity: .55;
-  cursor: wait;
+  background: #1b2c42;
+  color: #e6f0fa;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .skill-history-more {
-  width: 100%;
-  min-height: 40px;
-  margin-top: 8px;
-  border: 1px solid #475569;
-  border-radius: 8px;
-  background: #1e293b;
-  color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 900;
+  margin-top: 12px !important;
+  border: 1px solid #5b7d99;
+  background: #1b2c42;
+  color: #e6f0fa;
 }
 
 .skill-history-empty {
-  padding: 24px 10px;
-  color: #94a3b8;
-  font-size: 12px;
-  font-weight: 800;
+  padding: 28px 10px;
+  color: #cbd5e1;
+  font-size: 14px;
   text-align: center;
 }
 
-.skill-history-preview-actions {
-  position: sticky;
-  top: -12px;
-  z-index: 2;
-  padding: 0 0 10px;
-  background: #0f172a;
+.skill-history-share {
+  border: 0;
+  background: var(--app-accent);
+  color: #fff;
 }
 
 .skill-history-preview-image {
   display: block;
   width: 100%;
   height: auto;
+  margin-top: 12px;
   border: 1px solid #334155;
   border-radius: 8px;
   background: #07101d;
 }
 
 body.light-mode .skill-history-dialog {
-  border-color: #94a3b8;
-  background: #fff;
-  color: #0f172a;
-  box-shadow: 0 18px 45px rgba(15,23,42,.24);
-}
-
-body.light-mode .skill-history-context,
-body.light-mode .skill-history-status {
-  color: #64748b;
-}
-
-body.light-mode .skill-history-list-title {
-  color: #334155;
-}
-
-body.light-mode .skill-history-summary {
-  border-color: #9aacc4;
-  background: #fff;
   color: #0f172a;
 }
 
-body.light-mode .skill-history-summary strong {
-  color: #0f172a;
-}
-
-body.light-mode .skill-history-save-option {
-  border-color: #9aacc4;
-  background: #fff;
-  color: #0f172a;
-}
-
-body.light-mode .skill-history-save-option.active {
-  border-color: var(--app-accent-pressed);
-  background: var(--app-accent);
-  color: #fff;
-}
-
-body.light-mode .skill-history-display,
-body.light-mode .skill-history-compare {
-  background: #eff6ff;
-  color: var(--app-accent-pressed);
-}
-
-body.light-mode .skill-history-unified-action {
-  border-color: var(--app-accent-pressed);
-  background: var(--app-accent);
-  color: #fff;
-}
-
-body.light-mode .skill-history-more {
-  border-color: #9aacc4;
-  background: #fff;
-  color: var(--app-accent-pressed);
-}
-
-body.light-mode .skill-history-preview-actions {
-  background: #fff;
-}
-
-body.light-mode .skill-history-preview-image {
-  border-color: #94a3b8;
-}
-
-.skill-history-save-option[data-skill-history-instrument="GF"].active,
-body.light-mode .skill-history-save-option[data-skill-history-instrument="GF"].active {
-  border-color: #e8336a;
-  background: #e8336a;
-  color: #fff;
-}
-
-.skill-history-save-option[data-skill-history-instrument="DM"].active,
-body.light-mode .skill-history-save-option[data-skill-history-instrument="DM"].active {
-  border-color: #3caa2a;
-  background: #3caa2a;
-  color: #fff;
-}
-
-.skill-history-save-option[data-skill-unified-selection="GF"].active,
-body.light-mode .skill-history-save-option[data-skill-unified-selection="GF"].active {
-  border-color: #e8336a;
-  background: #e8336a;
-  color: #fff;
-}
-
-.skill-history-save-option[data-skill-unified-selection="DM"].active,
-body.light-mode .skill-history-save-option[data-skill-unified-selection="DM"].active {
-  border-color: #3caa2a;
-  background: #3caa2a;
-  color: #fff;
-}
-
-.skill-history-save-option[data-skill-unified-selection="BOTH"].active,
-body.light-mode .skill-history-save-option[data-skill-unified-selection="BOTH"].active {
-  border-color: #926f4a;
-  background: #926f4a;
-  color: #fff;
-}
-
-.skill-history-summary,
-.skill-history-display,
-.skill-history-compare,
-.skill-history-delete {
-  height: 32px;
-  min-height: 32px;
-}
-
-.skill-history-summary {
-  padding-top: 1px;
-  padding-bottom: 1px;
-}
-
-.skill-history-display,
-.skill-history-compare,
-.skill-history-delete {
-  align-self: center;
-  padding-top: 0;
-  padding-bottom: 0;
-  line-height: 1;
-}
-
-@media (max-width: 430px) {
-  .skill-history-summary,
-  .skill-history-display,
-  .skill-history-compare,
-  .skill-history-delete {
-    height: 30px;
-    min-height: 30px;
-  }
-}
-
-/* Skill history uses the same light row background and border as #viewUsers.
-   Rank colors are owned by score-rank-*; preserve white and rainbow ranks. */
-body.admin-new-ui.light-mode #skillHistoryList .skill-history-summary {
-  background: var(--app-light-page-bg) !important;
-  background-image: none !important;
-  border-color: #8b98aa !important;
-  color: #111827 !important;
-  box-shadow: none !important;
-}
-
-body.admin-new-ui #skillHistoryList .skill-history-value[class*="score-rank-"] {
-  display: inline-block !important;
-  width: max-content !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 1 !important;
-  text-align: right !important;
-  font-size: 12px !important;
-  font-weight: 900 !important;
-  letter-spacing: 0 !important;
-  background-size: 100% 100%;
-}
-
-/* Match the fine outline used for user-list rank values in light mode. */
-body.admin-new-ui.light-mode #skillHistoryList .skill-history-value[class*="score-rank-"] {
-  -webkit-text-stroke: .2px rgba(15,23,42,.75) !important;
-}
-
-/* The preview action sits directly on the workspace surface, without a tinted strip. */
-body.admin-new-ui #skillHistoryMask .skill-history-preview-actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  background: transparent !important;
-  background-image: none !important;
-  border: 0;
-  box-shadow: none;
-  padding: 0 0 8px;
-}
-
-body.admin-new-ui #skillHistoryMask #btnShareSkillHistory {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  width: max-content !important;
-  max-width: 100%;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  padding: 0 14px !important;
-  line-height: 1 !important;
-  margin-left: auto !important;
-}
-
-/* Shared share/save control layout: two explicit steps rather than
-   separate flex groups that wrap unpredictably on compact screens. */
-body.admin-new-ui #skillHistoryUnifiedControls {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  gap: 10px;
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto 10px;
-}
-
-body.admin-new-ui #skillHistoryUnifiedControls .skill-history-control-row {
-  display: grid;
-  grid-template-columns: 76px minmax(0,1fr);
-  gap: 12px;
-  align-items: center;
-  min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid #30445c;
-  border-radius: 10px;
-  background: rgba(148,163,184,.045);
-}
-
-body.admin-new-ui #skillHistoryUnifiedControls .skill-history-control-label {
-  color: #a8bdd4;
-  font-size: 12px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-body.admin-new-ui #skillHistoryUnifiedControls :is(.skill-history-unified-select, .skill-history-unified-actions) {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-}
-
-body.admin-new-ui #skillHistoryUnifiedControls :is(.skill-history-save-option, .skill-history-unified-action) {
-  width: 100%;
-  min-width: 0;
-  max-width: none;
-  height: 36px;
-  min-height: 36px;
-  max-height: 36px;
-  margin: 0;
-  padding: 0 6px;
-  font-size: 12px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-body.admin-new-ui.light-mode #skillHistoryUnifiedControls .skill-history-control-row {
-  background: rgba(100,116,139,.045);
-  border-color: #cbd5e1;
-}
-
-body.admin-new-ui.light-mode #skillHistoryUnifiedControls .skill-history-control-label {
+body.light-mode :is(.skill-history-label, .skill-history-status, .skill-history-list-title, .skill-history-date, .skill-history-empty) {
   color: #475569;
 }
 
-/* Muted, readable light-theme actions; retain the three distinct meanings. */
-body.admin-new-ui.light-mode #skillHistoryUnifiedControls .skill-history-unified-actions > :nth-child(1) {
-  background: #e4def7 !important;
-  border-color: #a99ad8 !important;
-  color: #4c357b !important;
-  -webkit-text-fill-color: #4c357b !important;
+body.light-mode :is(.skill-history-list-title, .skill-history-row, .skill-history-preview-image) {
+  border-color: #cbd5e1;
 }
 
-body.admin-new-ui.light-mode #skillHistoryUnifiedControls .skill-history-unified-actions > :nth-child(2) {
-  background: #f3e3d1 !important;
-  border-color: #d8ac78 !important;
-  color: #794717 !important;
-  -webkit-text-fill-color: #794717 !important;
-}
-
-body.admin-new-ui.light-mode #skillHistoryUnifiedControls .skill-history-unified-actions > :nth-child(3) {
-  background: #d7ede5 !important;
-  border-color: #91bda9 !important;
-  color: #155a46 !important;
-  -webkit-text-fill-color: #155a46 !important;
-}
-
-@media (max-width: 470px) {
-  body.admin-new-ui #skillHistoryUnifiedControls .skill-history-control-row {
-    grid-template-columns: minmax(0,1fr);
-    gap: 8px;
-  }
-
-  body.admin-new-ui #skillHistoryUnifiedControls :is(.skill-history-unified-select, .skill-history-unified-actions) {
-    gap: 6px;
-  }
-
-  body.admin-new-ui #skillHistoryUnifiedControls :is(.skill-history-save-option, .skill-history-unified-action) {
-    font-size: 11px;
-    padding-inline: 2px;
-  }
-}
-
-/* Three distinct action colors, scoped to the administrator's new UI. */
-body.admin-new-ui #btnUnifiedSkillShare {
-  background: #514390;
-  border-color: #403475;
-  color: #fff;
-}
-
-body.admin-new-ui #btnUnifiedSkillSave {
-  background: #855321;
-  border-color: #70451b;
-  color: #fff;
-}
-
-body.admin-new-ui #btnUnifiedSkillSaveShare {
-  background: #17654f;
-  border-color: #11513f;
-  color: #fff;
+body.light-mode :is(.skill-history-choices button:not(.active), .skill-history-actions button:not(#btnUnifiedSkillShare), .skill-history-row button, .skill-history-more) {
+  border-color: #94a3b8;
+  background: #fff;
+  color: #1e293b;
 }
 
 @media (min-width: 1100px) {
-  /* In the desktop workspace, the mask is the sole vertical scroller.
-     Compact modal nested scrollers must not swallow wheel gestures over
-     help, catalog, both ranking pages, or the skill-history image preview. Mobile retains
-     the original independently scrolling modal body. */
+  .skill-history-choices,
+  .skill-history-actions {
+    max-width: 520px;
+  }
+
+  /* PCでは右側の作業領域全体がスクロールする。中の枠で止めない。 */
   body.admin-new-ui :is(#howToMask .howto-body, #songCatalogMask .song-catalog-body, #skillRankingMask .skill-ranking-body, #officialSkillRankingMask .official-ranking-body, #skillHistoryMask .skill-history-body) {
     flex: 0 0 auto;
     overflow: visible;
     overscroll-behavior: auto;
     scrollbar-gutter: auto;
-  }
-}
-
-body.admin-new-ui #skillHistoryList {
-  container-type: inline-size;
-  min-width: 0;
-}
-
-body.admin-new-ui #skillHistoryList .skill-history-summary {
-  overflow: hidden;
-}
-
-body.admin-new-ui #skillHistoryList .skill-history-date {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@container (max-width: 370px) {
-  body.admin-new-ui #skillHistoryList .skill-history-row.has-compare {
-    grid-template-columns: minmax(0,1fr) repeat(3,minmax(0,39px));
-    gap: 4px;
-  }
-
-  body.admin-new-ui #skillHistoryList .skill-history-row:not(.has-compare) {
-    grid-template-columns: minmax(0,1fr) repeat(2,minmax(0,39px));
-    gap: 4px;
-  }
-
-  body.admin-new-ui #skillHistoryList .skill-history-summary {
-    grid-column: auto;
-    padding-inline: 5px;
-    gap: 3px;
-    white-space: nowrap;
-    font-size: 10px;
-  }
-
-  body.admin-new-ui #skillHistoryList .skill-history-date {
-    flex: 1 1 auto;
-  }
-
-  body.admin-new-ui #skillHistoryList .skill-history-value {
-    flex: 0 0 auto;
-  }
-
-  body.admin-new-ui #skillHistoryList .skill-history-row :is(.skill-history-display, .skill-history-compare, .skill-history-delete) {
-    min-width: 0;
-    width: 100%;
-    padding-inline: 1px;
-    font-size: 10px;
-    white-space: nowrap;
   }
 }

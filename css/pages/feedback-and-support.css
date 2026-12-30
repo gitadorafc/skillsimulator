@@ -20,7 +20,6 @@
   font-weight: 900;
 }
 
-.feedback-body select,
 .feedback-body textarea {
   width: 100%;
   background: #111827;
@@ -30,29 +29,18 @@
   font: inherit;
 }
 
-.feedback-body select {
-  min-height: 44px;
-  padding: 8px 10px;
-}
-
 .feedback-body textarea {
-  min-height: 180px;
+  min-height: 140px;
   resize: vertical;
-  padding: 10px;
+  padding: 10px 12px;
+  font-size: 16px !important;
   line-height: 1.5;
 }
 
-.feedback-body .btn-submit {
-  width: 100%;
-  margin-top: 12px;
-  min-height: 44px;
-}
-
 .feedback-status {
-  min-height: 18px;
-  margin-top: 8px;
+  margin-top: 12px;
   color: #fca5a5;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .feedback-category {
@@ -63,7 +51,7 @@
   padding: 2px 5px;
   margin-right: 5px;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
 }
 
@@ -93,13 +81,12 @@
 
 .feedback-history-head strong {
   color: #f8fafc;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .feedback-history-head span {
-  color: #64748b;
-  font-size: 9px;
-  font-weight: 800;
+  color: #b6c2d2;
+  font-size: 13px;
 }
 
 .feedback-history {
@@ -131,8 +118,8 @@
 
 .feedback-history-message {
   color: #f8fafc;
-  font-size: 11px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.6;
   word-break: break-word;
 }
 
@@ -146,22 +133,22 @@
 
 .feedback-history-reply-label {
   margin-bottom: 4px;
-  color: #60a5fa;
-  font-size: 9px;
+  color: #7db4fb;
+  font-size: 13px;
   font-weight: 900;
 }
 
 .feedback-history-reply-message {
   color: #e2e8f0;
-  font-size: 11px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.6;
   word-break: break-word;
 }
 
 .feedback-history-empty {
   padding: 14px 8px;
-  color: #64748b;
-  font-size: 10px;
+  color: #b6c2d2;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -175,9 +162,9 @@ body.light-mode .feedback-history-head strong {
   -webkit-text-fill-color: #111827 !important;
 }
 
-body.light-mode .feedback-history-head span {
-  color: #64748b !important;
-  -webkit-text-fill-color: #64748b !important;
+body.light-mode :is(.feedback-history-head span, .feedback-optional, .feedback-history-empty) {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
 }
 
 body.light-mode .feedback-history-card {
@@ -211,7 +198,6 @@ body.light-mode .feedback-history-reply-message {
   -webkit-text-fill-color: #111827 !important;
 }
 
-/* app-menu-head側の34x34/20px指定を確実に打ち消す */
 .feedback-env-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -229,31 +215,6 @@ body.light-mode .feedback-history-reply-message {
   font: inherit;
 }
 
-.feedback-env-note {
-  margin-top: 5px;
-  color: #64748b;
-}
-
-body.light-mode .feedback-body input {
-  background: #fff !important;
-  color: #0f172a !important;
-  border-color: #94a3b8 !important;
-}
-
-body.light-mode .feedback-body input::placeholder {
-  color: #7b8798 !important;
-}
-
-body.light-mode .feedback-env-note {
-  color: #64748b;
-}
-
-@media (max-width: 420px) {
-  .feedback-env-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* 支援画面は要望・不具合報告等と同じダイアログ外観を使用 */
 .support-dialog {
   border: 1px solid #475569;
@@ -265,17 +226,6 @@ body.light-mode .feedback-env-note {
   overflow-y: auto !important;
 }
 
-.support-ofuse-button {
-  border-radius: 9px;
-  font-weight: 900;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-height: 46px !important;
-  margin-top: 4px !important;
-  text-decoration: none !important;
-}
-
 body.light-mode .support-dialog {
   border-color: #94a3b8 !important;
   background: #fff !important;
@@ -283,11 +233,10 @@ body.light-mode .support-dialog {
 }
 
 .support-dialog-body {
-  padding: 16px 18px 18px !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 14px !important;
-  font-size: 13px !important;
+  font-size: 15px !important;
   line-height: 1.7 !important;
 }
 
@@ -306,92 +255,46 @@ body.admin-new-ui :is(#featureSettingsMask .feature-setting-row strong, #mypageM
   line-height: 1.4;
 }
 
-body.admin-new-ui :is(#featureSettingsMask .feature-setting-row small, #mypageModal .section-note, #tagSettingsMask .tag-settings-body > p, #feedbackMask .feedback-env-note) {
+body.admin-new-ui :is(#featureSettingsMask .feature-setting-row small, #mypageModal .section-note, #tagSettingsMask .tag-settings-body > p) {
   font-size: 14px;
   line-height: 1.5;
 }
 
-/* Links use flex for centered text; action containers are independent of inputs. */
-body.admin-new-ui .admin-workspace-panel .support-ofuse-button {
-  display: inline-flex !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  line-height: 1 !important;
-  align-self: flex-end;
-  margin-top: 4px !important;
+.support-ofuse-button {
+  text-decoration: none;
 }
 
-body.admin-new-ui :is(#btnSaveTagSettings, #btnSubmitFeedback, #btnCopyOfficialRankingScript, .support-ofuse-button) {
-  width: max-content !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  min-height: 36px;
-  padding: 8px 14px !important;
-  margin-left: auto !important;
+.feedback-optional {
+  color: #b6c2d2;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-body.admin-new-ui #feedbackMask .feedback-env-grid {
-  gap: 12px 10px;
-  align-items: start;
-  margin-top: 14px;
-}
-
-body.admin-new-ui #feedbackMask .feedback-env-grid > * {
-  min-width: 0;
-  margin: 0 !important;
-}
-
-body.admin-new-ui #feedbackMask .feedback-env-grid label {
-  margin: 0 0 7px !important;
-}
-
-/* Feedback history hierarchy: heading > supporting note > empty state.
-   Keep these styles scoped to the admin report dialog and both themes. */
-body.admin-new-ui #feedbackMask .feedback-history-head strong {
-  font-size: 16px;
-  line-height: 1.4;
-  font-weight: 900;
-}
-
-body.admin-new-ui #feedbackMask .feedback-history-head span {
-  font-size: 12px;
-  line-height: 1.45;
-  font-weight: 700;
-}
-
-body.admin-new-ui #feedbackMask .feedback-history-empty {
-  font-size: 12px;
-  line-height: 1.5;
+body.admin-new-ui #feedbackMask .feedback-body > label {
+  margin: 16px 0 7px;
 }
 
 body.admin-new-ui #feedbackMask :is(#feedbackDevice, #feedbackBrowser) {
   padding: 0 12px !important;
+  font-size: 16px;
 }
 
-@media (max-width: 420px) {
-  body.admin-new-ui #feedbackMask .feedback-env-grid {
-    grid-template-columns: minmax(0,1fr) !important;
-    row-gap: 12px;
-  }
+#feedbackStatus:empty {
+  display: none;
 }
 
-body.admin-new-ui #feedbackMask .feedback-body > label {
-  margin: 14px 0 7px !important;
+#btnSubmitFeedback {
+  margin-top: 16px !important;
 }
 
-body.admin-new-ui #feedbackMask .feedback-body > label:first-child {
-  margin-top: 0 !important;
+#feedbackCategory button:not(.active) {
+  border: 1px solid #475569;
 }
 
-body.admin-new-ui #feedbackMask .feedback-env-note {
-  margin-top: 8px;
+#feedbackCategory button.active {
+  -webkit-text-fill-color: #fff;
 }
 
-body.admin-new-ui #feedbackMask #feedbackStatus:empty {
-  display: none !important;
-}
-
-body.admin-new-ui #feedbackMask #btnSubmitFeedback {
-  margin-top: 10px !important;
+body.light-mode #feedbackCategory button:not(.active) {
+  border-color: #94a3b8;
 }

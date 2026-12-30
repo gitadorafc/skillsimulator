@@ -31,7 +31,7 @@ function showSkillHistoryListView() {
   releaseSkillHistoryPreview();
   $('skillHistoryPreviewView').classList.add('hidden');
   $('skillHistoryListView').classList.remove('hidden');
-  $('skillHistoryTitle').textContent = '現在のスキル対象を共有・保存';
+  $('skillHistoryTitle').textContent = '共有・保存';
   $('skillHistoryContext').textContent = '';
   $('btnCloseSkillHistory').textContent = '戻る';
 }
@@ -39,6 +39,8 @@ function showSkillHistoryListView() {
 function renderSkillHistoryList() {
   const list = $('skillHistoryList');
   list.innerHTML = renderSkillHistoryRows(skillHistoryRows, getTotalSkillRank);
+  const count = skillHistoryRows.length;
+  $('skillHistoryListTitle').textContent = `${skillHistoryInstrument}の保存履歴${count ? `　${count}件` : ''}`;
 }
 
 async function loadSkillHistory(reset = false) {
@@ -70,7 +72,7 @@ async function loadSkillHistory(reset = false) {
     skillHistoryOffset += rows.length;
     renderSkillHistoryList();
     moreButton.classList.toggle('hidden', rows.length < SKILL_HISTORY_PAGE_SIZE);
-    status.textContent = `${skillHistoryInstrument}の履歴 ${skillHistoryRows.length}件`;
+    status.textContent = '';
   } catch (error) {
     console.error('skill history load failed:', error);
     moreButton.classList.add('hidden');
@@ -102,9 +104,6 @@ export function closeSkillHistory(returnToMenu = false) {
 
 function updateSkillHistoryInstrument(instrument, reload = true) {
   skillHistoryInstrument = instrument === 'DM' ? 'DM' : 'GF';
-  if ($('skillHistoryListTitle')) {
-    $('skillHistoryListTitle').textContent = `保存履歴（${skillHistoryInstrument}）`;
-  }
   if (reload) loadSkillHistory(true).catch(console.error);
 }
 
@@ -217,6 +216,7 @@ async function openSkillHistoryPreview(snapshotId) {
     $('skillHistoryPreviewImage').src = skillHistoryPreviewUrl;
     $('skillHistoryListView').classList.add('hidden');
     $('skillHistoryPreviewView').classList.remove('hidden');
+    $('skillHistoryTitle').textContent = '保存したスキル対象';
     $('skillHistoryContext').textContent = `${snapshot.instrument} / ${formatSkillHistoryDate(snapshot.savedAt)} / ${Number(snapshot.total).toFixed(2)}`;
     status.textContent = '';
     document.querySelector('.skill-history-body')?.scrollTo({ top: 0, behavior: 'auto' });
@@ -249,7 +249,8 @@ async function openSkillHistoryComparison(snapshotId) {
     $('skillHistoryPreviewImage').src = skillHistoryPreviewUrl;
     $('skillHistoryListView').classList.add('hidden');
     $('skillHistoryPreviewView').classList.remove('hidden');
-    $('skillHistoryContext').textContent = `${baseline.instrument} / 現在と ${formatSkillHistoryDate(baseline.savedAt)} を比較`;
+    $('skillHistoryTitle').textContent = 'いまと比較';
+    $('skillHistoryContext').textContent = `${baseline.instrument} / ${formatSkillHistoryDate(baseline.savedAt)}との比較`;
     status.textContent = '';
     document.querySelector('.skill-history-body')?.scrollTo({ top: 0, behavior: 'auto' });
   } catch (error) {
@@ -305,7 +306,6 @@ export function bindSkillHistoryEvents() {
   $('btnCloseSkillHistory').addEventListener('click', () => {
     if (!$('skillHistoryPreviewView').classList.contains('hidden')) {
       showSkillHistoryListView();
-      $('skillHistoryStatus').textContent = `${skillHistoryInstrument}の履歴 ${skillHistoryRows.length}件`;
       return;
     }
     closeSkillHistory(true);
