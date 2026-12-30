@@ -1,7 +1,6 @@
 // メイン画面のタブ切り替えと、表示中タブの描画。
 import { $, hide, show } from '../utils/dom.js';
 import { showSiteDialog } from './dialogs.js';
-import { syncAdminPublicPulsePhase } from './pulse-animation.js';
 import { scrollMainPageTo, syncUserListHeaderVisibility } from './scroll.js';
 import { appState } from './state.js';
 import { formatSkill } from '../scores.js';
@@ -54,7 +53,7 @@ export function render() {
     show('viewSkill');
     renderSkill();
   }
-  requestAnimationFrame(() => { syncAdminTwoColumnViewport(); clampAdminTwoColumnTitles(); syncAdminPublicPulsePhase(); });
+  requestAnimationFrame(() => { syncAdminTwoColumnViewport(); clampAdminTwoColumnTitles(); });
 }
 
 export async function switchTab(tab) {

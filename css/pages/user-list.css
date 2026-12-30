@@ -1,14 +1,5 @@
 /* ユーザー一覧。 */
 
-@keyframes skill-sparkle-row-glow {
-  0%, 100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1.18);
-  }
-}
-
 /* VERSIONを左上、GF/DMをその右へ */
 .user-header-row {
   background: #111827;
@@ -19,31 +10,6 @@
   gap: 8px !important;
   min-height: 48px;
   padding: 4px 8px !important;
-}
-
-/* プレイヤーリストは枠内光点を使わず、行の枠とスキル文字だけを発光させる。 */
-.user-list-row-sparkle-rainbow {
-  position: relative !important;
-  overflow: hidden !important;
-  border-color: #ff2d8d !important;
-  background: linear-gradient(90deg,rgba(0,119,255,.20),rgba(214,44,255,.16),rgba(255,45,141,.12),#111827 58%) !important;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03),0 0 9px rgba(236,72,153,.16) !important;
-  animation: skill-sparkle-row-glow var(--skill-sparkle-cycle) ease-in-out infinite !important;
-}
-
-body.light-mode .user-list-row-sparkle-rainbow,
-body.light-mode .user-list-row-sparkle-rainbow:active {
-  border: 2px solid #db2777 !important;
-  background: linear-gradient(90deg,rgba(219,39,119,.16),rgba(124,58,237,.13),rgba(14,165,233,.11),#d8dde5 65%) !important;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.62) !important;
-  animation: none !important;
-  filter: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:not(.light-mode) .user-list-row-sparkle-rainbow {
-    animation: skill-sparkle-row-glow var(--skill-sparkle-cycle) ease-in-out infinite !important;
-  }
 }
 
 .users-toolbar {
@@ -445,15 +411,6 @@ body.light-mode #userListPager .user-pager-jump select {
   }
 }
 
-/* 後段のライトモード共通指定より9500帯を優先する。 */
-body.light-mode .user-list-row.user-list-row-sparkle-rainbow,
-body.light-mode .user-list-row.user-list-row-sparkle-rainbow:active {
-  border: 2px solid #db2777 !important;
-  background: linear-gradient(90deg,rgba(219,39,119,.16),rgba(124,58,237,.13),rgba(14,165,233,.11),#d8dde5 65%) !important;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.62) !important;
-  animation: none !important;
-}
-
 /* ユーザー一覧の一覧下地を1色にする。 */
 body.light-mode #viewUsers #userList,
 body.light-mode #viewUsers #userListPager {
@@ -463,9 +420,7 @@ body.light-mode #viewUsers #userListPager {
 }
 
 body.light-mode #viewUsers .user-list-row,
-body.light-mode #viewUsers .user-list-row:active,
-body.light-mode #viewUsers .user-list-row.user-list-row-sparkle-rainbow,
-body.light-mode #viewUsers .user-list-row.user-list-row-sparkle-rainbow:active {
+body.light-mode #viewUsers .user-list-row:active {
   background: #fff !important;
   background-color: #fff !important;
   background-image: none !important;
@@ -490,18 +445,8 @@ body:not(.light-mode) #viewUsers .user-list-row:active {
   filter: none !important;
 }
 
-/* 9500ユーザー行の赤・ピンク系の枠と背景だけを外し、文字演出は維持する。 */
-body:not(.light-mode) #viewUsers .user-list-row.user-list-row-sparkle-rainbow,
-body:not(.light-mode) #viewUsers .user-list-row.user-list-row-sparkle-rainbow:active {
-  border: 1px solid #475569 !important;
-  background: var(--app-dark-user-list-bg) !important;
-  background-color: var(--app-dark-user-list-bg) !important;
-  background-image: none !important;
-  animation: none !important;
-}
-
-/* 内部スクロール中は高負荷な明滅だけを止め、スクロール停止後に再開する。 */
-body.app-scroll-layout.app-scrolling :is(#appScreen > .p-container, .user-detail-body, .admin-body) :is(.score-rank-sparkle-rainbow, .score-rank-deep-rainbow, .score-rank-rainbow, .user-list-row-sparkle-rainbow, .skill-box-sparkle-rainbow) {
+/* 内部スクロール中は負荷を下げるため虹の流れを止め、止まったら再開する。 */
+body.app-scroll-layout.app-scrolling .score-rank-sparkle-rainbow {
   animation-play-state: paused !important;
 }
 
@@ -599,6 +544,12 @@ body.light-mode #viewUsers .user-list-head {
   font-weight: 700;
   text-align: center;
   white-space: nowrap;
+}
+
+/* 名前の見出しだけ、下に並ぶ名前と左端をそろえる。 */
+.user-list-head button[data-user-sort="name"] {
+  padding-left: 1px;
+  text-align: left;
 }
 
 /* 並び順の印は幅を取らせず、見出しの文字を列の中央に保つ。 */
@@ -718,10 +669,6 @@ body.light-mode #viewUsers .user-list-row {
   body #viewUsers .user-list-skill-value {
     font-size: 13.5px !important;
   }
-}
-
-body.admin-new-ui.app-scroll-layout.app-scrolling :is(#viewSkill, #viewAllManage, #userDetailSkill, #userDetailRecords) :is(.score-rank-sparkle-rainbow, .score-rank-deep-rainbow, .score-rank-rainbow, .user-list-row-sparkle-rainbow, .skill-box-sparkle-rainbow, .ar-record.skill-row-sparkle-rainbow) {
-  animation-play-state: running !important;
 }
 
 body.admin-new-ui.light-mode .favorite-toggle {

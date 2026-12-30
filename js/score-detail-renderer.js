@@ -76,7 +76,7 @@ export function renderRateComparisonRows(rows) {
   }
 
   return rows.map(row => {
-    const skillClass = `skill-box-${getSongSkillRank(Number(row.skill) || 0)}`;
+    const skillClass = `score-rank-${getSongSkillRank(Number(row.skill) || 0)}`;
     // Same bear-medal icon as the registered-song cards. Empty FCs keep their column.
     const fcType = Number(row.achievement_rate) === 100
       ? 'EXC'
@@ -88,7 +88,7 @@ export function renderRateComparisonRows(rows) {
         <div class="rate-rival-option">${getOptionBadgeMarkup(row.play_option)}</div>
         <div class="rate-value">${formatRate(row.achievement_rate)}%</div>
         <div class="rate-rival-fc">${fcMarkup}</div>
-        <div class="rate-skill ${skillClass}"><span class="dc-skill-value">${formatSkill(row.skill)}</span></div>
+        <div class="rate-skill"><span class="dc-skill-value ${skillClass}">${formatSkill(row.skill)}</span></div>
       </div>`;
   }).join('');
 }
