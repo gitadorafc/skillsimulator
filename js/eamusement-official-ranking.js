@@ -9,7 +9,14 @@
   // 公式のライバル検索では本人が検索結果に含まれないため、公式ページに表示された本人のスキルを補完する。
   const OPERATOR_NAME = 'FIZZ';
   const MAX_REQUESTS = 320;
+  // 1ページずつ読むときの通信の間隔。
   const MIN_REQUEST_INTERVAL_MS = 350;
+  // 数ページを同時に読むときの、同時の数と通信の間隔。公式サイトに負担をかけないよう、これ以上増やさない。
+  const PARALLEL_READERS = 3;
+  const PARALLEL_INTERVAL_MS = 150;
+  let requestInterval = MIN_REQUEST_INTERVAL_MS;
+  // 公式サイトが混雑（429 / 503）を返したか、同時に読んで食い違いや失敗があった。以後は1ページずつ読む。
+  let readOneByOne = false;
   let nextSearchAt = 0;
   // 公開用（anon）キー。サイトの js/config.js と同じ値を使用し、秘密鍵は使用しない。
   const supabaseEndpoint = 'https://nokpcryawiitvpzmvfrd.supabase.co';
@@ -160,18 +167,23 @@
   }
 
   // 通信断や一時的なエラーは2回までやり直す。1回の失敗で、それまでの取得をすべて無駄にしないため。
-  // やり直しも含めて、公式サイトへの通信はMIN_REQUEST_INTERVAL_MS以上あける。
+  // やり直しも含めて、公式サイトへの通信はrequestInterval以上あける。
   async function fetchDocument(url, options, failureMessage) {
     for (let attempt = 1; ; attempt++) {
-      const remaining = nextSearchAt - Date.now();
-      if (remaining > 0) await wait(remaining);
-      nextSearchAt = Date.now() + MIN_REQUEST_INTERVAL_MS;
+      // 同時に読むときも間隔が守られるよう、待つ前に自分の順番を取る。
+      const startAt = Math.max(Date.now(), nextSearchAt);
+      nextSearchAt = startAt + requestInterval;
+      if (startAt > Date.now()) await wait(startAt - Date.now());
       let reason = '通信エラー';
       let retryable = true;
       try {
         const response = await fetch(url, options);
         if (response.ok) return new DOMParser().parseFromString(await response.text(), 'text/html');
         reason = response.status;
+        if (response.status === 429 || response.status === 503) {
+          readOneByOne = true;
+          requestInterval = MIN_REQUEST_INTERVAL_MS;
+        }
         retryable = [408, 429, 500, 502, 503, 504].includes(response.status);
       } catch (error) {
         console.warn('official ranking request failed:', error);
@@ -194,10 +206,130 @@
     return parseRows(await fetchDocument(url, options, '検索に失敗しました'));
   }
 
+  // 1回の検索結果を足す。同じ名前・同じスキルの別人も、結果の中で何人目かで区別する。
+  function addRows(found, rows, floor, upper) {
+    const occurrences = new Map();
+    for (const row of rows) {
+      if (row.skill < floor || row.skill >= upper) continue;
+      const nameAndSkill = rowKey(row);
+      const occurrence = (occurrences.get(nameAndSkill) || 0) + 1;
+      occurrences.set(nameAndSkill, occurrence);
+      found.set(`${nameAndSkill}\u0000${occurrence}`, row);
+    }
+  }
+
+  const rowKey = row => `${row.playerName}\u0000${row.skill.toFixed(2)}`;
+  const highestSkill = rows => Math.max(...rows.map(row => row.skill));
+
+  // 同じ所から上を読んだ2つの結果が食い違っていないか。両方に載るはずの範囲だけを比べる。
+  function assertSameRows(rowsA, rowsB, from) {
+    const missing = (source, other) => {
+      const limit = other.length < 20 ? Infinity : highestSkill(other);
+      const keys = new Set(other.map(rowKey));
+      return source.some(row => row.skill >= from && row.skill < limit && !keys.has(rowKey(row)));
+    };
+    if (missing(rowsA, rowsB) || missing(rowsB, rowsA)) throw new Error('同時に読んだ検索結果が食い違いました。');
+  }
+
+  // スキル100ごとの範囲を、PARALLEL_READERSつまで同時に読む。
+  // 公式サイトが別の検索の結果を返しても気づけるように、すべてのページをほかのページとつき合わせる。
+  // ・範囲の中では、前のページの最後の人が次のページにも載るように読む。
+  // ・範囲の最初のページは、1つ下の範囲の最後のページと重なる部分が同じかを比べる。
+  // ・いちばん下の範囲の最初のページは、最後に単独で読み直して比べる。
+  // 食い違いや失敗があればエラーにし、呼び出し側が1ページずつ読み直す。
+  async function collectParallel(prepared, report) {
+    const bands = [];
+    let nextIndex = 0;
+    let requestCount = 0;
+    let stopped = false;
+    let result = null;
+
+    async function searchCounted(cursor) {
+      if (++requestCount > MAX_REQUESTS) throw new Error('通信上限に達しました。');
+      return search(prepared, cursor);
+    }
+
+    async function readBand(index) {
+      const floor = START_SKILL - index * BAND_SIZE;
+      const upper = index ? floor + BAND_SIZE : Infinity;
+      const pages = [];
+      let cursor = floor;
+      while (!stopped) {
+        const rows = await searchCounted(cursor);
+        const previous = pages[pages.length - 1];
+        if (previous && !previous.filter(row => row.skill === cursor).every(row => rows.some(item => rowKey(item) === rowKey(row)))) {
+          throw new Error('同時に読んだ検索結果がつながりませんでした。');
+        }
+        pages.push(rows);
+        if (rows.length < 20) break;
+        const highest = highestSkill(rows);
+        if (highest >= upper) break;
+        if (highest <= cursor) throw new Error('検索結果の続きを読めませんでした。');
+        cursor = highest;
+      }
+      return { floor, upper, pages };
+    }
+
+    // 上から続けて読み終えた範囲だけで、必要な人数がそろったかを調べる。
+    function completeBands() {
+      const found = new Map();
+      for (const band of bands) {
+        if (!band) break;
+        band.pages.forEach(rows => addRows(found, rows, band.floor, band.upper));
+        if (found.size >= MAX_ROWS || band.floor === 0) return { found, lastBand: band };
+      }
+      report(found.size, requestCount);
+      return null;
+    }
+
+    async function runReader(readerIndex) {
+      while (!stopped && !(readOneByOne && readerIndex > 0)) {
+        const index = nextIndex++;
+        if (START_SKILL - index * BAND_SIZE < 0) return;
+        const band = await readBand(index);
+        if (stopped) return;
+        bands[index] = band;
+        for (const [higher, lower] of [[bands[index - 1], band], [band, bands[index + 1]]]) {
+          if (higher && lower) assertSameRows(lower.pages[lower.pages.length - 1], higher.pages[0], higher.floor);
+        }
+        result = completeBands();
+        if (result) stopped = true;
+      }
+    }
+
+    requestInterval = PARALLEL_INTERVAL_MS;
+    try {
+      const outcomes = await Promise.allSettled(Array.from({ length: PARALLEL_READERS }, (_, index) =>
+        runReader(index).catch(error => { stopped = true; throw error; })));
+      const failure = outcomes.find(outcome => outcome.status === 'rejected');
+      if (failure) throw failure.reason;
+    } finally {
+      requestInterval = MIN_REQUEST_INTERVAL_MS;
+    }
+    assertSameRows(await searchCounted(result.lastBand.floor), result.lastBand.pages[0], result.lastBand.floor);
+    return result.found;
+  }
+
+  const topRows = found => [...found.values()].sort((a, b) => b.skill - a.skill).slice(0, MAX_ROWS);
+
   async function collect(instrument) {
     const instrumentOffset = instrument === 'DM' ? 50 : 0;
     updateProgress({ status: `${instrument}：検索画面を確認中`, detail: 'ログイン状態を確認しています。', percent: instrumentOffset });
     const prepared = await prepareInstrument(instrument);
+    if (!readOneByOne) {
+      try {
+        const found = await collectParallel(prepared, (count, requests) => updateProgress({
+          status: `${instrument}：ランキング取得中`,
+          detail: `${Math.min(count, MAX_ROWS)} / ${MAX_ROWS}名　通信 ${requests}回`,
+          percent: instrumentOffset + Math.min(50, count / MAX_ROWS * 50)
+        }));
+        return { rows: topRows(found), ownSkill: prepared.ownSkill, parallel: true };
+      } catch (error) {
+        readOneByOne = true;
+        console.warn(`${instrument}: falling back to one page at a time:`, error);
+        updateProgress({ status: `${instrument}：1ページずつ読み直します`, detail: '念のため、確実な方法で最初から取得します。', percent: instrumentOffset });
+      }
+    }
     const found = new Map();
     let upper = Infinity;
     let floor = START_SKILL;
@@ -214,14 +346,7 @@
         });
         const rows = await search(prepared, cursor);
         requestCount += 1;
-        const occurrences = new Map();
-        for (const row of rows) {
-          if (row.skill < floor || row.skill >= upper) continue;
-          const nameAndSkill = `${row.playerName}\u0000${row.skill.toFixed(2)}`;
-          const occurrence = (occurrences.get(nameAndSkill) || 0) + 1;
-          occurrences.set(nameAndSkill, occurrence);
-          found.set(`${nameAndSkill}\u0000${occurrence}`, row);
-        }
+        addRows(found, rows, floor, upper);
         updateProgress({
           status: `${instrument}：ランキング取得中`,
           detail: `${Math.min(found.size, MAX_ROWS)} / ${MAX_ROWS}名　検索値 ${cursor.toFixed(2)}　通信 ${requestCount}回`,
@@ -242,8 +367,9 @@
       throw new Error(`${instrument}は通信上限に達したため保存しませんでした（${found.size}名）。`);
     }
     return {
-      rows: [...found.values()].sort((a, b) => b.skill - a.skill).slice(0, MAX_ROWS),
-      ownSkill: prepared.ownSkill
+      rows: topRows(found),
+      ownSkill: prepared.ownSkill,
+      parallel: false
     };
   }
 
@@ -289,25 +415,31 @@
   }
 
   (async () => {
+    let wakeLock = null;
     try {
       updateProgress({ status: '管理者確認中', detail: '開いたSkill Simulatorの画面でログイン状態を確認しています。', percent: 0 });
       const authorization = await awaitRankingToken();
       importToken = authorization?.token;
       if (!/^[0-9a-f-]{36}$/i.test(importToken || '')) throw new Error('取込トークンを取得できませんでした。');
+      // 取得中に画面が消えて止まらないようにする。使えないブラウザでは何もしない。
+      navigator.wakeLock?.request('screen').then(lock => { wakeLock = lock; }).catch(() => {});
       const rankings = {};
+      const slowInstruments = [];
       for (const instrument of ['GF', 'DM']) {
-        const { rows, ownSkill } = await collect(instrument);
+        const { rows, ownSkill, parallel } = await collect(instrument);
+        if (!parallel) slowInstruments.push(instrument);
         if (!rows.length) throw new Error(`${instrument}の検索結果を取得できませんでした。`);
         rankings[instrument] = includeOperator(rows, instrument, ownSkill);
       }
       const data = { schemaVersion: 1, versionSlug: VERSION_SLUG, capturedAt: new Date().toISOString(), rankings };
       updateProgress({ status: 'サイトへ反映中', detail: 'GF・DMの取得結果を保存しています。', percent: 99 });
       await sendToSimulator(data);
-      finishProgress(`GF ${rankings.GF.length}名 / DM ${rankings.DM.length}名をスキルシミュレーターへ直接反映しました。`);
+      finishProgress(`GF ${rankings.GF.length}名 / DM ${rankings.DM.length}名をスキルシミュレーターへ直接反映しました。${slowInstruments.length ? `（${slowInstruments.join('・')}は1ページずつ読みました）` : ''}`);
     } catch (error) {
       console.error(error);
       finishProgress(error?.message || String(error), true);
     } finally {
+      wakeLock?.release().catch(() => {});
       window.__gitadoraOfficialRankingRunning = false;
     }
   })();
