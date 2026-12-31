@@ -21,6 +21,14 @@ let allScoreChunkResults = new Map();
 // 同期で受け取ったパート。履歴を自動保存する機種の判定に使う。
 let allScoreSyncParts = new Set();
 
+function beginAllScoreSync(syncId, source) {
+  allScoreSyncId = syncId;
+  allScoreSyncPopup = source;
+  allScoreSyncParts = new Set();
+  allScoreSyncTotals = { received: 0, saved: 0, requested: 0, pending: 0, skipped: 0 };
+  allScoreChunkResults = new Map();
+}
+
 async function saveAllScoreSyncChunk(records) {
   const rows = normalizeSkillSyncRecords(records, PARTS, normalizeSongTitle);
   if (!rows.length) return { saved: 0, requested: 0, pending: 0, skipped: records.length || 0 };
@@ -61,11 +69,7 @@ async function handleOfficialSyncRequest(event) {
     if (!instruments.length) throw new Error('GF / DM のどちらかを選択してください。');
     if (!validateOfficialSyncRanges(data, instruments)) throw new Error('難易度幅の指定が正しくありません。');
 
-    allScoreSyncId = syncId;
-    allScoreSyncPopup = event.source;
-    allScoreSyncParts = new Set();
-    allScoreSyncTotals = { received: 0, saved: 0, requested: 0, pending: 0, skipped: 0 };
-    allScoreChunkResults = new Map();
+    beginAllScoreSync(syncId, event.source);
     setSkillSyncStatus('公式サイト側で全曲同期を開始しました。完了まで公式サイトの進捗画面を閉じないでください。', 'running');
     event.source?.postMessage({ type:'GITADORA_OFFICIAL_SYNC_READY', syncId }, EAMUSEMENT_ORIGIN);
   } catch (error) {
@@ -135,11 +139,24 @@ async function handleAllScoreSyncMessage(event) {
     return;
   }
 
+  // 公式サイト側で同期が止まった。それまでに届いた分は保存済みなので、画面に反映する。
+  if (data.type === 'GITADORA_ALL_SCORE_SYNC_ABORT') {
+    appState.skillSyncInProgress = false;
+    allScoreSyncPopup = null;
+    allScoreSyncId = '';
+    setSkillSyncStatus(
+      `同期に失敗しました: ${data.error || '不明なエラー'}` +
+      (allScoreSyncTotals.saved ? `\n途中までの${allScoreSyncTotals.saved}件は登録しました。` : ''),
+      'error'
+    );
+    await loadScores({ silent: true, fresh: true });
+    return;
+  }
+
   if (data.type === 'GITADORA_ALL_SCORE_SYNC_DONE') {
     let comparisons = [];
     try {
-      await recordMyActivity('SYNC');
-      const scoresAreFresh = await loadScores({ fresh: true });
+      const [scoresAreFresh] = await Promise.all([loadScores({ fresh: true }), recordMyActivity('SYNC')]);
       const summary = `同期完了：取得 ${allScoreSyncTotals.received}件 / 登録・更新 ${allScoreSyncTotals.saved}件` +
         (allScoreSyncTotals.requested ? ` / 登録依頼 ${allScoreSyncTotals.requested}件` : '') +
         (allScoreSyncTotals.skipped ? ` / スキップ ${allScoreSyncTotals.skipped}件` : '') +
@@ -190,10 +207,7 @@ export async function processOfficialSyncBridgeRequest() {
     if (String(payload.slug || '') !== getEamusementSlug()) {
       throw new Error('選択中のGITADORAバージョンと公式サイトのバージョンが一致しません。');
     }
-    allScoreSyncId = payload.syncId;
-    allScoreSyncPopup = window.opener;
-    allScoreSyncParts = new Set();
-    allScoreSyncTotals = { received: 0, saved: 0, requested: 0, pending: 0, skipped: 0 };
+    beginAllScoreSync(payload.syncId, window.opener);
     window.opener.postMessage({
       type:'GITADORA_OFFICIAL_SYNC_READY',
       syncId:payload.syncId

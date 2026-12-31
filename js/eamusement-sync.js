@@ -190,46 +190,89 @@
     return box;
   }
 
+  // 通信断や一時的なエラーは、少し待って2回までやり直す。
+  async function fetchPageHtml(url, label) {
+    for (let attempt = 1; ; attempt++) {
+      let status = 0;
+      try {
+        const response = await fetch(url, { credentials:'include', cache:'no-store' });
+        if (response.ok) return await response.text();
+        status = response.status;
+      } catch (_) {
+        // 通信断。下でやり直す。
+      }
+      const retryable = !status || [408,429,500,502,503,504].includes(status);
+      if (!retryable || attempt === 3) throw new Error(`${label} の取得に失敗しました。${status ? `（HTTP ${status}）` : ''}`);
+      await new Promise(resolve => setTimeout(resolve, 800 * attempt));
+    }
+  }
+
+  async function fetchSkillTargetPage([instrument, category, gtype, stype]) {
+    const html = await fetchPageHtml(
+      `/game/gfdm/${VERSION_SLUG}/p/playdata/skill.html?gtype=${gtype}&stype=${stype}`, `${instrument} ${category}`);
+    if (html.includes('e-amusementへのログインが必要') || html.includes('ログインした状態で')) {
+      throw new Error('e-amusementへのログインが必要です。');
+    }
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const rows = [...doc.querySelectorAll('tr')]
+      .filter(row => row.querySelector('.achive_cell') && row.querySelector('.music_seq_box'))
+      .slice(0,25);
+    const records = [];
+    for (const row of rows) {
+      const title = (row.querySelector('.title img[alt]')?.getAttribute('alt') || row.querySelector('.title .text_link')?.textContent || '').trim();
+      const seqBox = row.querySelector('.music_seq_box');
+      const partEl = seqBox?.querySelector('[class*="part_"]');
+      const diffEl = seqBox?.querySelector('[class*="diff_"]');
+      const partName = [...(partEl?.classList || [])].find(c => c.startsWith('part_'))?.slice(5);
+      const diffName = [...(diffEl?.classList || [])].find(c => c.startsWith('diff_'))?.slice(5);
+      const part = PART_MAP[partName];
+      const diff = DIFF_MAP[diffName];
+      const rate = parseFloat((row.querySelector('.achive_cell')?.textContent || '').replace('%','').trim());
+      const level = parseFloat((row.querySelector('.diff_cell')?.textContent || '').trim());
+      if (title && part && diff && Number.isFinite(rate) && Number.isFinite(level)) {
+        records.push({ title, part:`${diff}-${part}`, rate, level, instrument, category });
+      }
+    }
+    return { instrument, category, records, rowCount:rows.length };
+  }
+
+  // 機種とパートが合い、同じ機種のHOTとOTHERに同じ譜面がなければ、正しいページを読めている。
+  function arePagesConsistent(pages) {
+    const seen = new Set();
+    return pages.every(page => page.records.every(record => {
+      const key = `${record.title}\u0000${record.part}`;
+      if (record.part.endsWith('-D') !== (page.instrument === 'DM') || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }));
+  }
+
   async function runSkillTargetSync(instruments = ['GF','DM']) {
     const targets = [
       ['GF','HOT','gf',1], ['GF','OTHER','gf',0], ['DM','HOT','dm',1], ['DM','OTHER','dm',0]
     ].filter(([instrument]) => instruments.includes(instrument));
-    const records = [];
-    const counts = {};
     const box = ensureSimpleProgress('GITADORA スキル同期を開始します…');
 
     try {
-      for (let i=0; i<targets.length; i++) {
-        const [instrument, category, gtype, stype] = targets[i];
-        box.textContent = `取得中… ${instrument} ${category} (${i+1}/${targets.length})`;
-        const url = `/game/gfdm/${VERSION_SLUG}/p/playdata/skill.html?gtype=${gtype}&stype=${stype}`;
-        const response = await fetch(url, { credentials:'include', cache:'no-store' });
-        if (!response.ok) throw new Error(`${instrument} ${category} の取得に失敗しました。`);
-        const html = await response.text();
-        if (html.includes('e-amusementへのログインが必要') || html.includes('ログインした状態で')) {
-          throw new Error('e-amusementへのログインが必要です。');
-        }
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        const rows = [...doc.querySelectorAll('tr')]
-          .filter(row => row.querySelector('.achive_cell') && row.querySelector('.music_seq_box'))
-          .slice(0,25);
-        counts[`${instrument}_${category}`] = rows.length;
-        for (const row of rows) {
-          const title = (row.querySelector('.title img[alt]')?.getAttribute('alt') || row.querySelector('.title .text_link')?.textContent || '').trim();
-          const seqBox = row.querySelector('.music_seq_box');
-          const partEl = seqBox?.querySelector('[class*="part_"]');
-          const diffEl = seqBox?.querySelector('[class*="diff_"]');
-          const partName = [...(partEl?.classList || [])].find(c => c.startsWith('part_'))?.slice(5);
-          const diffName = [...(diffEl?.classList || [])].find(c => c.startsWith('diff_'))?.slice(5);
-          const part = PART_MAP[partName];
-          const diff = DIFF_MAP[diffName];
-          const rate = parseFloat((row.querySelector('.achive_cell')?.textContent || '').replace('%','').trim());
-          const level = parseFloat((row.querySelector('.diff_cell')?.textContent || '').trim());
-          if (title && part && diff && Number.isFinite(rate) && Number.isFinite(level)) {
-            records.push({ title, part:`${diff}-${part}`, rate, level, instrument, category });
-          }
+      let finished = 0;
+      const showCount = () => { box.textContent = `取得中… (${finished}/${targets.length})`; };
+      showCount();
+      let pages = await Promise.all(targets.map(async target => {
+        const page = await fetchSkillTargetPage(target);
+        finished++;
+        showCount();
+        return page;
+      }));
+      // 同時に読んだせいで別のページの内容が返ったときは、1ページずつ読み直す。
+      if (!arePagesConsistent(pages)) {
+        pages = [];
+        for (const target of targets) {
+          box.textContent = `取得中… ${target[0]} ${target[1]} (${pages.length+1}/${targets.length})`;
+          pages.push(await fetchSkillTargetPage(target));
         }
       }
+      const records = pages.flatMap(page => page.records);
+      const counts = Object.fromEntries(pages.map(page => [`${page.instrument}_${page.category}`, page.rowCount]));
       box.textContent = `取得完了：${records.length}件。Skill Simulatorへ戻ります…`;
       const payload = { type:'GITADORA_SKILL_SYNC', version:2, eamusement_slug:VERSION_SLUG, records, counts, instruments };
       location.href = RETURN_URL + '#skill-sync=' + encodeURIComponent(JSON.stringify(payload));

@@ -116,8 +116,7 @@ export async function importSkillSyncRecords(payload) {
       )
     });
 
-    await recordMyActivity('SYNC');
-    const scoresAreFresh = await loadScores({ fresh: true });
+    const [scoresAreFresh] = await Promise.all([loadScores({ fresh: true }), recordMyActivity('SYNC')]);
     history = await saveSyncHistory(new Set(rows.map(row => row.part)), scoresAreFresh);
 
     const countText = formatSkillSyncCountText(payload?.counts, rows.length);
