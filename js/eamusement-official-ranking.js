@@ -159,11 +159,31 @@
     return skill;
   }
 
+  // 通信断や一時的なエラーは2回までやり直す。1回の失敗で、それまでの取得をすべて無駄にしないため。
+  // やり直しも含めて、公式サイトへの通信はMIN_REQUEST_INTERVAL_MS以上あける。
+  async function fetchDocument(url, options, failureMessage) {
+    for (let attempt = 1; ; attempt++) {
+      const remaining = nextSearchAt - Date.now();
+      if (remaining > 0) await wait(remaining);
+      nextSearchAt = Date.now() + MIN_REQUEST_INTERVAL_MS;
+      let reason = '通信エラー';
+      let retryable = true;
+      try {
+        const response = await fetch(url, options);
+        if (response.ok) return new DOMParser().parseFromString(await response.text(), 'text/html');
+        reason = response.status;
+        retryable = [408, 429, 500, 502, 503, 504].includes(response.status);
+      } catch (error) {
+        console.warn('official ranking request failed:', error);
+      }
+      if (!retryable || attempt === 3) throw new Error(`${failureMessage} (${reason})`);
+      await wait(2000 * attempt);
+    }
+  }
+
   async function prepareInstrument(instrument) {
     const pageUrl = baseUrl(instrument);
-    const response = await fetch(pageUrl, { credentials: 'include' });
-    if (!response.ok) throw new Error(`${instrument}の検索画面を開けませんでした (${response.status})`);
-    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const doc = await fetchDocument(pageUrl, { credentials: 'include' }, `${instrument}の検索画面を開けませんでした`);
     const form = findSearchForm(doc);
     if (!form) throw new Error(`${instrument}のスキル検索フォームを検出できませんでした。ログイン状態を確認してください。`);
     return { pageUrl, form, ownSkill: readOfficialOwnSkill(doc, instrument) };
@@ -171,13 +191,7 @@
 
   async function search(prepared, skill) {
     const { url, options } = buildRequest(prepared.form, skill, prepared.pageUrl);
-    const remaining = nextSearchAt - Date.now();
-    if (remaining > 0) await wait(remaining);
-    nextSearchAt = Date.now() + MIN_REQUEST_INTERVAL_MS;
-    const response = await fetch(url, options);
-    if (!response.ok) throw new Error(`検索に失敗しました (${response.status})`);
-    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-    return parseRows(doc);
+    return parseRows(await fetchDocument(url, options, '検索に失敗しました'));
   }
 
   async function collect(instrument) {

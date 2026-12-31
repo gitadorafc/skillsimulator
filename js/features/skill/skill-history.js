@@ -462,19 +462,24 @@ export async function saveSkillHistoryAfterSync(instruments) {
   // 保存中に画面が操作されても、同期直後の内容を使う。
   const targets = instruments.map(captureCurrentTarget).filter(Boolean);
   const result = { saved: [], failed: [], comparisons: [] };
-  for (const current of targets) {
-    const { instrument } = current;
+  // GFとDMは互いに関係しないので同時に保存する。結果はいつもGF・DMの順にそろえる。
+  const outcomes = await Promise.all(targets.map(async current => {
     try {
-      const { latestId: oldId, unchanged } = await checkLatestHistory(current);
-      if (unchanged) continue;
-      await saveSkillHistory(current);
-      result.saved.push(instrument);
-      // 初めての保存では比べる相手がないので、比較は出さない。
-      if (oldId) result.comparisons.push({ instrument, versionName: current.versionName, oldId, current });
+      const { latestId, unchanged } = await checkLatestHistory(current);
+      if (!unchanged) await saveSkillHistory(current);
+      return { current, saved: !unchanged, oldId: latestId };
     } catch (error) {
       console.error('skill history auto save failed:', error);
-      result.failed.push(instrument);
+      return { current, failed: true };
     }
+  }));
+  for (const { current, saved, failed, oldId } of outcomes) {
+    const { instrument } = current;
+    if (failed) result.failed.push(instrument);
+    if (!saved) continue;
+    result.saved.push(instrument);
+    // 初めての保存では比べる相手がないので、比較は出さない。
+    if (oldId) result.comparisons.push({ instrument, versionName: current.versionName, oldId, current });
   }
   // 表示中の機種を先に出す。完了のお知らせを読んでいる間に、画像を作り始めておく。
   result.comparisons.sort((a, b) => (b.instrument === activeInstrument) - (a.instrument === activeInstrument));

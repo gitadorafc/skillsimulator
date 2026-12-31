@@ -5,7 +5,11 @@
   const ORIGIN = 'https://p.eagate.573.jp';
   const APP_ORIGIN = 'https://gitadorafc.github.io';
   const PROGRESS_ID = '__gitadoraAllScoreSyncProgress';
-  const CONFIG = { CONCURRENCY: 10, RETRY_COUNT: 4, RETRY_WAIT_MS: 350, SEND_CHUNK_SIZE: 25 };
+  // MAX_REQUESTS: 公式サイトの曲のページを同時に読む数の上限。負担をかけないよう、これ以上増やさない。
+  const CONFIG = {
+    MAX_REQUESTS: 16, MAX_SONGS: 10, RETRY_COUNT: 4, RETRY_WAIT_MS: 500, REQUEST_TIMEOUT_MS: 30000,
+    BUSY_WAIT_MS: 1500, RECOVERY_SONGS: 5, MAX_OFFLINE_SONGS: 10, MAX_FAILED_RETRIES: 5, SEND_CHUNK_SIZE: 50
+  };
   const DIFF_MAP = { BASIC:'BSC', ADVANCED:'ADV', EXTREME:'EXT', MASTER:'MAS' };
   const DIFF_RANK = { BSC:1, ADV:2, EXT:3, MAS:4 };
 
@@ -243,38 +247,75 @@
     params.set(selectedName, selectedValue);
     return params;
   }
+  // 公式サイトが混雑（429 / 503）を返したら、全体を少し休ませ、同時に確認する曲数も半分にする。
+  // 読み込めるようになったら、RECOVERY_SONGS曲ごとに1曲ずつ元へ戻す。
+  const maxSongs = Math.min(CONFIG.MAX_SONGS, Math.floor(CONFIG.MAX_REQUESTS / instruments.length));
+  let songLimit = maxSongs;
+  let songsSinceBusy = 0;
+  let pausedUntil = 0;
+  function slowDown() {
+    if (Date.now() < pausedUntil) return;
+    pausedUntil = Date.now() + CONFIG.BUSY_WAIT_MS;
+    songLimit = Math.max(2, Math.floor(songLimit / 2));
+    songsSinceBusy = 0;
+  }
+  function speedUp() {
+    if (songLimit < maxSongs && ++songsSinceBusy % CONFIG.RECOVERY_SONGS === 0) songLimit++;
+  }
+
+  async function fetchText(url, init) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch(url, { credentials:'include', cache:'no-store', redirect:'follow', ...init, signal:controller.signal });
+      return { response, html:response.ok ? await response.text() : '' };
+    } catch (error) {
+      // 通信断と時間切れは、ブラウザごとに文言が違うのでここで再試行の対象にする。
+      const failure = new Error(controller.signal.aborted ? '通信が時間切れになりました' : '通信できませんでした', { cause:error });
+      failure.retryable = true;
+      failure.offline = true;
+      throw failure;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   // 通信断・429・サーバー側一時エラーだけ再試行する。
   // 認証切れなどをリトライで隠さないようHTTP状態も確認する。
-  async function fetchOfficialPage(url, init, label) {
+  async function fetchOfficialPage(url, init = {}, label = '', attempts = CONFIG.RETRY_COUNT) {
     let lastError;
-    for (let attempt = 1; attempt <= CONFIG.RETRY_COUNT; attempt++) {
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      while (Date.now() < pausedUntil) await sleep(pausedUntil - Date.now());
       try {
-        const response = await fetch(url, init);
+        const { response, html } = await fetchText(url, init);
         if (/\/gate\/p\/login|login\.html/i.test(response.url)) {
-          throw new Error(`${label}: 公式サイトからログアウトされています。再ログインしてください。`);
+          const error = new Error('公式サイトからログアウトされています。再ログインしてください。');
+          error.loggedOut = true;
+          throw error;
         }
         if (!response.ok) {
-          const error = new Error(`${label}: HTTP ${response.status}`);
+          if (response.status === 429 || response.status === 503) slowDown();
+          const error = new Error(`HTTP ${response.status}`);
           error.retryable = [408,429,500,502,503,504].includes(response.status);
           throw error;
         }
-        const doc = toDocument(await response.text());
+        const doc = toDocument(html);
         if (isOfficialErrorPage(doc)) {
-          const error = new Error(`${label}: 公式サイトが一時的なエラーを返しました`);
+          const error = new Error('公式サイトが一時的なエラーを返しました');
           error.retryable = true;
           throw error;
         }
         return { doc, responseUrl:response.url || url };
       } catch (error) {
         lastError = error;
-        const transient = error.retryable === true ||
-          (error.retryable !== false && /load failed|failed to fetch|networkerror|network request failed|timeout|connection/i.test(String(error.message || error)));
-        if (!transient || attempt === CONFIG.RETRY_COUNT) break;
-        updateProgress({ status:`${label}の通信を再試行中...（${attempt}/${CONFIG.RETRY_COUNT-1}回）` });
-        await sleep(CONFIG.RETRY_WAIT_MS * attempt * 2);
+        if (!error.retryable || attempt === attempts) break;
+        if (label) updateProgress({ status:`${label}の通信を再試行中...（${attempt}/${attempts-1}回）` });
+        // 同時に失敗した通信が、同時にやり直さないよう少しずらす。
+        await sleep(CONFIG.RETRY_WAIT_MS * attempt * (1 + Math.random() / 2));
       }
     }
-    throw new Error(`${label}の取得に失敗しました: ${lastError?.message || lastError}`);
+    if (!label || lastError.loggedOut) throw lastError;
+    throw new Error(`${label}の取得に失敗しました: ${lastError.message}`, { cause:lastError });
   }
 
   async function fetchCategoryDocument(context, option) {
@@ -282,7 +323,7 @@
     if (actionUrl.origin !== ORIGIN) throw new Error('カテゴリの送信先が公式サイト以外です。同期を中止しました。');
     const params = collectFormParams(context.form, context.selectName, option.value);
     let fetchUrl = actionUrl.href;
-    const init = { method:context.formMethod === 'post' ? 'POST' : 'GET', credentials:'include', cache:'no-store', redirect:'follow' };
+    const init = { method:context.formMethod === 'post' ? 'POST' : 'GET' };
     if (init.method === 'POST') {
       init.headers = { 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8' };
       init.body = params.toString();
@@ -314,60 +355,41 @@
     return urls;
   }
   function makeDmUrl(gfUrl) { const u = new URL(gfUrl.href); u.searchParams.set('gtype','dm'); return u; }
-  async function fetchDoc(url) {
-    let lastError = null;
-    for (let attempt=1; attempt<=CONFIG.RETRY_COUNT; attempt++) {
-      try {
-        const response = await fetch(url.href, { credentials:'include', cache:'no-store', redirect:'follow' });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        if (response.url.includes('/gate/p/login') || response.url.includes('login.html')) throw new Error('ログアウトされています');
-        const doc = toDocument(await response.text());
-        if (isOfficialErrorPage(doc)) throw new Error('公式サイトがエラーを返しました');
-        return doc;
-      } catch (error) {
-        lastError = error;
-        if (attempt < CONFIG.RETRY_COUNT) await sleep(CONFIG.RETRY_WAIT_MS * attempt);
-      }
-    }
-    throw lastError || new Error('取得に失敗しました');
+  // 難易度の選び方（最高難易度・全パート・難易度幅）に合う譜面だけを残す。
+  function selectRows(rows) {
+    if (launch.mode === 'highest') return [...chooseHighest(rows,'GF'), ...chooseHighest(rows,'DM')];
+    if (launch.mode !== 'range') return rows;
+    const ranges = {
+      GF:[Number(launch.gfMinLevel), Number(launch.gfMaxLevel)],
+      DM:[Number(launch.dmMinLevel), Number(launch.dmMaxLevel)]
+    };
+    return rows.filter(row => row.level >= ranges[row.instrument][0] && row.level <= ranges[row.instrument][1]);
   }
 
-  async function fetchSong(gfUrl) {
-    const needGF = instruments.includes('GF');
-    const needDM = instruments.includes('DM');
-    // 片方の取得失敗を握りつぶさず、パートごとに診断する。
-    async function fetchPart(part, url) {
-      try { return {doc:await fetchDoc(url), status:'ok'}; }
-      catch (error) {
-        return {doc:null, status:'error', reason:String(error?.message || error)};
+  // 1曲分のページを読む。failedには読み込めなかった機種を入れ、あとでその機種だけやり直す。
+  async function fetchSong(gfUrl, targets = instruments, attempts = CONFIG.RETRY_COUNT) {
+    const pages = await Promise.all(targets.map(async instrument => {
+      const url = instrument === 'DM' ? makeDmUrl(gfUrl) : gfUrl;
+      try {
+        return { instrument, doc:(await fetchOfficialPage(url.href, {}, '', attempts)).doc };
+      } catch (error) {
+        // ログアウトは何曲続けても直らないので、同期全体を止める。
+        if (error.loggedOut) throw error;
+        return { instrument, error };
       }
-    }
-    const [gf, dm] = await Promise.all([
-      needGF ? fetchPart('GF',gfUrl) : Promise.resolve({doc:null,status:'disabled'}),
-      needDM ? fetchPart('DM',makeDmUrl(gfUrl)) : Promise.resolve({doc:null,status:'disabled'})
-    ]);
-    const title = getTitle(gf.doc || dm.doc);
-    const gfRows = gf.doc ? playedChartsGF(gf.doc) : [];
-    const dmRows = dm.doc ? playedChartsDM(dm.doc) : [];
-    const allRows = [...gfRows,...dmRows];
-    let selected = allRows;
-    if (launch.mode === 'highest') {
-      selected = [
-        ...(needGF ? chooseHighest(allRows,'GF') : []),
-        ...(needDM ? chooseHighest(allRows,'DM') : [])
-      ];
-    } else if (launch.mode === 'range') {
-      const gfMin = Number(launch.gfMinLevel), gfMax = Number(launch.gfMaxLevel);
-      const dmMin = Number(launch.dmMinLevel), dmMax = Number(launch.dmMaxLevel);
-      selected = allRows.filter(row => {
-        if (row.instrument === 'GF') return needGF && row.level >= gfMin && row.level <= gfMax;
-        if (row.instrument === 'DM') return needDM && row.level >= dmMin && row.level <= dmMax;
-        return false;
-      });
-    }
-    return {title, records:title ? selected.map(row => ({title, part:row.part, rate:row.rate, level:row.level, category:'OTHER'})) : [],
-      gf:{status:gf.status, reason:gf.reason || '', parsed:gfRows.length},
-      dm:{status:dm.status, reason:dm.reason || '', parsed:dmRows.length}, parsed:allRows.length};
+    }));
+    const loaded = pages.filter(page => page.doc);
+    const title = loaded.length ? getTitle(loaded[0].doc) : null;
+    const rows = title
+      ? selectRows(loaded.flatMap(page => page.instrument === 'DM' ? playedChartsDM(page.doc) : playedChartsGF(page.doc)))
+      : [];
+    return {
+      title,
+      records:rows.map(row => ({ title, part:row.part, rate:row.rate, level:row.level, category:'OTHER' })),
+      failed:pages.filter(page => page.error).map(page => page.instrument),
+      offline:pages.every(page => page.error?.offline),
+      reason:pages.find(page => page.error)?.error.message || ''
+    };
   }
 
   function waitForAck(currentSeq, timeoutMs = 60000) {
@@ -403,73 +425,184 @@
       }
     }
   }
-  async function flushRecords(records) {
-    for (let offset=0; offset<records.length; offset+=CONFIG.SEND_CHUNK_SIZE) {
-      await sendChunk(records.slice(offset, offset + CONFIG.SEND_CHUNK_SIZE));
+  // 登録は公式サイトの読み込みと並行して、順番に1つずつ送る。
+  let unsentRecords = [];
+  let sending = Promise.resolve();
+  let sendError = null;
+  function sendInBackground(records) {
+    sending = sending.then(() => sendError ? null : sendChunk(records)).catch(error => { sendError = error; });
+  }
+  function addRecords(records) {
+    totalRecords += records.length;
+    unsentRecords.push(...records);
+    while (unsentRecords.length >= CONFIG.SEND_CHUNK_SIZE) sendInBackground(unsentRecords.splice(0, CONFIG.SEND_CHUNK_SIZE));
+  }
+  async function finishSending() {
+    if (unsentRecords.length) sendInBackground(unsentRecords.splice(0));
+    await sending;
+    if (sendError) throw sendError;
+  }
+
+  // 曲の確認。読み込みは同時に進めるが、結果は一覧の順に受け取る。
+  // 同じ曲名が2回出たときに、どちらを使うかが通信の速さで変わらないようにするため。
+  const waitingSongs = [];
+  const runningSongs = new Set();
+  let retrySongs = [];
+  let offlineSongs = 0;
+  let stopError = null;
+
+  function acceptSong(entry) {
+    const { item, data } = entry;
+    offlineSongs = data.offline ? offlineSongs + 1 : 0;
+    if (!data.title) {
+      if (data.failed.length) retrySongs.push({ item, targets:instruments, reason:data.reason });
+      else failedSongs++;
+      return;
+    }
+    if (processedTitles.has(data.title)) return;
+    processedTitles.add(data.title);
+    totalSongs++;
+    addRecords(data.records);
+    // 片方の機種だけ読めなかった曲は、読めなかった機種だけやり直す。
+    if (data.failed.length) retrySongs.push({ item, targets:data.failed, title:data.title, reason:data.reason });
+  }
+
+  function acceptFinishedSongs() {
+    while (waitingSongs[0]?.data) {
+      const entry = waitingSongs.shift();
+      acceptSong(entry);
+      updateProgress({ status:entry.status, catText:entry.catText, percent:entry.percent });
+    }
+    if (offlineSongs >= CONFIG.MAX_OFFLINE_SONGS) {
+      throw new Error('公式サイトと通信できなくなりました。通信状態を確認して、もう一度お試しください。');
     }
   }
 
+  function throwIfStopped() {
+    if (stopError) throw stopError;
+    if (sendError) throw sendError;
+  }
+
+  async function startSong(entry) {
+    while (runningSongs.size >= songLimit) await Promise.race(runningSongs);
+    throwIfStopped();
+    waitingSongs.push(entry);
+    const task = fetchSong(entry.item.url)
+      .then(data => { entry.data = data; if (!data.failed.length) speedUp(); acceptFinishedSongs(); })
+      .catch(error => { stopError ||= error; })
+      .finally(() => runningSongs.delete(task));
+    runningSongs.add(task);
+  }
+
+  // 確認中の曲をすべて終わらせ、読み込めなかった曲を少しずつやり直す。
+  async function finishSongs() {
+    await Promise.all(runningSongs);
+    throwIfStopped();
+    const songs = retrySongs;
+    retrySongs = [];
+    if (songs.length) await sleep(CONFIG.RETRY_WAIT_MS * 2);
+    let failedRetries = 0;
+    for (const [index, song] of songs.entries()) {
+      throwIfStopped();
+      // 続けて失敗するときは、やり直しても直らないとみて残りはあきらめる。
+      if (failedRetries >= CONFIG.MAX_FAILED_RETRIES) {
+        failedSongs += songs.length - index;
+        break;
+      }
+      updateProgress({ status:`読み込めなかった曲をもう一度確認中... ${index+1} / ${songs.length}` });
+      const data = await fetchSong(song.item.url, song.targets, 1);
+      const title = data.title || song.title;
+      if (data.failed.length || !title) {
+        failedSongs++;
+        failedRetries++;
+        console.warn('曲詳細取得失敗', title || song.item.label || '(曲名取得不可)', data.reason || song.reason);
+      } else {
+        failedRetries = 0;
+      }
+      // 登録済みの曲の残りの機種か、まだ受け取っていない曲だけを足す。
+      if (!data.title || (!song.title && processedTitles.has(data.title))) continue;
+      if (!song.title) { processedTitles.add(data.title); totalSongs++; }
+      addRecords(data.records);
+    }
+    updateProgress();
+  }
+
+  // 曲のURLにカテゴリの値が入っているかを調べる。
+  // 入っていれば、曲のページは「直前に開いたカテゴリ」に左右されないので、次のカテゴリを先に読める。
+  // たまたま同じ値だった場合と区別するため、2つのカテゴリで確かめてから使う。
+  const categoryKeyMatches = new Map();
+  function urlsNameTheirCategory(items, categoryValue) {
+    if (!items.length) return true;
+    const keys = [...items[0].url.searchParams.keys()]
+      .filter(key => items.every(item => item.url.searchParams.get(key) === categoryValue));
+    if (items.length > 1) keys.forEach(key => categoryKeyMatches.set(key, (categoryKeyMatches.get(key) || 0) + 1));
+    return keys.some(key => categoryKeyMatches.get(key) >= 2);
+  }
+
+  let wakeLock = null;
   try {
     ensureProgressUi();
+    // 同期中に画面が消えて止まらないようにする。使えないブラウザでは何もしない。
+    navigator.wakeLock?.request('screen').then(lock => { wakeLock = lock; }).catch(() => {});
     let context = getCategoryContext();
     if (!context?.options?.length) {
       updateProgress({ status:'曲別成績の一覧情報を取得しています…', percent:0 });
       const listUrl = new URL(`/game/gfdm/${slug}/p/playdata/music.html`, location.origin);
-      const { doc, responseUrl } = await fetchOfficialPage(listUrl.href, { credentials:'include', cache:'no-store', redirect:'follow' }, '曲別成績の一覧ページ');
+      const { doc, responseUrl } = await fetchOfficialPage(listUrl.href, {}, '曲別成績の一覧ページ');
       context = getCategoryContext(doc, responseUrl);
     }
     if (!context?.options?.length) throw new Error('曲名カテゴリを取得できませんでした。');
     targetWindow.postMessage({ type:'GITADORA_ALL_SCORE_SYNC_START', syncId:launch.syncId, slug, mode:launch.mode, instruments }, APP_ORIGIN);
-    for (let categoryIndex=0; categoryIndex<context.options.length; categoryIndex++) {
-      const option = context.options[categoryIndex];
+    const categoryCount = context.options.length;
+    const seenUrls = new Set();
+    let nextPage = null;
+    for (const [categoryIndex, option] of context.options.entries()) {
       const label = option.label || option.value;
-      updateProgress({ status:`カテゴリ「${label}」の一覧を取得中...`, catText:`${categoryIndex+1} / ${context.options.length}（${label}）`, percent:(categoryIndex/context.options.length)*100 });
-      const { doc, responseUrl } = await fetchCategoryDocument(context, option);
-      const urls = extractDetailUrls(doc, responseUrl);
-      const categoryRecords = [];
+      const catText = `${categoryIndex+1} / ${categoryCount}（${label}）`;
+      if (!nextPage) updateProgress({ status:`カテゴリ「${label}」の一覧を取得中...`, catText, percent:categoryIndex/categoryCount*100 });
+      const { doc, responseUrl } = await (nextPage || fetchCategoryDocument(context, option));
+      nextPage = null;
+      const items = extractDetailUrls(doc, responseUrl);
+      const independent = urlsNameTheirCategory(items, option.value);
+      const nextOption = context.options[categoryIndex + 1];
 
-      for (let offset=0; offset<urls.length; offset+=CONFIG.CONCURRENCY) {
-        const batch = urls.slice(offset, offset + CONFIG.CONCURRENCY);
-        updateProgress({
-          status:`「${label}」 ${offset+1}〜${Math.min(offset+batch.length, urls.length)} / ${urls.length}曲を確認中...`,
-          catText:`${categoryIndex+1} / ${context.options.length}（${label}）`,
-          percent:((categoryIndex + offset/Math.max(1,urls.length))/context.options.length)*100
+      for (const [index, item] of items.entries()) {
+        if (seenUrls.has(item.url.href)) continue;
+        // URLだけで曲が決まらないときは、同じURLでもカテゴリが違えば別の曲になる。
+        if (independent) seenUrls.add(item.url.href);
+        await startSong({
+          item, catText,
+          status:`「${label}」 ${index+1} / ${items.length}曲を確認中...`,
+          percent:(categoryIndex + (index+1)/items.length)/categoryCount*100
         });
-        const results = await Promise.all(batch.map(async item => {
-          try { return {item, data:await fetchSong(item.url)}; }
-          catch (error) { return {item, error:String(error?.message || error)}; }
-        }));
-        for (const {item, data, error} of results) {
-          const title = data?.title || item.label || '(曲名取得不可)';
-          if (error) {
-            failedSongs++;
-            console.warn('曲詳細取得失敗', title, error);
-            continue;
-          }
-          if (!data) continue;
-          if (!data.title) {
-            failedSongs++;
-            continue;
-          }
-          if (processedTitles.has(data.title)) {
-            continue;
-          }
-          processedTitles.add(data.title);
-          totalSongs++;
-          totalRecords += data.records.length;
-          categoryRecords.push(...data.records);
-          updateProgress();
+        // このカテゴリの曲を出し終える少し前に、次のカテゴリの一覧を読み始める。
+        if (independent && nextOption && !nextPage && index >= items.length - maxSongs * 2) {
+          nextPage = fetchCategoryDocument(context, nextOption);
+          nextPage.catch(() => {});
         }
       }
-      await flushRecords(categoryRecords);
-      updateProgress({ status:`「${label}」完了（${categoryRecords.length}件）`, catText:`${categoryIndex+1} / ${context.options.length}（${label}）`, percent:((categoryIndex+1)/context.options.length)*100 });
+      if (!independent) await finishSongs();
     }
+    await finishSongs();
+    updateProgress({ status:'Skill Simulatorへの登録が終わるのを待っています…', percent:99 });
+    await finishSending();
     targetWindow.postMessage({ type:'GITADORA_ALL_SCORE_SYNC_DONE', syncId:launch.syncId, slug, mode:launch.mode, totalSongs, totalRecords, failedSongs }, APP_ORIGIN);
     updateProgress({ status:`取得完了：${totalSongs}曲 / ${totalRecords}件。${failedSongs ? `曲詳細の取得失敗 ${failedSongs}曲（公式サイトの通信・ログイン状態を確認してください）。` : ''}Skill Simulatorへの登録が完了しました。`, percent:100, state:'done' });
   } catch (error) {
     console.error(error);
-    updateProgress({ status:`同期に失敗しました：${error?.message || error}`, state:'error' });
+    const message = error?.message || String(error);
+    // 止まるまでに読み込めた分は登録し、Skill Simulatorにも止まったことを伝える。
+    await Promise.all(runningSongs);
+    await finishSending().catch(() => {});
+    if (!targetWindow.closed) {
+      targetWindow.postMessage({ type:'GITADORA_ALL_SCORE_SYNC_ABORT', syncId:launch.syncId, slug, error:message }, APP_ORIGIN);
+    }
+    updateProgress({
+      status:`同期に失敗しました：${message}${sendError || !totalRecords ? '' : `（ここまでの${totalRecords}件は登録しました）`}`,
+      state:'error'
+    });
   } finally {
+    wakeLock?.release().catch(() => {});
     window[RUNNING_KEY] = false;
     window.__GITADORA_SKILL_SIMULATOR_SYNC_RUNNING__ = false;
     delete window.__GITADORA_OFFICIAL_SYNC_LAUNCH__;
