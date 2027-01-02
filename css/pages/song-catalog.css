@@ -571,3 +571,147 @@ body.light-mode .admin-catalog-jacket {
   width: 100%;
   margin-bottom: 8px;
 }
+
+#songCatalogMask .song-catalog-controls {
+  padding-top: 2px;
+}
+
+#songCatalogMask .song-catalog-search {
+  margin-bottom: 10px !important;
+}
+
+#songCatalogMask .admin-catalog-filter-panel {
+  max-height: calc(100dvh - 240px);
+  overflow-y: auto;
+  align-content: start;
+}
+
+.song-catalog-field {
+  min-width: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.song-catalog-field.wide,
+.song-catalog-section {
+  grid-column: 1/-1;
+}
+
+.song-catalog-field > select {
+  margin-top: 5px;
+}
+
+.song-catalog-section {
+  padding-top: 12px;
+  border-top: 1px solid #3c6385;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.song-catalog-segments {
+  display: flex;
+  margin-top: 5px;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #0f172a;
+}
+
+.song-catalog-controls .song-catalog-segments button {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.song-catalog-controls .song-catalog-segments button[aria-pressed="true"] {
+  background: var(--app-accent);
+  color: #fff;
+}
+
+#btnResetSongCatalog {
+  height: 44px;
+  border: 1px solid #64748b !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.song-catalog-name {
+  min-width: 0;
+}
+
+.song-catalog-name > .song-catalog-title {
+  display: block;
+}
+
+.song-catalog-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.song-catalog-matches .p-badge {
+  width: auto;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.song-catalog-detail-table tbody td.matched {
+  outline: 3px solid #fbbf24;
+  outline-offset: -3px;
+  background: #5b4708;
+  color: #fff;
+}
+
+body.light-mode .song-catalog-detail-table tbody td.matched {
+  background: #fde68a;
+  color: #111827;
+}
+
+body.light-mode .song-catalog-field,
+body.light-mode .song-catalog-section {
+  color: #334155;
+}
+
+body.light-mode .song-catalog-segments {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+body.light-mode .song-catalog-controls .song-catalog-segments button[aria-pressed="false"] {
+  color: #334155;
+}
+
+.song-catalog-controls select[data-segmented][hidden] {
+  display: none;
+}
+
+/* 表示ボタンは、パネルをスクロールしなくても押せるように下に固定する。 */
+#songCatalogMask .song-catalog-action-row {
+  position: sticky;
+  bottom: -14px;
+  margin: 0 -14px -14px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid #3c6385;
+  background: #152438;
+}
+
+body.light-mode #songCatalogMask .song-catalog-action-row {
+  background: #fff;
+}

@@ -62,7 +62,14 @@ export function filterSongCatalogEntries(entries, minLevel = null, maxLevel = nu
     ? inRange(entry.level) : parts.some(part => inRange(entry.song.levels?.[part])));
 }
 
-export function renderSongCatalogDetails(song) {
+// 難易度幅に当てはまる譜面。幅の指定がなければ空。
+export function matchedCatalogParts(song, range) {
+  if (!range) return [];
+  return filterSongCatalogEntries(range.parts.map(part => ({ song, part, level: song.levels?.[part] })), range.min, range.max)
+    .map(entry => entry.part);
+}
+
+export function renderSongCatalogDetails(song, matched = []) {
   const sections = [
     ['DM', MASTER_PARTS.slice(0, 4)],
     ['Guitar', MASTER_PARTS.slice(4, 8)],
@@ -74,7 +81,7 @@ export function renderSongCatalogDetails(song) {
     <tbody>${sections.map(([name, parts]) => `
       <tr><th scope="row" class="${name === 'DM' ? 'song-catalog-dm' : 'song-catalog-gf'}">${name}</th>${parts.map(part => {
         const level = song.levels?.[part];
-        return `<td>${level == null || level === '' || !Number.isFinite(Number(level))
+        return `<td${matched.includes(part) ? ' class="matched"' : ''}>${level == null || level === '' || !Number.isFinite(Number(level))
           ? '－' : `<button type="button" class="song-catalog-level-button" data-catalog-part="${part}" aria-label="${name} ${part.slice(0, 3)} ${Number(level).toFixed(2)} を登録・編集">${Number(level).toFixed(2)}</button>`}</td>`;
       }).join('')}</tr>`).join('')}</tbody>
   </table>

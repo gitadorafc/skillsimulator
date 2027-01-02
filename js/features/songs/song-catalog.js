@@ -8,11 +8,11 @@ import { appState } from '../../core/state.js';
 import {
   activeInstrument, activeVersion, activeVersionId, switchInstrument
 } from '../../core/version-and-instrument.js';
-import { closeCatalogFilters, setupAdminCatalogFilters } from '../../admin-catalog-filters.js';
+import { syncCatalogSegments, closeCatalogFilters, setupAdminCatalogFilters } from '../../admin-catalog-filters.js';
 import { getAdminJacketUrls, loadAdminRegisteredJackets } from '../../admin-register-ui.js';
 import { getPartColorClass } from '../../card-renderer.js';
 import {
-  buildSongCatalogEntries, filterSongCatalogEntries, groupSongCatalogRows, renderSongCatalogDetails, searchSongCatalog
+  buildSongCatalogEntries, filterSongCatalogEntries, groupSongCatalogRows, matchedCatalogParts, renderSongCatalogDetails, searchSongCatalog
 } from '../../song-catalog.js';
 import { supabase } from '../../supabase.js';
 import { INITIAL_GROUPS, partsForInstrument } from '../../utils/song-constants.js';
@@ -172,7 +172,24 @@ function renderSongCatalog() {
       jacket.append(img);
     } else jacket.textContent = '♫';
     summary.append(jacket);
-    summary.append(title);
+    const name = document.createElement('span');
+    name.className = 'song-catalog-name';
+    name.append(title);
+    const matched = matchedCatalogParts(entry.song, songCatalogState.range);
+    row.dataset.matchedParts = (entry.part ? [entry.part] : matched).join(',');
+    if (!entry.part && matched.length) {
+      const chips = document.createElement('span');
+      chips.className = 'song-catalog-matches';
+      chips.append(...matched.map(part => {
+        const chip = document.createElement('span');
+        chip.className = `p-badge ${getPartColorClass(part)}`;
+        const side = part.endsWith('-D') ? 'DM' : part.endsWith('-B') ? 'Bass' : 'Guitar';
+        chip.textContent = `${side} ${part.slice(0, 3)} ${Number(entry.song.levels[part]).toFixed(2)}`;
+        return chip;
+      }));
+      name.append(chips);
+    }
+    summary.append(name);
     if (entry.part) {
       const part = document.createElement('span');
       part.className = `song-catalog-part p-badge ${getPartColorClass(entry.part)}`;
@@ -251,6 +268,8 @@ async function showSongCatalog() {
     const entries = buildSongCatalogEntries(filteredSongs, mode === 'title' ? 'title' : instrument.toLowerCase(), direction);
     songCatalogState.rows = minLevel == null && maxLevel == null
       ? entries : filterSongCatalogEntries(entries, minLevel, maxLevel, parts);
+    songCatalogState.range = minLevel == null && maxLevel == null
+      ? null : { min: minLevel, max: maxLevel, parts };
     songCatalogState.renderedSlot = songCatalogState.favoriteSlot;
     songCatalogState.page = 0;
     $('songCatalogStatus').textContent = songCatalogState.rows.length ? '' : emptyCatalogMessage();
@@ -475,6 +494,15 @@ export function bindSongCatalogEvents() {
   $('songCatalogInstrument').addEventListener('change', () => {
     if (songCatalogState.favoriteSlot) showSongCatalog();
   });
+  $('btnResetSongCatalog').addEventListener('click', () => {
+    $('songCatalogMode').value = 'title';
+    $('songCatalogInstrument').value = activeInstrument;
+    $('songCatalogDirection').value = 'asc';
+    $('songCatalogHotFilter').value = 'all';
+    for (const id of ['songCatalogMinLevel', 'songCatalogMaxLevel', 'songCatalogInitial']) $(id).value = '';
+    syncCatalogSegments();
+    showSongCatalog();
+  });
   $('songCatalogInitial').append(...INITIAL_GROUPS.map(group => new Option(group, group)));
   $('songCatalogInitial').addEventListener('change', () => {
     if (songCatalogState.favoriteSlot) showSongCatalog();
@@ -501,7 +529,7 @@ export function bindSongCatalogEvents() {
     if (!detail || detail.dataset.built) return;
     const entry = songCatalogState.rows.find(item => item.title === row.dataset.catalogTitle);
     if (!entry) return;
-    detail.innerHTML = renderSongCatalogDetails(entry.song);
+    detail.innerHTML = renderSongCatalogDetails(entry.song, (row.dataset.matchedParts || '').split(','));
     detail.dataset.built = '1';
     refreshFavoriteButtons(row);
   }, true);

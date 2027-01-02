@@ -8,6 +8,35 @@ function setOpen(open) {
 
 export function closeCatalogFilters() { setOpen(false); }
 
+// selectの値を、押して選ぶボタンの見た目に反映する。値はselectが持つ。
+export function syncCatalogSegments() {
+  document.querySelectorAll('#songCatalogMask select[data-segmented]').forEach(select => {
+    let group = select.nextElementSibling;
+    if (!group?.classList.contains('song-catalog-segments')) {
+      group = document.createElement('div');
+      group.className = 'song-catalog-segments';
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', select.getAttribute('aria-label'));
+      group.append(...[...select.options].map(option => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.value = option.value;
+        button.textContent = option.textContent;
+        button.addEventListener('click', () => {
+          if (select.value === option.value) return;
+          select.value = option.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          syncCatalogSegments();
+        });
+        return button;
+      }));
+      select.hidden = true;
+      select.after(group);
+    }
+    for (const button of group.children) button.setAttribute('aria-pressed', String(button.dataset.value === select.value));
+  });
+}
+
 export function setupAdminCatalogFilters(favorite) {
   const controls = document.querySelector('#songCatalogMask .song-catalog-controls');
   if (!controls) return;
@@ -25,6 +54,7 @@ export function setupAdminCatalogFilters(favorite) {
     toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
     controls.append(condition, toggle, panel);
   }
+  syncCatalogSegments();
   setOpen(false);
   // お気に入りは選んだ条件がすぐ反映されるので、表示ボタンの行は並びだけを変える。
   controls.classList.toggle('admin-catalog-favorite-controls', favorite);
