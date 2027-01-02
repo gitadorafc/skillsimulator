@@ -58,6 +58,12 @@ export function initAdminUnifiedMenuScreens() {
     header.className = 'admin-workspace-header';
     header.append(title, actions);
     oldHeader.replaceWith(header);
+    // 見出し以外はスクロール領域にまとめる。見出しを固定表示にすると、
+    // 端末や余白によって見出しの上を文字が通るため、スクロールの外に置く。
+    const scroller = document.createElement('div');
+    scroller.className = 'menu-screen-scroll';
+    while (header.nextSibling) scroller.append(header.nextSibling);
+    header.after(scroller);
     mask.querySelector('.menu-screen-dialog')?.classList.add('admin-workspace-panel');
   }
 }

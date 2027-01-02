@@ -194,7 +194,7 @@ function openSkillSyncDialog() {
   }
   $('skillSyncMask').style.display = 'flex';
   const dialog = document.querySelector('#skillSyncMask .skill-sync-dialog');
-  if (dialog) dialog.scrollTop = 0;
+  if (dialog) dialog.querySelector('.menu-screen-scroll').scrollTop = 0;
 }
 
 export function closeSkillSyncDialog(returnToMenu = false) {

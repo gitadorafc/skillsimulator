@@ -235,7 +235,7 @@ body.light-mode .feature-setting-select {
   color: #111827 !important;
 }
 
-body.admin-new-ui .admin-workspace-panel > .tag-settings-body {
+body.admin-new-ui .admin-workspace-panel .menu-screen-scroll > .tag-settings-body {
   flex: none;
   display: grid;
   gap: 12px;

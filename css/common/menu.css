@@ -576,11 +576,28 @@ body.admin-new-ui #menuMask .app-menu-head {
   }
 }
 
-body.admin-new-ui :is(.mypage-sheet, .menu-screen-dialog):has(> .admin-workspace-header) {
-  padding-top: 0 !important;
+/* メニューから開く全画面共通。見出しは固定し、その下だけをスクロールする。 */
+/* :not(#_) は、画面ごとのIDで指定している余白より優先させるため。 */
+body.admin-new-ui .admin-workspace-panel:not(#_) {
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 
-body.admin-new-ui :is(.mypage-sheet, .menu-screen-dialog) > .admin-workspace-header {
-  top: 0;
-  margin-top: 0;
+body.admin-new-ui .admin-workspace-panel > .admin-workspace-header {
+  position: static;
+  flex: none;
+  margin: 0;
+  padding: 13px 16px 10px;
+}
+
+.menu-screen-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px 16px;
 }
