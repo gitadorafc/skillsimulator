@@ -12,9 +12,10 @@ import { closeCatalogFilters, setupAdminCatalogFilters } from '../../admin-catal
 import { getAdminJacketUrls, loadAdminRegisteredJackets } from '../../admin-register-ui.js';
 import { getPartColorClass } from '../../card-renderer.js';
 import {
-  buildSongCatalogEntries, filterSongCatalogEntries, groupSongCatalogRows, renderSongCatalogDetails
+  buildSongCatalogEntries, filterSongCatalogEntries, groupSongCatalogRows, renderSongCatalogDetails, searchSongCatalog
 } from '../../song-catalog.js';
 import { supabase } from '../../supabase.js';
+import { INITIAL_GROUPS } from '../../utils/song-constants.js';
 import { loadScores } from '../records/record-list.js';
 import { openScoreModal } from '../records/score-form.js';
 import { selectSongTitle } from '../records/song-suggest.js';
@@ -207,21 +208,6 @@ async function showSongCatalog() {
     return;
   }
   songCatalogState.pendingFavoriteUpdate = false;
-  const mode = $('songCatalogMode').value;
-  const direction = $('songCatalogDirection').value;
-  const hotFilter = $('songCatalogHotFilter').value;
-  const minInput = $('songCatalogMinLevel');
-  const maxInput = $('songCatalogMaxLevel');
-  const minLevel = mode === 'title' || !minInput.value.trim() ? null : Number(minInput.value);
-  const maxLevel = mode === 'title' || !maxInput.value.trim() ? null : Number(maxInput.value);
-  if (mode !== 'title' && (
-    (minLevel != null && (!minInput.checkValidity() || !Number.isFinite(minLevel)))
-    || (maxLevel != null && (!maxInput.checkValidity() || !Number.isFinite(maxLevel)))
-    || (minLevel != null && maxLevel != null && minLevel > maxLevel)
-  )) {
-    $('songCatalogStatus').textContent = '難易度は0.01～9.99で入力し、下限を上限以下にしてください。';
-    return;
-  }
   const versionId = activeVersionId;
   const requestId = ++songCatalogState.requestId;
   const button = $('btnShowSongCatalog');
@@ -237,16 +223,37 @@ async function showSongCatalog() {
     if (requestId !== songCatalogState.requestId || versionId !== activeVersionId) return;
     songCatalogState.songs = songs;
     songCatalogState.versionId = versionId;
+    // 読み込み中に入力された条件も反映できるよう、取得後に読み取る。
+    const mode = $('songCatalogMode').value;
+    const direction = $('songCatalogDirection').value;
+    const keyword = $('songCatalogSearch').value;
+    const initial = $('songCatalogInitial').value;
+    const hotFilter = $('songCatalogHotFilter').value;
+    const minInput = $('songCatalogMinLevel');
+    const maxInput = $('songCatalogMaxLevel');
+    const minLevel = !minInput.value.trim() ? null : Number(minInput.value);
+    const maxLevel = !maxInput.value.trim() ? null : Number(maxInput.value);
+    if ((
+      (minLevel != null && (!minInput.checkValidity() || !Number.isFinite(minLevel)))
+      || (maxLevel != null && (!maxInput.checkValidity() || !Number.isFinite(maxLevel)))
+      || (minLevel != null && maxLevel != null && minLevel > maxLevel)
+    )) {
+      $('songCatalogStatus').textContent = '難易度は0.01～9.99で入力し、下限を上限以下にしてください。';
+      return;
+    }
     const visibleSongs = songCatalogState.favoriteSlot
       ? songs.filter(song => songFavoriteState.titles[songCatalogState.favoriteSlot].has(song.title)) : songs;
-    const filteredSongs = visibleSongs.filter(song => hotFilter === 'all' || song.is_hot === (hotFilter === 'hot'));
+    const filteredSongs = searchSongCatalog(visibleSongs, keyword, initial)
+      .filter(song => hotFilter === 'all' || song.is_hot === (hotFilter === 'hot'));
     const entries = buildSongCatalogEntries(filteredSongs, mode, direction);
-    songCatalogState.rows = mode === 'title' ? entries : filterSongCatalogEntries(entries, minLevel, maxLevel);
+    songCatalogState.rows = minLevel == null && maxLevel == null
+      ? entries : filterSongCatalogEntries(entries, minLevel, maxLevel);
     songCatalogState.renderedSlot = songCatalogState.favoriteSlot;
     songCatalogState.page = 0;
     $('songCatalogStatus').textContent = songCatalogState.rows.length ? '' : emptyCatalogMessage();
     $('songCatalogCondition').textContent = [
       $('songCatalogMode').selectedOptions[0].textContent, $('songCatalogDirection').selectedOptions[0].textContent,
+      ...(initial ? [initial] : []),
       ...(hotFilter === 'all' ? [] : [$('songCatalogHotFilter').selectedOptions[0].textContent]),
       ...(minLevel == null && maxLevel == null ? [] : [`${minLevel ?? ''}～${maxLevel ?? ''}`])
     ].join('・');
@@ -261,7 +268,7 @@ async function showSongCatalog() {
     if (requestId === songCatalogState.requestId) {
       songCatalogState.loading = false;
       button.disabled = false;
-      button.textContent = mode === 'title' ? '一覧を表示' : 'この条件で表示';
+      button.textContent = $('songCatalogMode').value === 'title' ? '一覧を表示' : 'この条件で表示';
       if (songCatalogState.pendingFavoriteUpdate && songCatalogState.favoriteSlot) showSongCatalog();
     }
   }
@@ -288,7 +295,8 @@ async function openSongCatalog(favoriteSlot = 0) {
     $('songCatalogHotFilter').value = 'all';
     $('songCatalogMinLevel').value = '';
     $('songCatalogMaxLevel').value = '';
-    $('songCatalogRange').classList.add('hidden');
+    $('songCatalogInitial').value = '';
+    $('songCatalogSearch').value = '';
   }
   if (favoriteSlot) lastFavoriteSlot = favoriteSlot;
   $('songCatalogTitle').textContent = favoriteSlot ? 'お気に入り' : '曲データ一覧';
@@ -455,9 +463,19 @@ export function bindSongCatalogEvents() {
   });
   $('songCatalogMode').addEventListener('change', event => {
     $('songCatalogDirection').value = event.target.value === 'title' ? 'asc' : 'desc';
-    $('songCatalogRange').classList.toggle('hidden', event.target.value === 'title');
     $('btnShowSongCatalog').textContent = event.target.value === 'title' ? '一覧を表示' : 'この条件で表示';
     if (songCatalogState.favoriteSlot) showSongCatalog();
+  });
+  $('songCatalogInitial').append(...INITIAL_GROUPS.map(group => new Option(group, group)));
+  $('songCatalogInitial').addEventListener('change', () => {
+    if (songCatalogState.favoriteSlot) showSongCatalog();
+  });
+  let searchTimer = 0;
+  $('songCatalogSearch').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      if ($('songCatalogMask').style.display === 'flex') showSongCatalog();
+    }, 250);
   });
   $('songCatalogDirection').addEventListener('change', () => {
     if (songCatalogState.favoriteSlot) showSongCatalog();

@@ -135,12 +135,14 @@
       <input id="songCatalogFavoriteNameInput" type="text" maxlength="24" aria-label="お気に入りリストの名前" placeholder="リスト名（24文字まで）">
       <button id="btnSaveSongCatalogFavoriteName" type="button">名前を保存</button>
     </div>
+    <input id="songCatalogSearch" class="song-catalog-search" type="search" placeholder="曲名を検索" aria-label="曲名を検索" autocomplete="off">
     <div class="song-catalog-controls">
       <label>項目<select id="songCatalogMode">
         <option value="title">曲名順</option><option value="gf">GF難易度順</option><option value="dm">DM難易度順</option>
       </select></label>
       <label>並び順<select id="songCatalogDirection"><option value="asc">昇順</option><option value="desc">降順</option></select></label>
-      <div id="songCatalogRange" class="song-catalog-range hidden">
+      <label>頭文字<select id="songCatalogInitial"><option value="">すべて</option></select></label>
+      <div id="songCatalogRange" class="song-catalog-range">
         <label>難易度下限<input id="songCatalogMinLevel" type="number" inputmode="decimal" min="0.01" max="9.99" step="0.01" placeholder="指定なし" aria-label="難易度下限"></label>
         <span class="song-catalog-range-separator">～</span>
         <label>難易度上限<input id="songCatalogMaxLevel" type="number" inputmode="decimal" min="0.01" max="9.99" step="0.01" placeholder="指定なし" aria-label="難易度上限"></label>
@@ -390,7 +392,7 @@
       </section>
       <section id="howto-catalog">
         <b>曲データ一覧を見る</b>
-        <p>メニュー →「曲データ一覧」で「絞り込み」を押すと、曲名順・GF難易度順・DM難易度順や「すべて／HOT／OTHER」を選べます。選んだら「一覧を表示」を押します。</p>
+        <p>メニュー →「曲データ一覧」で「絞り込み」を押すと、曲名順・GF難易度順・DM難易度順や「すべて／HOT／OTHER」、頭文字、難易度の下限・上限を選べます。曲名は上の検索欄に入力します。選んだら「一覧を表示」を押します。</p>
         <p>難易度順では下限・上限も指定できます。曲をタップすると全パートの難易度が見られ、難易度の数値をタップするとその曲・パートのスコアを登録・編集できます。</p>
       </section>
       <section id="howto-favorites">

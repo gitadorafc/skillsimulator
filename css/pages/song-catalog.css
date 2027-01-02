@@ -565,3 +565,22 @@ body.light-mode .admin-catalog-jacket {
   background: #e2e8f0;
   color: #64748b;
 }
+
+.song-catalog-search {
+  flex: none;
+  width: 100%;
+  height: 44px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #111827;
+  color: #f8fafc;
+  font-size: 16px;
+}
+
+body.light-mode .song-catalog-search {
+  border-color: #94a3b8;
+  background: #fff;
+  color: #0f172a;
+}
