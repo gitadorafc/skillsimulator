@@ -543,3 +543,25 @@ body.admin-new-ui.light-mode .menu-screen-dialog {
     inset: -6px -3px;
   }
 }
+
+/* 固定する見出しは枠の内側の上端に密着させる。上余白を負の値で打ち消すと、
+   端末によって隙間ができ、スクロールした文字が見えるため、上余白そのものをなくす。 */
+@media (max-width: 1099px) {
+  body.admin-new-ui #menuMask > .app-menu-sheet {
+    padding-top: 0 !important;
+  }
+
+  body.admin-new-ui #menuMask .app-menu-head {
+    top: 0 !important;
+    margin-top: 0 !important;
+  }
+}
+
+body.admin-new-ui :is(.mypage-sheet, .menu-screen-dialog):has(> .admin-workspace-header) {
+  padding-top: 0 !important;
+}
+
+body.admin-new-ui :is(.mypage-sheet, .menu-screen-dialog) > .admin-workspace-header {
+  top: 0;
+  margin-top: 0;
+}
