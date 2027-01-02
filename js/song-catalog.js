@@ -79,7 +79,7 @@ export function renderSongCatalogDetails(song, matched = []) {
     <thead><tr><td></td>${['BSC', 'ADV', 'EXT', 'MAS'].map(part =>
       `<th scope="col"><span class="p-badge ${getPartColorClass(part)}">${part}</span></th>`).join('')}</tr></thead>
     <tbody>${sections.map(([name, parts]) => `
-      <tr><th scope="row" class="${name === 'DM' ? 'song-catalog-dm' : 'song-catalog-gf'}">${name}</th>${parts.map(part => {
+      <tr><th scope="row" class="song-catalog-${name === 'DM' ? 'dm' : name === 'Bass' ? 'bass' : 'gf'}">${name}</th>${parts.map(part => {
         const level = song.levels?.[part];
         return `<td${matched.includes(part) ? ' class="matched"' : ''}>${level == null || level === '' || !Number.isFinite(Number(level))
           ? '－' : `<button type="button" class="song-catalog-level-button" data-catalog-part="${part}" aria-label="${name} ${part.slice(0, 3)} ${Number(level).toFixed(2)} を登録・編集">${Number(level).toFixed(2)}</button>`}</td>`;

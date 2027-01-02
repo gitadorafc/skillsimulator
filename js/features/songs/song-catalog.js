@@ -183,8 +183,8 @@ function renderSongCatalog() {
       chips.append(...matched.map(part => {
         const chip = document.createElement('span');
         chip.className = `p-badge ${getPartColorClass(part)}`;
-        const side = part.endsWith('-D') ? 'DM' : part.endsWith('-B') ? 'Bass' : 'Guitar';
-        chip.textContent = `${side} ${part.slice(0, 3)} ${Number(entry.song.levels[part]).toFixed(2)}`;
+        chip.dataset.part = part;
+        chip.textContent = `${part} ${Number(entry.song.levels[part]).toFixed(2)}`;
         return chip;
       }));
       name.append(chips);
@@ -194,6 +194,7 @@ function renderSongCatalog() {
       const part = document.createElement('span');
       part.className = `song-catalog-part p-badge ${getPartColorClass(entry.part)}`;
       part.textContent = entry.part;
+      part.dataset.part = entry.part;
       const level = document.createElement('b');
       level.className = 'song-catalog-level';
       level.textContent = entry.level.toFixed(2);

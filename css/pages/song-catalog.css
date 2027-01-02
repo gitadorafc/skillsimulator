@@ -715,3 +715,17 @@ body.light-mode .song-catalog-controls .song-catalog-segments button[aria-presse
 body.light-mode #songCatalogMask .song-catalog-action-row {
   background: #fff;
 }
+
+/* ベースの色は登録曲カード（css/pages/song-card.css の .ar-chart）と同じにする。 */
+.song-catalog-dialog .p-badge[data-part="MAS-B"] { background: #9333ea !important; }
+.song-catalog-dialog .p-badge[data-part="EXT-B"] { background: #c0264d !important; }
+.song-catalog-dialog .p-badge[data-part="ADV-B"] { background: #b7ac12 !important; }
+.song-catalog-dialog .p-badge[data-part="BSC-B"] { background: #4f46e5 !important; }
+
+.song-catalog-detail-table tbody th.song-catalog-bass {
+  color: #a78bfa;
+}
+
+body.light-mode .song-catalog-detail-table tbody th.song-catalog-bass {
+  color: #7e22ce;
+}
