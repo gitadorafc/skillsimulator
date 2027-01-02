@@ -1,4 +1,5 @@
 // 管理画面の登録依頼と、公式サイト同期で見つかった違いの承認・却下。
+import { matchesSearch } from '../../utils/search-key.js';
 import { $ } from '../../utils/dom.js';
 import { PARTS } from '../../utils/song-constants.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
@@ -18,7 +19,8 @@ let adminRequestSearchTimer = null;
 export async function loadAdminRequests({ quiet = false } = {}) {
   await loadAdminBody(async () => {
     const keyword = $('adminRequestSearch').value;
-    adminRequests = await getPendingSongRequests(keyword);
+    const allRequests = await getPendingSongRequests();
+    adminRequests = allRequests.filter(request => matchesSearch(request.title, keyword));
     if (!keyword.trim()) setAdminTabCount('requests', adminRequests.length);
 
     return renderAdminRequestList({ requests: adminRequests, parts: PARTS, formatLevel });

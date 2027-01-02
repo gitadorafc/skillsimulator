@@ -3,7 +3,9 @@ import { $, hide } from '../../utils/dom.js';
 import { appState } from '../../core/state.js';
 import { activeInstrument, activeVersionId } from '../../core/version-and-instrument.js';
 import { renderSongSuggestions } from '../../score-form-renderer.js';
-import { searchSongTitles } from '../../songs.js';
+import { partsForInstrument } from '../../utils/song-constants.js';
+import { searchSongsByTitle } from '../../utils/search-key.js';
+import { getAdminSongCatalogCached } from '../songs/song-catalog.js';
 import { refreshSelectedPart, showPartsOfSong, updateSkillPreview } from './score-form.js';
 import { getGfDefaultOption } from '../settings/display-settings.js';
 
@@ -38,7 +40,8 @@ export async function suggestSongs() {
   try {
     // 候補検索と、入力した曲名が曲データにあるかの確認を並列で実行して待ち時間を短縮する。
     const [rows, songParts] = await Promise.all([
-      searchSongTitles(title, instrument, versionId),
+      getAdminSongCatalogCached(versionId)
+        .then(songs => searchSongsByTitle(songs, title, partsForInstrument(instrument)).slice(0, 30)),
       showPartsOfSong(title)
     ]);
 

@@ -106,7 +106,7 @@
         <button type="button" data-song-players-instrument="GF">GF</button>
         <button type="button" data-song-players-instrument="DM">DM</button>
       </div>
-      <input id="songPlayersSearch" type="search" autocomplete="off" enterkeyhint="search" placeholder="曲名を入力" aria-label="曲名">
+      <input id="songPlayersSearch" class="search-input" type="search" autocomplete="off" enterkeyhint="search" placeholder="曲名を検索..." aria-label="曲名">
     </div>
     <div id="songPlayersBody" class="song-players-body">
       <div id="songPlayersStatus" class="song-players-status" role="status" aria-live="polite"></div>
@@ -135,10 +135,11 @@
       <input id="songCatalogFavoriteNameInput" type="text" maxlength="24" aria-label="お気に入りリストの名前" placeholder="リスト名（24文字まで）">
       <button id="btnSaveSongCatalogFavoriteName" type="button">名前を保存</button>
     </div>
-    <input id="songCatalogSearch" class="song-catalog-search" type="search" placeholder="曲名を検索" aria-label="曲名を検索" autocomplete="off">
+    <input id="songCatalogSearch" class="search-input song-catalog-search" type="search" placeholder="曲名を検索..." aria-label="曲名を検索" autocomplete="off">
     <div class="song-catalog-controls">
+      <label>機種<select id="songCatalogInstrument"><option value="GF">GF</option><option value="DM">DM</option></select></label>
       <label>項目<select id="songCatalogMode">
-        <option value="title">曲名順</option><option value="gf">GF難易度順</option><option value="dm">DM難易度順</option>
+        <option value="title">曲名順</option><option value="level">難易度順</option>
       </select></label>
       <label>並び順<select id="songCatalogDirection"><option value="asc">昇順</option><option value="desc">降順</option></select></label>
       <label>頭文字<select id="songCatalogInitial"><option value="">すべて</option></select></label>
@@ -392,7 +393,7 @@
       </section>
       <section id="howto-catalog">
         <b>曲データ一覧を見る</b>
-        <p>メニュー →「曲データ一覧」で「絞り込み」を押すと、曲名順・GF難易度順・DM難易度順や「すべて／HOT／OTHER」、頭文字、難易度の下限・上限を選べます。曲名は上の検索欄に入力します。選んだら「一覧を表示」を押します。</p>
+        <p>メニュー →「曲データ一覧」で「絞り込み」を押すと、GF／DM、曲名順・難易度順や「すべて／HOT／OTHER」、頭文字、難易度の下限・上限を選べます。曲名は上の検索欄に入力します。選んだら「一覧を表示」を押します。</p>
         <p>難易度順では下限・上限も指定できます。曲をタップすると全パートの難易度が見られ、難易度の数値をタップするとその曲・パートのスコアを登録・編集できます。</p>
       </section>
       <section id="howto-favorites">

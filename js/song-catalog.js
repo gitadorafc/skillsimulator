@@ -1,6 +1,7 @@
 import { escapeHtml } from './utils/dom.js';
 import { INITIAL_GROUPS, MASTER_PARTS } from './utils/song-constants.js';
 import { getPartColorClass } from './card-renderer.js';
+import { matchesSearch } from './utils/search-key.js';
 
 // 公開可能なsongsの譜面行を曲単位にまとめ、管理者画面と同じ公式順に並べる。
 export function groupSongCatalogRows(rows) {
@@ -45,26 +46,20 @@ export function buildSongCatalogEntries(songs, mode, direction) {
     || parts.indexOf(a.part) - parts.indexOf(b.part));
 }
 
-// 大文字小文字・全角半角・ひらがなカタカナの違いを無視して探す。
-const searchKey = value => String(value ?? '').normalize('NFKC').toLowerCase()
-  .replace(/\u301c/g, '~').replace(/\s+/g, '')
-  .replace(/[\u30a1-\u30f6]/g, char => String.fromCharCode(char.charCodeAt(0) - 0x60));
-
 export function searchSongCatalog(songs, keyword = '', initial = '') {
-  const key = searchKey(keyword);
   return songs.filter(song => (!initial || song.initial_group === initial)
-    && (!key || searchKey(song.title).includes(key)));
+    && matchesSearch(song.title, keyword));
 }
 
-// 曲名順（パート指定なし）の行は、どれかの譜面が範囲内なら残す。
-export function filterSongCatalogEntries(entries, minLevel = null, maxLevel = null) {
+// 曲名順（パート指定なし）の行は、指定した機種のどれかの譜面が範囲内なら残す。
+export function filterSongCatalogEntries(entries, minLevel = null, maxLevel = null, parts = MASTER_PARTS) {
   const min = minLevel == null ? null : Math.round(minLevel * 100);
   const max = maxLevel == null ? null : Math.round(maxLevel * 100);
   const inRange = level => level != null && level !== ''
     && (min == null || Math.round(Number(level) * 100) >= min)
     && (max == null || Math.round(Number(level) * 100) <= max);
   return entries.filter(entry => entry.part
-    ? inRange(entry.level) : Object.values(entry.song.levels || {}).some(inRange));
+    ? inRange(entry.level) : parts.some(part => inRange(entry.song.levels?.[part])));
 }
 
 export function renderSongCatalogDetails(song) {

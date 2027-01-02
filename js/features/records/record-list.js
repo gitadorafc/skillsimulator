@@ -1,4 +1,5 @@
 // 登録曲の読み込みと、登録曲タブの一覧・絞り込み。
+import { matchesSearch } from '../../utils/search-key.js';
 import { $ } from '../../utils/dom.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
@@ -187,7 +188,7 @@ function handleRegisteredTab(event) {
 }
 
 export function renderManage() {
-  const keyword = $('domSearch').value.trim().toLowerCase();
+  const keyword = $('domSearch').value.trim();
   const clearRankFilter = $('recordClearRankFilter')?.value || '';
   const fcFilter = $('recordFcFilter')?.value || '';
   const tagFilter = $('recordTagFilter')?.value || '';
@@ -200,7 +201,7 @@ export function renderManage() {
 
   const allRows = appState.scores
     .filter(r => isCurrentInstrumentPart(r.part))
-    .filter(r => !keyword || r.title.toLowerCase().includes(keyword))
+    .filter(r => matchesSearch(r.title, keyword))
     .filter(r => {
       const fc = String(r.fc || '').toUpperCase();
 

@@ -15,7 +15,7 @@ import {
   buildSongCatalogEntries, filterSongCatalogEntries, groupSongCatalogRows, renderSongCatalogDetails, searchSongCatalog
 } from '../../song-catalog.js';
 import { supabase } from '../../supabase.js';
-import { INITIAL_GROUPS } from '../../utils/song-constants.js';
+import { INITIAL_GROUPS, partsForInstrument } from '../../utils/song-constants.js';
 import { loadScores } from '../records/record-list.js';
 import { openScoreModal } from '../records/score-form.js';
 import { selectSongTitle } from '../records/song-suggest.js';
@@ -225,6 +225,8 @@ async function showSongCatalog() {
     songCatalogState.versionId = versionId;
     // 読み込み中に入力された条件も反映できるよう、取得後に読み取る。
     const mode = $('songCatalogMode').value;
+    const instrument = $('songCatalogInstrument').value;
+    const parts = partsForInstrument(instrument);
     const direction = $('songCatalogDirection').value;
     const keyword = $('songCatalogSearch').value;
     const initial = $('songCatalogInitial').value;
@@ -244,15 +246,16 @@ async function showSongCatalog() {
     const visibleSongs = songCatalogState.favoriteSlot
       ? songs.filter(song => songFavoriteState.titles[songCatalogState.favoriteSlot].has(song.title)) : songs;
     const filteredSongs = searchSongCatalog(visibleSongs, keyword, initial)
-      .filter(song => hotFilter === 'all' || song.is_hot === (hotFilter === 'hot'));
-    const entries = buildSongCatalogEntries(filteredSongs, mode, direction);
+      .filter(song => hotFilter === 'all' || song.is_hot === (hotFilter === 'hot'))
+      .filter(song => parts.some(part => song.levels[part] != null));
+    const entries = buildSongCatalogEntries(filteredSongs, mode === 'title' ? 'title' : instrument.toLowerCase(), direction);
     songCatalogState.rows = minLevel == null && maxLevel == null
-      ? entries : filterSongCatalogEntries(entries, minLevel, maxLevel);
+      ? entries : filterSongCatalogEntries(entries, minLevel, maxLevel, parts);
     songCatalogState.renderedSlot = songCatalogState.favoriteSlot;
     songCatalogState.page = 0;
     $('songCatalogStatus').textContent = songCatalogState.rows.length ? '' : emptyCatalogMessage();
     $('songCatalogCondition').textContent = [
-      $('songCatalogMode').selectedOptions[0].textContent, $('songCatalogDirection').selectedOptions[0].textContent,
+      instrument, $('songCatalogMode').selectedOptions[0].textContent, $('songCatalogDirection').selectedOptions[0].textContent,
       ...(initial ? [initial] : []),
       ...(hotFilter === 'all' ? [] : [$('songCatalogHotFilter').selectedOptions[0].textContent]),
       ...(minLevel == null && maxLevel == null ? [] : [`${minLevel ?? ''}～${maxLevel ?? ''}`])
@@ -278,7 +281,9 @@ async function openSongCatalog(favoriteSlot = 0) {
   closeMenu();
   const previousSlot = songCatalogState.renderedSlot;
   const canReuseRows = previousSlot === favoriteSlot &&
-    songCatalogState.versionId === activeVersionId && songCatalogState.rows.length > 0;
+    songCatalogState.versionId === activeVersionId && songCatalogState.rows.length > 0 &&
+    songCatalogState.openedInstrument === activeInstrument;
+  songCatalogState.openedInstrument = activeInstrument;
   songCatalogState.favoriteSlot = favoriteSlot;
   const openingRequestId = ++songCatalogState.requestId;
   songCatalogState.loading = false;
@@ -291,6 +296,7 @@ async function openSongCatalog(favoriteSlot = 0) {
   }
   if (!canReuseRows) {
     $('songCatalogMode').value = 'title';
+    $('songCatalogInstrument').value = activeInstrument;
     $('songCatalogDirection').value = 'asc';
     $('songCatalogHotFilter').value = 'all';
     $('songCatalogMinLevel').value = '';
@@ -464,6 +470,9 @@ export function bindSongCatalogEvents() {
   $('songCatalogMode').addEventListener('change', event => {
     $('songCatalogDirection').value = event.target.value === 'title' ? 'asc' : 'desc';
     $('btnShowSongCatalog').textContent = event.target.value === 'title' ? '一覧を表示' : 'この条件で表示';
+    if (songCatalogState.favoriteSlot) showSongCatalog();
+  });
+  $('songCatalogInstrument').addEventListener('change', () => {
     if (songCatalogState.favoriteSlot) showSongCatalog();
   });
   $('songCatalogInitial').append(...INITIAL_GROUPS.map(group => new Option(group, group)));

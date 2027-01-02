@@ -1172,7 +1172,7 @@ body.light-mode .admin-board-thread-summary {
   color: #475569 !important;
 }
 
-body.admin-new-ui.light-mode :is(#domSearch, #userSearch, #boardThreadSearch)::placeholder {
+body.admin-new-ui.light-mode :is(#domSearch, #userSearch, #boardThreadSearch, #songCatalogSearch, #songPlayersSearch)::placeholder {
   color: #94a3b8 !important;
   -webkit-text-fill-color: #94a3b8 !important;
 }
@@ -1197,7 +1197,7 @@ body.admin-new-ui #appScreen > .p-header > #boardMainFixed.board-main-fixed {
   --admin-board-notice-right: 0px;
 }
 
-body.admin-new-ui :is(#domSearch, #userSearch, #boardThreadSearch)::placeholder {
+body.admin-new-ui :is(#domSearch, #userSearch, #boardThreadSearch, #songCatalogSearch, #songPlayersSearch)::placeholder {
   color: #8194ac;
   -webkit-text-fill-color: #8194ac;
   opacity: 1;

@@ -1,4 +1,5 @@
 // 曲を1つ選び、その曲がスキル対象に入っているプレイヤーを一覧にする画面。
+import { searchSongsByTitle } from '../../utils/search-key.js';
 import { $, escapeHtml } from '../../utils/dom.js';
 import { closeMenu, openMenu } from '../../core/menu.js';
 import {
@@ -31,10 +32,6 @@ const state = {
   requestId: 0,
   scrollTop: 0
 };
-
-// 全角・半角、大文字・小文字、空白の違いを無視して曲名を探す。
-const searchKey = value => String(value || '').normalize('NFKC').toLowerCase()
-  .replace(/[\u301c\uff5e]/g, '~').replace(/\s+/g, '');
 
 function setStatus(message, isError = false) {
   const status = $('songPlayersStatus');
@@ -80,7 +77,7 @@ async function renderSuggestions() {
   const requestId = state.requestId;
   const { instrument, versionId } = state;
   const input = $('songPlayersSearch').value;
-  const key = searchKey(input);
+  const key = input.trim();
   const list = $('songPlayersSuggestions');
   if (!key) {
     list.innerHTML = '';
@@ -93,13 +90,7 @@ async function renderSuggestions() {
     const songs = await getAdminSongCatalogCached(versionId);
     // 待っている間に入力や条件が変わったら、古い候補は表示しない。
     if (requestId !== state.requestId || input !== $('songPlayersSearch').value) return;
-    const parts = partsForInstrument(instrument);
-    const hasChart = song => parts.some(part => song.levels[part] != null);
-    const matches = songs
-      .filter(song => searchKey(song.title).includes(key) && hasChart(song))
-      .map(song => ({ song, position: searchKey(song.title) === key ? -1 : searchKey(song.title).indexOf(key) }))
-      .sort((a, b) => a.position - b.position)
-      .map(item => item.song);
+    const matches = searchSongsByTitle(songs, input, partsForInstrument(instrument));
     const selectable = matches.filter(song => !CLASSIC_TITLE.test(song.title));
     list.innerHTML = selectable.slice(0, SUGGESTION_LIMIT).map(song => `
       <button type="button" data-song-players-title="${escapeHtml(song.title)}" data-hot="${song.is_hot ? '1' : ''}">

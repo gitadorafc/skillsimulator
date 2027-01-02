@@ -55,38 +55,6 @@ export async function getSongParts(title, instrument, versionId) {
   return parts.length ? parts : null;
 }
 
-export async function searchSongTitles(keyword = '', instrument = 'GF', versionId = null) {
-  const clean = String(keyword || '').trim();
-  if (!clean) return [];
-
-  let query = supabase
-    .from('songs')
-    .select('title,is_hot,part')
-    .ilike('title', `%${clean}%`)
-    .in('part', partsForInstrument(instrument))
-    .eq('version_id', versionId)
-    .order('title', { ascending: true })
-    .limit(200);
-
-  const { data, error } = await query;
-  if (error) throw error;
-
-  // 譜面ごとではなく曲名ごとに1件だけ返す
-  const map = new Map();
-  for (const row of data ?? []) {
-    if (!map.has(row.title)) {
-      map.set(row.title, {
-        title: row.title,
-        is_hot: Boolean(row.is_hot)
-      });
-    } else if (row.is_hot) {
-      map.get(row.title).is_hot = true;
-    }
-  }
-
-  return Array.from(map.values()).slice(0, 30);
-}
-
 export async function getSongByTitleAndPart(title, part, versionId = null) {
   const cleanTitle = normalizeSongTitle(title);
   if (!cleanTitle || !part) return null;

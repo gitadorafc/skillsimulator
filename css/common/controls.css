@@ -707,7 +707,9 @@ body.light-mode button.app-primary-button:not(:disabled):active {
 
 body.admin-new-ui.light-mode #searchArea #domSearch,
 body.admin-new-ui.light-mode #userListHeaderSlot #userSearch,
-body.admin-new-ui.light-mode #boardMainFixed #boardThreadSearch {
+body.admin-new-ui.light-mode #boardMainFixed #boardThreadSearch,
+body.admin-new-ui.light-mode #songCatalogMask #songCatalogSearch,
+body.admin-new-ui.light-mode #songPlayersMask #songPlayersSearch {
   background: #ffffff !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
@@ -777,7 +779,9 @@ body.admin-new-ui #userListHeaderSlot .users-toolbar {
 
 body.admin-new-ui #searchArea #domSearch,
 body.admin-new-ui #userListHeaderSlot #userSearch,
-body.admin-new-ui #boardMainFixed #boardThreadSearch {
+body.admin-new-ui #boardMainFixed #boardThreadSearch,
+body.admin-new-ui #songCatalogMask #songCatalogSearch,
+body.admin-new-ui #songPlayersMask #songPlayersSearch {
   display: block;
   appearance: none;
   -webkit-appearance: none;
