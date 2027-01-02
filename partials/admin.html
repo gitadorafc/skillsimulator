@@ -18,20 +18,14 @@
       <input id="adminSongSearch" type="search" placeholder="曲名・頭文字を検索" aria-label="曲名・頭文字を検索">
       <button id="btnAdminAddSong" type="button" class="admin-btn primary">＋新規曲</button>
       <div class="admin-song-filters">
-        <select id="adminMasterInitialFilter" aria-label="頭文字で絞り込み">
-          <option value="">頭文字</option>
-        </select>
-        <select id="adminSongTypeFilter" aria-label="曲種別で絞り込み">
-          <option value="">種別</option>
-          <option value="HOT">HOT</option>
-          <option value="OTHER">OTHER</option>
-        </select>
-        <select id="adminSongImageFilter" aria-label="ジャケット画像の有無で絞り込み">
-          <option value="">画像</option>
-          <option value="WITH">画像あり</option>
-          <option value="WITHOUT">画像なし</option>
-        </select>
+        <button id="btnAdminSongFilters" class="admin-btn" type="button" aria-expanded="false" aria-controls="adminSongFilterPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8L4 5z"/></svg><span>絞り込み</span></button>
         <button id="btnAdminCsvUpload" type="button" class="admin-btn">CSV</button>
+        <div id="adminSongFilterPanel" class="ui-filter-panel hidden">
+          <div class="ui-field"><span>頭文字</span><select id="adminMasterInitialFilter" aria-label="頭文字"><option value="">すべて</option></select></div>
+          <div class="ui-field"><span>曲の種類</span><select id="adminSongTypeFilter" data-segmented aria-label="曲の種類"><option value="">すべて</option><option value="HOT">HOT</option><option value="OTHER">OTHER</option></select></div>
+          <div class="ui-field"><span>ジャケット画像</span><select id="adminSongImageFilter" data-segmented aria-label="ジャケット画像"><option value="">すべて</option><option value="WITH">あり</option><option value="WITHOUT">なし</option></select></div>
+          <button id="btnResetAdminSongFilters" class="ui-filter-reset" type="button">条件をリセット</button>
+        </div>
       </div>
       <button id="btnAdminSaveAllSongs" type="button" class="admin-btn primary" disabled>変更を保存</button>
     </div>

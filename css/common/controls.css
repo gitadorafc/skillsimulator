@@ -878,3 +878,116 @@ body.admin-new-ui #btnMypageUserSwitch {
     width: calc(100% - var(--admin-side-width));
   }
 }
+
+/* 絞り込みパネルの部品。曲データ一覧・登録曲・曲マスターで共通。 */
+.ui-field {
+  min-width: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.ui-field.wide,
+.ui-section {
+  grid-column: 1/-1;
+}
+
+.ui-field > select {
+  width: 100%;
+  margin-top: 5px;
+}
+
+body .ui-field > select[hidden] {
+  display: none !important;
+}
+
+.ui-section {
+  padding-top: 12px;
+  border-top: 1px solid #3c6385;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.ui-segments {
+  display: flex;
+  margin-top: 5px;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #0f172a;
+}
+
+body .ui-field .ui-segments > button {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #cbd5e1;
+  -webkit-text-fill-color: currentColor;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body .ui-field .ui-segments > button[aria-pressed="true"] {
+  background: var(--app-accent);
+  color: #fff;
+}
+
+body .ui-filter-reset {
+  min-height: 44px;
+  border: 1px solid #64748b !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.light-mode .ui-field,
+body.light-mode .ui-section {
+  color: #334155;
+}
+
+body.light-mode .ui-segments {
+  border-color: #94a3b8;
+  background: #f1f5f9;
+}
+
+body.light-mode .ui-field .ui-segments > button[aria-pressed="false"] {
+  color: #334155;
+}
+
+/* 登録曲の絞り込み。項目を縦に並べる。 */
+body.admin-new-ui #searchArea.admin-filters-expanded .record-filter-row.ui-filter-panel {
+  grid-template-columns: minmax(0,1fr) !important;
+  gap: 12px !important;
+  max-height: calc(100dvh - 240px);
+  overflow-y: auto;
+}
+
+body.admin-new-ui #searchArea .ui-filter-panel .ui-field.hidden {
+  display: none;
+}
+
+body.admin-new-ui #searchArea .ui-filter-panel .ui-filter-reset {
+  color: #e6f0fa;
+}
+
+body.admin-new-ui.light-mode #searchArea.admin-filters-expanded .record-filter-row.ui-filter-panel {
+  border-color: #94a3b8;
+  background: #fff !important;
+}
+
+body.admin-new-ui.light-mode #searchArea .ui-filter-panel .ui-filter-reset {
+  color: #334155;
+}

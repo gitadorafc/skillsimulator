@@ -137,19 +137,19 @@
     </div>
     <input id="songCatalogSearch" class="search-input song-catalog-search" type="search" placeholder="曲名を検索..." aria-label="曲名を検索" autocomplete="off">
     <div class="song-catalog-controls">
-      <div class="song-catalog-field wide"><span>表示する機種</span><select id="songCatalogInstrument" data-segmented aria-label="表示する機種"><option value="GF">GF</option><option value="DM">DM</option></select></div>
-      <div class="song-catalog-field"><span>並べ方</span><select id="songCatalogMode" data-segmented aria-label="並べ方"><option value="title">曲名順</option><option value="level">難易度順</option></select></div>
-      <div class="song-catalog-field"><span>順番</span><select id="songCatalogDirection" data-segmented aria-label="順番"><option value="asc">昇順</option><option value="desc">降順</option></select></div>
-      <div class="song-catalog-section">絞り込み</div>
+      <div class="ui-field wide"><span>表示する機種</span><select id="songCatalogInstrument" data-segmented aria-label="表示する機種"><option value="GF">GF</option><option value="DM">DM</option></select></div>
+      <div class="ui-field"><span>並べ方</span><select id="songCatalogMode" data-segmented aria-label="並べ方"><option value="title">曲名順</option><option value="level">難易度順</option></select></div>
+      <div class="ui-field"><span>順番</span><select id="songCatalogDirection" data-segmented aria-label="順番"><option value="asc">昇順</option><option value="desc">降順</option></select></div>
+      <div class="ui-section">絞り込み</div>
       <div id="songCatalogRange" class="song-catalog-range">
         <label>難易度下限<input id="songCatalogMinLevel" type="number" inputmode="decimal" min="0" max="9.99" step="0.01" placeholder="指定なし" aria-label="難易度下限"></label>
         <span class="song-catalog-range-separator">～</span>
         <label>難易度上限<input id="songCatalogMaxLevel" type="number" inputmode="decimal" min="0" max="9.99" step="0.01" placeholder="指定なし" aria-label="難易度上限"></label>
       </div>
-      <div class="song-catalog-field wide"><span>頭文字</span><select id="songCatalogInitial" aria-label="頭文字"><option value="">すべて</option></select></div>
-      <div class="song-catalog-field wide"><span>曲の種類</span><select id="songCatalogHotFilter" data-segmented aria-label="曲の種類"><option value="all">すべて</option><option value="hot">HOT</option><option value="other">OTHER</option></select></div>
+      <div class="ui-field wide"><span>頭文字</span><select id="songCatalogInitial" aria-label="頭文字"><option value="">すべて</option></select></div>
+      <div class="ui-field wide"><span>曲の種類</span><select id="songCatalogHotFilter" data-segmented aria-label="曲の種類"><option value="all">すべて</option><option value="hot">HOT</option><option value="other">OTHER</option></select></div>
       <div class="song-catalog-action-row">
-        <button id="btnResetSongCatalog" type="button">条件をリセット</button>
+        <button id="btnResetSongCatalog" class="ui-filter-reset" type="button">条件をリセット</button>
         <button id="btnShowSongCatalog" type="button">一覧を表示</button>
       </div>
     </div>

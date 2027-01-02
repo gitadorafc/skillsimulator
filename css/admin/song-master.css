@@ -1,15 +1,59 @@
 /* 管理画面の曲マスターとCSV。管理画面を開いたときに読み込む。 */
 
 .admin-song-filters {
-  display: grid;
-  grid-template-columns: 130px 96px 110px auto;
+  position: relative;
+  display: flex;
   gap: 6px;
 }
 
-/* 絞り込み中の項目を目立たせる */
-.admin-song-filters select:not(:has(option[value=""]:checked)) {
-  border-color: var(--adm-link) !important;
-  box-shadow: 0 0 0 1px var(--adm-link);
+#btnAdminSongFilters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+#btnAdminSongFilters svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* 絞り込み中と開いている間はボタンを目立たせる */
+#btnAdminSongFilters.is-filtering,
+#btnAdminSongFilters[aria-expanded="true"] {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: #fff;
+}
+
+#adminSongFilterPanel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 12px;
+  width: min(360px, calc(100vw - 20px));
+  max-height: calc(100dvh - 260px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #3c6385;
+  border-radius: 8px;
+  background: #152438;
+  box-shadow: 0 8px 25px #0009;
+}
+
+#adminSongFilterPanel.hidden {
+  display: none;
+}
+
+#adminSongFilterPanel select {
+  height: 44px;
+}
+
+body.light-mode #adminSongFilterPanel {
+  border-color: #94a3b8;
+  background: #fff;
 }
 
 .admin-body.admin-body-table {
@@ -542,11 +586,17 @@ body:has(.is-dragging) {
 
   .admin-song-filters {
     grid-column: 1 / -1;
-    grid-template-columns: repeat(3, minmax(0,1fr)) auto;
   }
 
-  .admin-song-filters select {
-    font-size: 13px;
+  #btnAdminSongFilters {
+    flex: 1;
+  }
+
+  /* スマホは絞り込みボタンが左寄りなので、パネルは左端に合わせる。 */
+  #adminSongFilterPanel {
+    right: auto;
+    left: 0;
+    width: 100%;
   }
 
   #btnAdminSaveAllSongs,

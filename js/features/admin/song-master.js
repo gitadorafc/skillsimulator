@@ -1,4 +1,5 @@
 // 管理画面の曲マスター一覧と保存。
+import { syncSegments } from '../../utils/filter-ui.js';
 import { $ } from '../../utils/dom.js';
 import { INITIAL_GROUPS, MASTER_PARTS } from '../../utils/song-constants.js';
 import { showSiteConfirm, showSiteDialog } from '../../core/dialogs.js';
@@ -216,13 +217,45 @@ async function handleMasterTableClick(e) {
   }
 }
 
+// 絞り込んでいる数をボタンに出し、閉じていても分かるようにする。
+function showAdminSongFilterState() {
+  const count = FILTER_IDS.slice(1).filter(id => $(id).value).length;
+  const button = $('btnAdminSongFilters');
+  button.querySelector('span').textContent = count ? `絞り込み（${count}）` : '絞り込み';
+  button.classList.toggle('is-filtering', count > 0);
+  syncSegments($('adminSongFilterPanel'));
+}
+
 export function bindAdminSongMasterEvents() {
   $('adminSongSearch').addEventListener('input', () => {
     clearTimeout(adminSongSearchTimer);
     adminSongSearchTimer = setTimeout(() => moveMasterPage(0), 250);
   });
   for (const group of INITIAL_GROUPS) $('adminMasterInitialFilter').add(new Option(group, group));
-  for (const id of FILTER_IDS.slice(1)) $(id).addEventListener('change', () => moveMasterPage(0));
+  for (const id of FILTER_IDS.slice(1)) $(id).addEventListener('change', async () => {
+    await moveMasterPage(0);
+    showAdminSongFilterState();
+  });
+
+  const panel = $('adminSongFilterPanel');
+  const toggle = $('btnAdminSongFilters');
+  const setOpen = open => {
+    if (open) syncSegments(panel);
+    panel.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+  document.addEventListener('pointerdown', event => {
+    // 確認ダイアログを押したときは閉じない。
+    if (event.target.closest('#adminModal') && !panel.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
+  $('btnResetAdminSongFilters').addEventListener('click', async () => {
+    for (const id of FILTER_IDS.slice(1)) $(id).value = '';
+    await moveMasterPage(0);
+    syncSegments(panel);
+    showAdminSongFilterState();
+  });
 
   $('adminBody').addEventListener('input', event => {
     if (event.target.closest('#adminMasterTable')) updateMasterEditState();

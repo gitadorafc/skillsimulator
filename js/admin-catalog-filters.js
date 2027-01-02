@@ -1,4 +1,5 @@
 /* 曲データ一覧・お気に入りリストの絞り込みの開閉。 */
+import { syncSegments } from './utils/filter-ui.js';
 const FILTER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8L4 5z"/></svg>';
 
 function setOpen(open) {
@@ -28,33 +29,8 @@ export function limitCatalogLevels(minInput, maxInput) {
   }
 }
 
-// selectの値を、押して選ぶボタンの見た目に反映する。値はselectが持つ。
 export function syncCatalogSegments() {
-  document.querySelectorAll('#songCatalogMask select[data-segmented]').forEach(select => {
-    let group = select.nextElementSibling;
-    if (!group?.classList.contains('song-catalog-segments')) {
-      group = document.createElement('div');
-      group.className = 'song-catalog-segments';
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', select.getAttribute('aria-label'));
-      group.append(...[...select.options].map(option => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.value = option.value;
-        button.textContent = option.textContent;
-        button.addEventListener('click', () => {
-          if (select.value === option.value) return;
-          select.value = option.value;
-          select.dispatchEvent(new Event('change', { bubbles: true }));
-          syncCatalogSegments();
-        });
-        return button;
-      }));
-      select.hidden = true;
-      select.after(group);
-    }
-    for (const button of group.children) button.setAttribute('aria-pressed', String(button.dataset.value === select.value));
-  });
+  syncSegments(document.getElementById('songCatalogMask'));
 }
 
 export function setupAdminCatalogFilters(favorite) {

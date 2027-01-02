@@ -1,5 +1,6 @@
 // 登録曲の読み込みと、登録曲タブの一覧・絞り込み。
 import { matchesSearch } from '../../utils/search-key.js';
+import { resetSelects, syncSegments } from '../../utils/filter-ui.js';
 import { $ } from '../../utils/dom.js';
 import { showSiteDialog } from '../../core/dialogs.js';
 import { appState } from '../../core/state.js';
@@ -29,6 +30,7 @@ const adminFilterButton = $('btnAdminRecordFilters');
 const adminFilterArea = $('searchArea');
 const setAdminFilterOpen = (open) => {
   if (!adminFilterArea || !adminFilterButton) return;
+  if (open) syncSegments($('recordFilterRow'));
   adminFilterArea.classList.toggle('admin-filters-expanded', open);
   adminFilterButton.setAttribute('aria-expanded', String(open));
   adminFilterButton.setAttribute('aria-label', open ? 'フィルタを閉じる' : 'フィルタを開く');
@@ -257,6 +259,10 @@ export function bindRecordListEvents() {
   $('recordClearRankFilter').addEventListener('change', renderManage);
   $('recordFcFilter').addEventListener('change', renderManage);
   $('recordTagFilter').addEventListener('change', renderManage);
+  $('btnResetRecordFilters').addEventListener('click', () => {
+    resetSelects($('recordFilterRow').querySelectorAll('select'));
+    syncSegments($('recordFilterRow'));
+  });
 
   $('viewAllManage').addEventListener('click', e => {
     const button = e.target.closest('[data-own-records-more]');

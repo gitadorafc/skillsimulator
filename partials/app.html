@@ -141,35 +141,11 @@
         <button id="btnHeaderAdd" class="btn-add-inline" aria-label="曲を登録" title="曲を登録">＋</button>
         <button id="btnAdminRecordFilters" type="button" aria-controls="recordFilterRow" aria-expanded="false" aria-label="フィルタを開く" title="フィルタ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.4V19l-3 1.5v-8.1L4 5Z"/></svg></button>
       </div>
-      <div class="record-filter-row" id="recordFilterRow">
-        <div class="record-rank-filter-group" role="group" aria-label="クリアランク・FCフィルタ">
-          <label class="record-rank-filter-field">
-            <span>クリアランク</span>
-            <select id="recordClearRankFilter" aria-label="クリアランクフィルタ">
-              <option value="">すべて</option>
-              <option value="SS">SS</option>
-              <option value="S">S</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
-            </select>
-          </label>
-          <label class="record-rank-filter-field">
-            <span>FC</span>
-            <select id="recordFcFilter" aria-label="FCフィルタ">
-              <option value="">すべて</option>
-              <option value="EXC">EXC</option>
-              <option value="FC">FC</option>
-              <option value="NONE">未FC</option>
-            </select>
-          </label>
-        </div>
-        <label id="recordTagFilterField" class="record-type-filter-field hidden">
-          <span>タグ</span>
-          <select id="recordTagFilter" aria-label="タグフィルタ">
-            <option value="">すべて</option>
-          </select>
-        </label>
+      <div class="record-filter-row ui-filter-panel" id="recordFilterRow">
+        <div class="ui-field"><span>クリアランク</span><select id="recordClearRankFilter" data-segmented aria-label="クリアランク"><option value="">すべて</option><option value="SS">SS</option><option value="S">S</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+        <div class="ui-field"><span>FC</span><select id="recordFcFilter" data-segmented aria-label="FC"><option value="">すべて</option><option value="EXC">EXC</option><option value="FC">FC</option><option value="NONE">未FC</option></select></div>
+        <div id="recordTagFilterField" class="ui-field hidden"><span>タグ</span><select id="recordTagFilter" aria-label="タグ"><option value="">すべて</option></select></div>
+        <button id="btnResetRecordFilters" class="ui-filter-reset" type="button">条件をリセット</button>
       </div>
     </div>
     <div id="userListHeaderSlot" class="user-list-header-slot hidden">
