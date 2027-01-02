@@ -8,6 +8,26 @@ function setOpen(open) {
 
 export function closeCatalogFilters() { setOpen(false); }
 
+// 難易度の欄を0～9.99（小数第2位まで）に収め、下限が上限を超えないようにする。
+export function limitCatalogLevels(minInput, maxInput) {
+  const clamp = input => {
+    if (!input.value) return;
+    const value = Number(input.value);
+    const limited = Math.min(9.99, Math.max(0, Math.floor(value * 100 + 1e-6) / 100));
+    if (value !== limited) input.value = String(limited);
+  };
+  for (const [input, other] of [[minInput, maxInput], [maxInput, minInput]]) {
+    // 入力中は範囲外と桁あふれだけを直す。大小の調整は入力を終えてから行う。
+    input.addEventListener('input', () => clamp(input));
+    input.addEventListener('change', () => {
+      clamp(input);
+      if (!minInput.value || !maxInput.value || Number(minInput.value) <= Number(maxInput.value)) return;
+      // 今入力した値を残し、もう一方をそろえる。
+      other.value = input.value;
+    }, true);
+  }
+}
+
 // selectの値を、押して選ぶボタンの見た目に反映する。値はselectが持つ。
 export function syncCatalogSegments() {
   document.querySelectorAll('#songCatalogMask select[data-segmented]').forEach(select => {

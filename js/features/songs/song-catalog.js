@@ -8,7 +8,7 @@ import { appState } from '../../core/state.js';
 import {
   activeInstrument, activeVersion, activeVersionId, switchInstrument
 } from '../../core/version-and-instrument.js';
-import { syncCatalogSegments, closeCatalogFilters, setupAdminCatalogFilters } from '../../admin-catalog-filters.js';
+import { limitCatalogLevels, syncCatalogSegments, closeCatalogFilters, setupAdminCatalogFilters } from '../../admin-catalog-filters.js';
 import { getAdminJacketUrls, loadAdminRegisteredJackets } from '../../admin-register-ui.js';
 import { getPartColorClass } from '../../card-renderer.js';
 import {
@@ -258,7 +258,7 @@ async function showSongCatalog() {
       || (maxLevel != null && (!maxInput.checkValidity() || !Number.isFinite(maxLevel)))
       || (minLevel != null && maxLevel != null && minLevel > maxLevel)
     )) {
-      $('songCatalogStatus').textContent = '難易度は0.01～9.99で入力し、下限を上限以下にしてください。';
+      $('songCatalogStatus').textContent = '難易度は0～9.99で入力し、下限を上限以下にしてください。';
       return;
     }
     const visibleSongs = songCatalogState.favoriteSlot
@@ -495,6 +495,7 @@ export function bindSongCatalogEvents() {
   $('songCatalogInstrument').addEventListener('change', () => {
     if (songCatalogState.favoriteSlot) showSongCatalog();
   });
+  limitCatalogLevels($('songCatalogMinLevel'), $('songCatalogMaxLevel'));
   $('btnResetSongCatalog').addEventListener('click', () => {
     $('songCatalogMode').value = 'title';
     $('songCatalogInstrument').value = activeInstrument;
